@@ -1,1 +1,1 @@
-# padel-full-spirit-ranking
+padel-full-spirit-ranking
