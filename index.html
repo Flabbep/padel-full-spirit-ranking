@@ -198,17 +198,27 @@ async function loadHistory() {
       const meta=document.createElement("p");meta.className="history-meta";meta.textContent=date+" · "+(t.format||"Torneo")+" · "+games.length+" partidos registrados";
       card.append(status,heading,meta);
 
-      const matchRows=[];
-      const rounds=[...new Set(games.map(m=>m.round_name||"Partidos"))];
-      rounds.forEach(round=>{
-        const groupMatches=games.filter(m=>(m.round_name||"Partidos")===round);
-        matchRows.push({groupLabel:round});
-        groupMatches.forEach(m=>{
-          const isGroup=/grupo\s*[ab]/i.test(round);
-          const groupMatch=round.match(/grupo\s*([ab])/i);
+      const matchesSection=document.createElement("div");matchesSection.className="history-group";
+      const matchesTitle=document.createElement("h4");matchesTitle.textContent="Resultados de los partidos";
+      const matchesNote=document.createElement("p");matchesNote.className="history-note";matchesNote.textContent="Partidos ordenados por etapa del torneo, en formato de planilla.";
+      matchesSection.append(matchesTitle,matchesNote);
+
+      const phases=[
+        {title:"Fase de grupos", test:m=>/grupo\\s*[ab]/i.test(m.round_name||"")},
+        {title:"Semifinales", test:m=>/semifinal/i.test(m.round_name||"")},
+        {title:"Finales", test:m=>/final/i.test(m.round_name||"")&&!/semifinal/i.test(m.round_name||"")}
+      ];
+      phases.forEach(phase=>{
+        const phaseMatches=games.filter(phase.test);
+        if(!phaseMatches.length)return;
+        const phaseTitle=document.createElement("h4");phaseTitle.textContent=phase.title;
+        phaseTitle.style.marginTop="16px";
+        const matchRows=[];
+        phaseMatches.forEach(m=>{
+          const round=m.round_name||"Partido";
+          const groupMatch=round.match(/grupo\\s*([ab])/i);
           matchRows.push([
-            round.replace(/^Grupo\s*[AB]\s*[-–]?\s*/i,""),
-            isGroup?"Grupos":"Fase final",
+            round,
             groupMatch?groupMatch[1].toUpperCase():"—",
             m.court_number?"Cancha "+m.court_number:"—",
             pairName.get(m.pair1_id)||"Pareja",
@@ -218,11 +228,8 @@ async function loadHistory() {
             m.status==="finished"?"Finalizado":"Pendiente"
           ]);
         });
+        matchesSection.append(phaseTitle,makeTable(["Ronda / cruce","Grupo","Cancha","Dupla 1","Games 1","Games 2","Dupla 2","Estado"],matchRows));
       });
-      const matchesSection=document.createElement("div");matchesSection.className="history-group";
-      const matchesTitle=document.createElement("h4");matchesTitle.textContent="Registro de resultados";
-      const matchesNote=document.createElement("p");matchesNote.className="history-note";matchesNote.textContent="Formato planilla: cada partido ocupa una fila y los marcadores quedan en columnas separadas.";
-      matchesSection.append(matchesTitle,matchesNote,makeTable(["Ronda / cruce","Etapa","Grupo","Cancha","Dupla 1","Games 1","Games 2","Dupla 2","Estado"],matchRows));
       card.appendChild(matchesSection);
 
       ["A","B"].forEach(groupLetter=>{
