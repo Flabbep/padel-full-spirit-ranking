@@ -31,7 +31,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:#
       <details open>
         <summary>Americanos 4ta</summary>
         <div class="subnav">
-          <a class="current" href="#ranking-section">Americanos Martes Epadel</a>
+          <a href="#americanos-martes-epadel" data-page="americanos">Americanos Martes Epadel</a>
         </div>
       </details>
     </div>
@@ -50,10 +50,26 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:#
 <article class="event"><div class="date">Martes · Americano fuerte</div><h3>Cuarta categoría</h3><p>Formato americano · Puntaje especial para el ranking individual.</p><span class="tag">Inscripciones por confirmar</span></article>
 <article class="event"><div class="date">Domingo · Americano fuerte</div><h3>Cuarta categoría</h3><p>Jornada de competencia · Puntaje especial para el ranking individual.</p><span class="tag">Inscripciones por confirmar</span></article>
 </div></section>
-<section style="margin-top:38px"><div class="section-head"><div><h2>Historial de torneos</h2><p>Revisa los cuadros, marcadores y posiciones de torneos finalizados.</p></div></div><div class="history-list" id="history"><p class="history-meta">Cargando historial...</p></div></section>
+<section id="americanos-page" hidden>
+<div class="section-head"><div><div class="eyebrow">Campeonatos · Americanos 4ta</div><h2>Americanos Martes Epadel</h2><p>Octagonal del martes 8 de diciembre de 2026 · Resultados, posiciones y puntos oficiales del ranking.</p></div></div>
+<div class="history-list" id="history"><p class="history-meta">Cargando resultados del octagonal...</p></div>
+</section>
 <footer><span>PADEL FULL SPIRIT · RANKING INDIVIDUAL</span><span>Ranking oficial conectado a Supabase · Padel Full Spirit.</span></footer>
 </div>
 <script>
+function showPage() {
+  const isAmericano = location.hash === "#americanos-martes-epadel";
+  document.getElementById("americanos-page").hidden = !isAmericano;
+  document.getElementById("ranking-section").hidden = isAmericano;
+  document.querySelector(".hero").hidden = isAmericano;
+  document.querySelector(".stats").hidden = isAmericano;
+  document.querySelectorAll(".wrap > section").forEach(section => {
+    if (section.id !== "ranking-section" && section.id !== "americanos-page") section.hidden = isAmericano;
+  });
+  document.querySelectorAll(".side-nav a[data-page]").forEach(link => link.classList.toggle("current", isAmericano));
+  window.scrollTo(0,0);
+}
+window.addEventListener("hashchange", showPage);
 const SUPABASE_URL = "https://zrboulsuligvibvbzizp.supabase.co";
 const SUPABASE_KEY = "sb_publishable_ZQ75uL_5NpQ9ZjjPd8di6Q_5RhgES9f";
 const RANKING_NAME = "Ranking Martes Espacio Padel Cuarta Firme";
@@ -315,5 +331,6 @@ async function loadHistory() {
 }
 loadRanking();
 loadHistory();
+showPage();
 </script>
 </body></html>
