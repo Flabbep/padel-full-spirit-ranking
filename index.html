@@ -203,7 +203,7 @@ async function loadHistory() {
       matchesSection.appendChild(matchesTitle);
 
       const phases=[
-        {title:"Fase de grupos", test:m=>/grupo\s*[ab]/i.test(m.round_name||"")},
+        {title:"Fase de grupos", test:m=>!/semifinal|final/i.test(m.round_name||"")},
         {title:"Semifinales", test:m=>/semifinal/i.test(m.round_name||"")},
         {title:"Finales", test:m=>/final/i.test(m.round_name||"")&&!/semifinal/i.test(m.round_name||"")}
       ];
