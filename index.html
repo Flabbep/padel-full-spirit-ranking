@@ -221,7 +221,7 @@ async function loadHistory() {
         const phaseTitle=document.createElement("h4");phaseTitle.textContent=phase.title;
         phaseTitle.style.marginTop="20px";
         const rows=phaseMatches.map(m=>[
-          /semifinal/i.test(m.round_name||"")?"Semifinales":(m.round_name||"Partido"),
+          phase.title==="Semifinales"?"Semifinales":(m.round_name||"Partido"),
           pairName.get(m.pair1_id)||"Pareja",
           {text:(m.score_pair1??"—")+" - "+(m.score_pair2??"—"),cls:"score-cell"},
           pairName.get(m.pair2_id)||"Pareja"
