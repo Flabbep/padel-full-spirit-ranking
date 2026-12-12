@@ -291,16 +291,14 @@ async function loadHistory() {
         section.append(title,makeTable(["Ronda / cruce","Dupla 1","Resultado","Dupla 2"],rows));card.appendChild(section);
       }
 
-      // Todos los partidos restantes son finales y partidos por puestos.
-      const pairHas=(pair,...names)=>names.every(name=>pair.toLowerCase().includes(name));
+      // Mostrar exclusivamente las cuatro finales oficiales identificadas en la planilla por Copa.
+      // No usar solo las duplas: esas mismas parejas también se enfrentaron en fase de grupos.
       const finalStage=m=>{
-        const p1=pairName.get(m.pair1_id)||"";
-        const p2=pairName.get(m.pair2_id)||"";
-        const hasTeams=(a,b)=>pairHas(p1,...a)&&pairHas(p2,...b)||pairHas(p2,...a)&&pairHas(p1,...b);
-        if(hasTeams(["rodrigo huerta","leonel sánchez"],["rodrigo borgoño","luis borgoño"]))return {order:1,label:"Final"};
-        if(hasTeams(["carlos llanos","ignacio dohr"],["freddie grand","daniel huerta"]))return {order:2,label:"Final 3y4Lugar"};
-        if(hasTeams(["tomás carpentier","valentín carpentier"],["rodolfo parra","ignacio moya"]))return {order:3,label:"Final 5y6Lugar"};
-        if(hasTeams(["marcelo bravari","ignacio pavón"],["cristian cataldo","diego cataldo"]))return {order:4,label:"Final 7y8Lugar"};
+        const stage=(m.round_name||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase();
+        if(/final.*copa.*oro|copa.*oro.*final/.test(stage))return {order:1,label:"Final Copa de Oro"};
+        if(/final.*copa.*plata|copa.*plata.*final/.test(stage))return {order:2,label:"Final Copa de Plata"};
+        if(/final.*copa.*bronce|copa.*bronce.*final/.test(stage))return {order:3,label:"Final Copa de Bronce"};
+        if(/final.*copa.*mimbre|copa.*mimbre.*final/.test(stage))return {order:4,label:"Final Copa de Mimbre"};
         return {order:99,label:""};
       };
       const finalMatches=games.filter(m=>finalStage(m).order<99).sort((a,b)=>finalStage(a).order-finalStage(b).order||a.id-b.id);
