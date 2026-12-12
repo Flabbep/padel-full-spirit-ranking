@@ -206,9 +206,15 @@ async function loadHistory() {
         card.appendChild(formatNote);
       }
 
-      // Resultados y posiciones de cada grupo, presentados juntos.
+      // Grupo A y Grupo B: resultados de sus tres rondas y tabla de posiciones.
+      const isGroupMatch=(m,letter)=>new RegExp("grupo\\s*"+letter,"i").test(m.round_name||"");
+      const sortGroupRounds=(a,b)=>{
+        const roundA=Number(((a.round_name||"").match(/ronda\\s*(\\d+)/i)||[])[1]||99);
+        const roundB=Number(((b.round_name||"").match(/ronda\\s*(\\d+)/i)||[])[1]||99);
+        return roundA-roundB||a.id-b.id;
+      };
       ["A","B"].forEach(groupLetter=>{
-        const groupMatches=games.filter(m=>new RegExp("grupo\\s*"+groupLetter,"i").test(m.round_name||""));
+        const groupMatches=games.filter(m=>isGroupMatch(m,groupLetter)).sort(sortGroupRounds);
         const section=document.createElement("div");section.className="history-group";
         const resultsTitle=document.createElement("h4");resultsTitle.textContent="Resultados · Grupo "+groupLetter;
         section.appendChild(resultsTitle);
@@ -241,8 +247,8 @@ async function loadHistory() {
         card.appendChild(section);
       });
 
-      // Semifinales: todos los cruces se muestran con el mismo nombre.
-      const semifinalMatches=games.filter(m=>/semifinal/i.test(m.round_name||""));
+      // Semifinales cruzadas: todos los cruces de esta etapa usan el mismo rótulo.
+      const semifinalMatches=games.filter(m=>/semifinal/i.test(m.round_name||"")).sort((a,b)=>a.id-b.id);
       if(semifinalMatches.length){
         const section=document.createElement("div");section.className="history-group";
         const title=document.createElement("h4");title.textContent="Semifinales";
@@ -255,8 +261,8 @@ async function loadHistory() {
         section.append(title,makeTable(["Ronda / cruce","Dupla 1","Resultado","Dupla 2"],rows));card.appendChild(section);
       }
 
-      // Finales.
-      const finalMatches=games.filter(m=>/final/i.test(m.round_name||"")&&!/semifinal/i.test(m.round_name||""));
+      // Todos los partidos restantes son finales y partidos por puestos.
+      const finalMatches=games.filter(m=>!isGroupMatch(m,"A")&&!isGroupMatch(m,"B")&&!/semifinal/i.test(m.round_name||"")).sort((a,b)=>a.id-b.id);
       if(finalMatches.length){
         const section=document.createElement("div");section.className="history-group";
         const title=document.createElement("h4");title.textContent="Finales";
