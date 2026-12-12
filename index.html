@@ -292,21 +292,18 @@ async function loadHistory() {
       }
 
       // Todos los partidos restantes son finales y partidos por puestos.
+      const pairHas=(pair,...names)=>names.every(name=>pair.toLowerCase().includes(name));
       const finalStage=m=>{
-        const name=(m.round_name||"").toLowerCase();
-        if(/7\s*[-y]\s*8/.test(name))return {order:4,label:"Final 7y8Lugar"};
-        if(/5\s*[-y]\s*6/.test(name))return {order:3,label:"Final 5y6Lugar"};
-        if(/3\s*[-y]\s*4/.test(name))return {order:2,label:"Final 3y4Lugar"};
-        return {order:1,label:"Final"};
+        const p1=pairName.get(m.pair1_id)||"";
+        const p2=pairName.get(m.pair2_id)||"";
+        const hasTeams=(a,b)=>pairHas(p1,...a)&&pairHas(p2,...b)||pairHas(p2,...a)&&pairHas(p1,...b);
+        if(hasTeams(["rodrigo huerta","leonel sánchez"],["rodrigo borgoño","luis borgoño"]))return {order:1,label:"Final"};
+        if(hasTeams(["carlos llanos","ignacio dohr"],["freddie grand","daniel huerta"]))return {order:2,label:"Final 3y4Lugar"};
+        if(hasTeams(["tomás carpentier","valentín carpentier"],["rodolfo parra","ignacio moya"]))return {order:3,label:"Final 5y6Lugar"};
+        if(hasTeams(["marcelo bravari","ignacio pavón"],["cristian cataldo","diego cataldo"]))return {order:4,label:"Final 7y8Lugar"};
+        return {order:99,label:""};
       };
-      const finalMatches=games.filter(m=>{
-        const name=(m.round_name||"").toLowerCase();
-        const pair1=(pairName.get(m.pair1_id)||"").toLowerCase();
-        const pair2=(pairName.get(m.pair2_id)||"").toLowerCase();
-        const esFinalOro=(pair1.includes("rodrigo huerta")&&pair1.includes("leonel sánchez")&&pair2.includes("rodrigo borgoño")&&pair2.includes("luis borgoño"))||(pair2.includes("rodrigo huerta")&&pair2.includes("leonel sánchez")&&pair1.includes("rodrigo borgoño")&&pair1.includes("luis borgoño"));
-        const esFinalPuesto=/partido\\s+3\\s*[-y]\\s*4\\s*lugar|partido\\s+5\\s*[-y]\\s*6\\s*lugar|partido\\s+7\\s*[-y]\\s*8\\s*lugar/.test(name);
-        return esFinalOro||esFinalPuesto;
-      }).sort((a,b)=>finalStage(a).order-finalStage(b).order||a.id-b.id);
+      const finalMatches=games.filter(m=>finalStage(m).order<99).sort((a,b)=>finalStage(a).order-finalStage(b).order||a.id-b.id);
       if(finalMatches.length){
         const section=document.createElement("div");section.className="history-group";
         const title=document.createElement("h4");title.textContent="Finales";
