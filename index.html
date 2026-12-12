@@ -84,7 +84,8 @@ async function loadRanking() {
     render();
   } catch (error) {
     console.error("Error al cargar ranking:", error);
-    statusEl.textContent = "No pudimos cargar el ranking. Revisa los permisos de lectura de general_ranking en Supabase.";
+    statusEl.textContent = "Error al consultar Supabase: " + (error && error.message ? error.message : "error desconocido") + ".";
+    tbody.innerHTML = '<tr><td colspan="5" class="empty">No fue posible cargar los datos oficiales. Revisa el mensaje anterior.</td></tr>';
     tbody.innerHTML = '<tr><td colspan="5" class="empty">No fue posible cargar los datos oficiales.</td></tr>';
     document.getElementById("playerCount").textContent = "—";
   }
