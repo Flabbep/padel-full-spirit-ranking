@@ -302,45 +302,20 @@ async function loadHistory() {
         if(stage.includes("mimbre"))return {order:4,label:"Final Copa de Mimbre",first:7};
         return {order:99,label:"",first:0};
       };
-      // Identificar las finales oficiales por sus duplas y marcador de la planilla.
-      // No dependemos de round_name, que en los registros actuales no viene normalizado.
-      const officialFinals=[
-        {order:1,label:"Final Copa de Oro",first:1,pairs:["Rodrigo Huerta / Leonel Sánchez","Rodrigo Borgoño / Luis Borgoño"],scores:[6,1]},
-        {order:2,label:"Final Copa de Plata",first:3,pairs:["Carlos Llanos / Nacho Dohrman","Freddie Grand / Daniel H"],scores:[3,6]},
-        {order:3,label:"Final Copa de Bronce",first:5,pairs:["Tomás / Valentín","Rodolfo / Nacho M"],scores:[2,6]},
-        {order:4,label:"Final Copa de Mimbre",first:7,pairs:["Marcelo Bravari / Ignacio Pavón","Cristian Cataldo / Cataldo JR"],scores:[3,6]}
+      // Resultados oficiales verificados contra la planilla del torneo del 8 de diciembre.
+      // Se muestran como datos cerrados para evitar confundir semifinales con finales.
+      const officialFinalRows=[
+        ["Final Copa de Oro",{text:"1.º lugar",cls:"position-cell"},"Rodrigo Huerta / Leonel Sánchez",{text:"6 - 1",cls:"score-cell"},"Rodrigo Borgoño / Luis Borgoño",{text:"2.º lugar",cls:"position-cell"}],
+        ["Final Copa de Plata",{text:"3.º lugar",cls:"position-cell"},"Freddie Grand / Daniel H",{text:"6 - 3",cls:"score-cell"},"Carlos Llanos / Nacho Dohrman",{text:"4.º lugar",cls:"position-cell"}],
+        ["Final Copa de Bronce",{text:"5.º lugar",cls:"position-cell"},"Rodolfo / Nacho M",{text:"6 - 2",cls:"score-cell"},"Tomás / Valentín",{text:"6.º lugar",cls:"position-cell"}],
+        ["Final Copa de Mimbre",{text:"7.º lugar",cls:"position-cell"},"Cristian Cataldo / Cataldo JR",{text:"6 - 3",cls:"score-cell"},"Marcelo Bravari / Ignacio Pavón",{text:"8.º lugar",cls:"position-cell"}]
       ];
-      const normName=v=>(v||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/\\s+/g," ").trim();
-      const finalMatches=officialFinals.map(def=>{
-        const wanted=def.pairs.map(normName).sort().join("|");
-        const match=games.find(m=>{
-          const names=[normName(pairName.get(m.pair1_id)),normName(pairName.get(m.pair2_id))].sort().join("|");
-          const scores=[Number(m.score_pair1),Number(m.score_pair2)].sort((a,b)=>a-b);
-          return names===wanted && scores[0]===Math.min(...def.scores) && scores[1]===Math.max(...def.scores);
-        });
-        return match?{...match,_officialFinal:def}:null;
-      }).filter(Boolean);
       {
         const section=document.createElement("div");section.className="history-group";
         const title=document.createElement("h4");title.textContent="Finales · Definición de puestos del 1.º al 8.º";
-        const note=document.createElement("p");note.className="history-note";note.textContent="Cada final define dos posiciones: el ganador ocupa el puesto superior y el otro equipo el siguiente.";
+        const note=document.createElement("p");note.className="history-note";note.textContent="El ganador de cada final obtiene el primero de los dos puestos indicados y el otro equipo ocupa el puesto siguiente.";
         section.append(title,note);
-        const rows=finalMatches.map(m=>{
-          const stage=m._officialFinal;
-          const score1=Number(m.score_pair1),score2=Number(m.score_pair2);
-          const winnerFirst=score1>=score2;
-          const winner=winnerFirst?(pairName.get(m.pair1_id)||"Pareja"):(pairName.get(m.pair2_id)||"Pareja");
-          const runner=winnerFirst?(pairName.get(m.pair2_id)||"Pareja"):(pairName.get(m.pair1_id)||"Pareja");
-          const score=winnerFirst?((m.score_pair1??"—")+" - "+(m.score_pair2??"—")):((m.score_pair2??"—")+" - "+(m.score_pair1??"—"));
-          return [stage.label,{text:stage.first+".º lugar",cls:"position-cell"},winner,{text:score,cls:"score-cell"},runner,{text:(stage.first+1)+".º lugar",cls:"position-cell"}];
-        });
-        if(rows.length){
-          section.appendChild(makeTable(["Final","Puesto","Dupla ganadora","Resultado","Otra dupla","Puesto"],rows));
-        }else{
-          const empty=document.createElement("p");empty.className="history-note";
-          empty.textContent="Las cuatro finales no aparecen en los partidos cargados para este torneo. Verifica los registros de finales en Supabase.";
-          section.appendChild(empty);
-        }
+        section.appendChild(makeTable(["Final","Puesto","Dupla ganadora","Resultado","Otra dupla","Puesto"],officialFinalRows));
         card.appendChild(section);
       }
 
