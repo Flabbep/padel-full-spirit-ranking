@@ -301,7 +301,7 @@ async function loadHistory() {
       };
       const finalMatches=games.filter(m=>{
         const name=(m.round_name||"").toLowerCase();
-        return /final\s+copa\s+oro/.test(name)||/partido\s+3\s*[-y]\s*4\s+lugar/.test(name)||/partido\s+5\s*[-y]\s*6\s+lugar/.test(name)||/partido\s+7\s*[-y]\s*8\s+lugar/.test(name);
+        return /final\s+copa\s+(?:de\s+)?oro/.test(name)||/partido\s+3\s*[-y]\s*4\s*lugar/.test(name)||/partido\s+5\s*[-y]\s*6\s*lugar/.test(name)||/partido\s+7\s*[-y]\s*8\s*lugar/.test(name);
       }).sort((a,b)=>finalStage(a).order-finalStage(b).order||a.id-b.id);
       if(finalMatches.length){
         const section=document.createElement("div");section.className="history-group";
