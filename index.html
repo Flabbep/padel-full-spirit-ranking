@@ -18,7 +18,7 @@
 .tablebox{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#141619}.table-scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:560px}th{text-align:left;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:1.2px;font-weight:600;background:#1c1f22;padding:13px 16px}td{padding:14px 16px;border-top:1px solid #292d31}tr:first-child td{border-top:0}.rank{color:var(--gold);font-weight:800;width:45px}.player{font-weight:650}.sub{display:block;color:var(--muted);font-size:11px;font-weight:400}.points{font-weight:800;color:var(--gold2);font-variant-numeric:tabular-nums}.movement{color:#9fcea7;font-size:12px}.empty{text-align:center;color:var(--muted);padding:28px}
 .events{display:grid;grid-template-columns:repeat(2,1fr);gap:13px}.event{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:18px}.event .date{color:var(--gold);font-size:10px;letter-spacing:1.6px;text-transform:uppercase}.event h3{margin:7px 0 4px;font-size:17px}.event p{color:var(--muted);font-size:12px;margin:0}.tag{display:inline-block;margin-top:13px;border:1px solid #5c4c2d;color:var(--gold2);border-radius:20px;padding:4px 9px;font-size:10px}
 footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:#777d84;font-size:11px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.history-list{display:grid;gap:22px}.history-card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:18px;overflow:hidden}.history-card h3{margin:5px 0 3px;font-size:19px}.history-meta{color:var(--muted);font-size:12px}.history-group{margin-top:20px}.history-group h4{color:var(--gold2);font-size:12px;letter-spacing:1px;text-transform:uppercase;margin:0 0 9px}.history-tablebox{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#141619}.history-table-scroll{overflow-x:auto}.history-table{width:100%;border-collapse:collapse;min-width:650px;font-size:12px}.history-table th{background:#22252a;color:var(--gold2);padding:11px 12px;white-space:nowrap}.history-table td{padding:10px 12px;border-top:1px solid #292d31}.history-table tr:first-child td{border-top:0}.history-table .score-cell,.history-table .points-cell{color:var(--gold2);font-weight:800;white-space:nowrap}.history-table .position-cell{color:var(--gold);font-weight:800;width:65px}.history-table .muted-cell{color:var(--muted)}
+.history-list{display:grid;gap:22px}.history-card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:18px;overflow:hidden}.history-card h3{margin:5px 0 3px;font-size:19px}.history-meta{color:var(--muted);font-size:12px}.history-group{margin-top:22px}.history-group h4{color:var(--gold2);font-size:12px;letter-spacing:1px;text-transform:uppercase;margin:0 0 9px}.history-note{color:var(--muted);font-size:11px;margin:0 0 9px}.history-tablebox{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#141619}.history-table-scroll{overflow-x:auto}.history-table{width:100%;border-collapse:collapse;min-width:760px;font-size:12px;font-variant-numeric:tabular-nums}.history-table th{background:#25282c;color:var(--gold2);padding:12px 10px;white-space:nowrap;border-right:1px solid #34383d}.history-table td{padding:10px;border-top:1px solid #292d31;border-right:1px solid #292d31;white-space:nowrap}.history-table tr:nth-child(even) td{background:#191c20}.history-table .score-cell,.history-table .points-cell{color:var(--gold2);font-weight:800;text-align:center}.history-table .position-cell{color:var(--gold);font-weight:800;text-align:center}.history-table .number-cell{text-align:center}.history-table .group-label td{background:#29251c!important;color:var(--gold2);font-weight:800;letter-spacing:1px}.history-table .champion-row td{background:#29251c!important}
 @media(max-width:650px){.wrap{padding:20px 15px 42px}.top{align-items:flex-start}.pill{font-size:9px}.hero{padding:38px 0 20px}.stats{gap:8px}.stat{padding:12px}.stat strong{font-size:21px}.stat small{font-size:9px}.events{grid-template-columns:1fr}.section-head{align-items:flex-start;flex-direction:column}}
 </style>
 </head>
@@ -171,60 +171,93 @@ async function loadHistory() {
     if (!all.length) { target.innerHTML = '<p class="history-meta">Todavía no hay torneos con partidos registrados.</p>'; return; }
     target.replaceChildren();
 
-    const makeTable = (headersList, rows, className = "") => {
-      const box = document.createElement("div"); box.className = "history-tablebox";
-      const scroll = document.createElement("div"); scroll.className = "history-table-scroll";
-      const table = document.createElement("table"); table.className = "history-table " + className;
-      const thead = document.createElement("thead"); const headRow = document.createElement("tr");
-      headersList.forEach(label => { const th = document.createElement("th"); th.textContent = label; headRow.appendChild(th); });
-      thead.appendChild(headRow); table.appendChild(thead);
-      const tbody = document.createElement("tbody");
-      rows.forEach(values => {
-        const tr = document.createElement("tr");
-        values.forEach((value,index) => { const td = document.createElement("td"); td.textContent = value.text ?? value; if (value.cls) td.className = value.cls; tr.appendChild(td); });
+    const makeTable = (headersList, rows) => {
+      const box=document.createElement("div"); box.className="history-tablebox";
+      const scroll=document.createElement("div"); scroll.className="history-table-scroll";
+      const table=document.createElement("table"); table.className="history-table";
+      const thead=document.createElement("thead"); const hr=document.createElement("tr");
+      headersList.forEach(label=>{const th=document.createElement("th");th.textContent=label;hr.appendChild(th)});
+      thead.appendChild(hr);table.appendChild(thead);
+      const tbody=document.createElement("tbody");
+      rows.forEach(row=>{
+        const tr=document.createElement("tr");
+        if(row.groupLabel){tr.className="group-label";const td=document.createElement("td");td.colSpan=headersList.length;td.textContent=row.groupLabel;tr.appendChild(td)}
+        else row.forEach(value=>{const td=document.createElement("td");td.textContent=value.text??value;if(value.cls)td.className=value.cls;tr.appendChild(td)});
         tbody.appendChild(tr);
       });
-      table.appendChild(tbody); scroll.appendChild(table); box.appendChild(scroll); return box;
+      table.appendChild(tbody);scroll.appendChild(table);box.appendChild(scroll);return box;
     };
 
-    all.forEach(t => {
-      const games = matches.filter(m => m.tournament_id === t.id);
-      const results = awards.filter(a => a.tournament_id === t.id).sort((a,b) => (a.placement ?? 99) - (b.placement ?? 99) || (personName.get(a.player_id) || "").localeCompare(personName.get(b.player_id) || "", "es"));
-      const date = t.tournament_date ? new Date(t.tournament_date).toLocaleDateString("es-CL",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}) : "Fecha por confirmar";
-      const card = document.createElement("article"); card.className = "history-card";
-      const status = document.createElement("div"); status.className = "date"; status.textContent = t.status === "finished" ? "Torneo finalizado" : t.status === "live" ? "En juego" : "Próximo torneo";
-      const heading = document.createElement("h3"); heading.textContent = t.name;
-      const meta = document.createElement("p"); meta.className = "history-meta"; meta.textContent = date + " · " + (t.format || "Torneo") + " · " + games.length + " partidos";
+    all.forEach(t=>{
+      const games=matches.filter(m=>m.tournament_id===t.id);
+      const results=awards.filter(a=>a.tournament_id===t.id).sort((a,b)=>(a.placement??99)-(b.placement??99)||(personName.get(a.player_id)||"").localeCompare(personName.get(b.player_id)||"","es"));
+      const date=t.tournament_date?new Date(t.tournament_date).toLocaleDateString("es-CL",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}):"Fecha por confirmar";
+      const card=document.createElement("article");card.className="history-card";
+      const status=document.createElement("div");status.className="date";status.textContent=t.status==="finished"?"TORNEO FINALIZADO":t.status==="live"?"EN JUEGO":"PRÓXIMO TORNEO";
+      const heading=document.createElement("h3");heading.textContent=t.name;
+      const meta=document.createElement("p");meta.className="history-meta";meta.textContent=date+" · "+(t.format||"Torneo")+" · "+games.length+" partidos registrados";
       card.append(status,heading,meta);
 
-      const matchGroup = document.createElement("div"); matchGroup.className = "history-group";
-      const matchTitle = document.createElement("h4"); matchTitle.textContent = "Resultados de los partidos";
-      const matchRows = games.map(m => [
-        m.round_name || "Partido",
-        pairName.get(m.pair1_id) || "Pareja",
-        {text:(m.score_pair1 ?? "—") + " – " + (m.score_pair2 ?? "—"),cls:"score-cell"},
-        pairName.get(m.pair2_id) || "Pareja",
-        {text:m.court_number ? "Cancha " + m.court_number : "—",cls:"muted-cell"}
-      ]);
-      matchGroup.append(matchTitle,makeTable(["Ronda","Pareja 1","Marcador","Pareja 2","Cancha"],matchRows));
-      card.appendChild(matchGroup);
+      const matchRows=[];
+      const rounds=[...new Set(games.map(m=>m.round_name||"Partidos"))];
+      rounds.forEach(round=>{
+        const groupMatches=games.filter(m=>(m.round_name||"Partidos")===round);
+        matchRows.push({groupLabel:round});
+        groupMatches.forEach(m=>{
+          const isGroup=/grupo\s*[ab]/i.test(round);
+          const groupMatch=round.match(/grupo\s*([ab])/i);
+          matchRows.push([
+            round.replace(/^Grupo\s*[AB]\s*[-–]?\s*/i,""),
+            isGroup?"Grupos":"Fase final",
+            groupMatch?groupMatch[1].toUpperCase():"—",
+            m.court_number?"Cancha "+m.court_number:"—",
+            pairName.get(m.pair1_id)||"Pareja",
+            {text:m.score_pair1??"—",cls:"score-cell"},
+            {text:m.score_pair2??"—",cls:"score-cell"},
+            pairName.get(m.pair2_id)||"Pareja",
+            m.status==="finished"?"Finalizado":"Pendiente"
+          ]);
+        });
+      });
+      const matchesSection=document.createElement("div");matchesSection.className="history-group";
+      const matchesTitle=document.createElement("h4");matchesTitle.textContent="Registro de resultados";
+      const matchesNote=document.createElement("p");matchesNote.className="history-note";matchesNote.textContent="Formato planilla: cada partido ocupa una fila y los marcadores quedan en columnas separadas.";
+      matchesSection.append(matchesTitle,matchesNote,makeTable(["Ronda / cruce","Etapa","Grupo","Cancha","Dupla 1","Games 1","Games 2","Dupla 2","Estado"],matchRows));
+      card.appendChild(matchesSection);
 
-      if (results.length) {
-        const awardGroup = document.createElement("div"); awardGroup.className = "history-group";
-        const awardTitle = document.createElement("h4"); awardTitle.textContent = "Puntos asignados al ranking individual";
-        const awardRows = results.map(a => [
-          {text:a.placement ? a.placement + "°" : "—",cls:"position-cell"},
-          personName.get(a.player_id) || "Jugador",
-          {text:Number(a.points || 0) + " pts",cls:"points-cell"}
-        ]);
-        awardGroup.append(awardTitle,makeTable(["Puesto","Jugador","Puntos"],awardRows));
-        card.appendChild(awardGroup);
+      ["A","B"].forEach(groupLetter=>{
+        const groupMatches=games.filter(m=>new RegExp("grupo\\s*"+groupLetter,"i").test(m.round_name||""));
+        if(!groupMatches.length)return;
+        const stats=new Map();
+        groupMatches.forEach(m=>{
+          [[m.pair1_id,Number(m.score_pair1),Number(m.score_pair2)],[m.pair2_id,Number(m.score_pair2),Number(m.score_pair1)]].forEach(([pid,gf,gc])=>{
+            if(!stats.has(pid))stats.set(pid,{pid,pj:0,pg:0,pe:0,pp:0,gf:0,gc:0,pts:0});
+            const s=stats.get(pid);s.pj++;s.gf+=Number.isFinite(gf)?gf:0;s.gc+=Number.isFinite(gc)?gc:0;
+            if(gf>gc){s.pg++;s.pts+=3}else if(gf===gc){s.pe++;s.pts+=1}else{s.pp++}
+          });
+        });
+        const rows=[{groupLabel:"GRUPO "+groupLetter}];
+        [...stats.values()].sort((a,b)=>b.pts-a.pts||(b.gf-b.gc)-(a.gf-a.gc)||b.gf-a.gf).forEach((s,i)=>{
+          rows.push([{text:i+1+"°",cls:"position-cell"},pairName.get(s.pid)||"Pareja",s.pj,s.pg,s.pe,s.pp,s.gf,s.gc,{text:(s.gf-s.gc)>0?"+"+(s.gf-s.gc):String(s.gf-s.gc),cls:"number-cell"}, {text:s.pts,cls:"points-cell"}]);
+        });
+        const section=document.createElement("div");section.className="history-group";
+        const title=document.createElement("h4");title.textContent="Tabla de posiciones · Grupo "+groupLetter;
+        section.append(title,makeTable(["Pos.","Dupla","PJ","PG","PE","PP","Games a favor","Games en contra","Dif. games","Puntos"],rows));
+        card.appendChild(section);
+      });
+
+      if(results.length){
+        const section=document.createElement("div");section.className="history-group";
+        const title=document.createElement("h4");title.textContent="Clasificación final y puntos del ranking";
+        const rows=results.map(a=>[{text:a.placement?a.placement+"°":"—",cls:"position-cell"},personName.get(a.player_id)||"Jugador",{text:Number(a.points||0)+" pts",cls:"points-cell"}]);
+        section.append(title,makeTable(["Puesto final","Jugador","Puntos ranking"],rows));
+        card.appendChild(section);
       }
       target.appendChild(card);
     });
-  } catch (error) {
-    console.error("Error al cargar historial:", error);
-    target.innerHTML = '<p class="history-meta">No fue posible cargar el historial: ' + String(error.message || error) + '</p>';
+  } catch(error) {
+    console.error("Error al cargar historial:",error);
+    target.innerHTML='<p class="history-meta">No fue posible cargar el historial: '+String(error.message||error)+'</p>';
   }
 }
 loadRanking();
