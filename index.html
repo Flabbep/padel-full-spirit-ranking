@@ -206,33 +206,24 @@ async function loadHistory() {
         card.appendChild(formatNote);
       }
 
-      const matchesSection=document.createElement("div");matchesSection.className="history-group";
-      const matchesTitle=document.createElement("h4");matchesTitle.textContent="Resultados de los partidos";
-      matchesSection.appendChild(matchesTitle);
-
-      const phases=[
-        {title:"Fase de grupos", test:m=>!/semifinal|final/i.test(m.round_name||"")},
-        {title:"Semifinales", test:m=>/semifinal/i.test(m.round_name||"")},
-        {title:"Finales", test:m=>/final/i.test(m.round_name||"")&&!/semifinal/i.test(m.round_name||"")}
-      ];
-      phases.forEach(phase=>{
-        const phaseMatches=games.filter(phase.test);
-        if(!phaseMatches.length)return;
-        const phaseTitle=document.createElement("h4");phaseTitle.textContent=phase.title;
-        phaseTitle.style.marginTop="20px";
-        const rows=phaseMatches.map(m=>[
-          phase.title==="Semifinales"?"Semifinales":(m.round_name||"Partido"),
-          pairName.get(m.pair1_id)||"Pareja",
-          {text:(m.score_pair1??"—")+" - "+(m.score_pair2??"—"),cls:"score-cell"},
-          pairName.get(m.pair2_id)||"Pareja"
-        ]);
-        matchesSection.append(phaseTitle,makeTable(["Ronda / cruce","Dupla 1","Resultado","Dupla 2"],rows));
-      });
-      card.appendChild(matchesSection);
-
+      // Resultados y posiciones de cada grupo, presentados juntos.
       ["A","B"].forEach(groupLetter=>{
         const groupMatches=games.filter(m=>new RegExp("grupo\\s*"+groupLetter,"i").test(m.round_name||""));
-        if(!groupMatches.length)return;
+        const section=document.createElement("div");section.className="history-group";
+        const resultsTitle=document.createElement("h4");resultsTitle.textContent="Resultados · Grupo "+groupLetter;
+        section.appendChild(resultsTitle);
+        if(groupMatches.length){
+          const matchRows=groupMatches.map(m=>[
+            m.round_name||"Partido",
+            pairName.get(m.pair1_id)||"Pareja",
+            {text:(m.score_pair1??"—")+" - "+(m.score_pair2??"—"),cls:"score-cell"},
+            pairName.get(m.pair2_id)||"Pareja"
+          ]);
+          section.appendChild(makeTable(["Ronda / cruce","Dupla 1","Resultado","Dupla 2"],matchRows));
+        } else {
+          const note=document.createElement("p");note.className="history-note";note.textContent="No hay resultados registrados para este grupo.";section.appendChild(note);
+        }
+
         const stats=new Map();
         groupMatches.forEach(m=>{
           [[m.pair1_id,Number(m.score_pair1),Number(m.score_pair2)],[m.pair2_id,Number(m.score_pair2),Number(m.score_pair1)]].forEach(([pid,gf,gc])=>{
@@ -241,22 +232,49 @@ async function loadHistory() {
             if(gf>gc){s.pg++;s.pts+=3}else if(gf===gc){s.pe++;s.pts+=1}else{s.pp++}
           });
         });
-        const rows=[{groupLabel:"GRUPO "+groupLetter}];
+        const standingsTitle=document.createElement("h4");standingsTitle.textContent="Tabla de posiciones · Grupo "+groupLetter;standingsTitle.style.marginTop="18px";
+        const standingRows=[{groupLabel:"GRUPO "+groupLetter}];
         [...stats.values()].sort((a,b)=>b.pts-a.pts||(b.gf-b.gc)-(a.gf-a.gc)||b.gf-a.gf).forEach((s,i)=>{
-          rows.push([{text:i+1+"°",cls:"position-cell"},pairName.get(s.pid)||"Pareja",s.pj,s.pg,s.pe,s.pp,s.gf,s.gc,{text:(s.gf-s.gc)>0?"+"+(s.gf-s.gc):String(s.gf-s.gc),cls:"number-cell"}, {text:s.pts,cls:"points-cell"}]);
+          standingRows.push([{text:i+1+"°",cls:"position-cell"},pairName.get(s.pid)||"Pareja",s.pj,s.pg,s.pe,s.pp,s.gf,s.gc,{text:(s.gf-s.gc)>0?"+"+(s.gf-s.gc):String(s.gf-s.gc),cls:"number-cell"},{text:s.pts,cls:"points-cell"}]);
         });
-        const section=document.createElement("div");section.className="history-group";
-        const title=document.createElement("h4");title.textContent="Tabla de posiciones · Grupo "+groupLetter;
-        section.append(title,makeTable(["Pos.","Dupla","PJ","PG","PE","PP","Games a favor","Games en contra","Dif. games","Puntos"],rows));
+        section.append(standingsTitle,makeTable(["Pos.","Dupla","PJ","PG","PE","PP","Games a favor","Games en contra","Dif. games","Puntos"],standingRows));
         card.appendChild(section);
       });
 
+      // Semifinales: todos los cruces se muestran con el mismo nombre.
+      const semifinalMatches=games.filter(m=>/semifinal/i.test(m.round_name||""));
+      if(semifinalMatches.length){
+        const section=document.createElement("div");section.className="history-group";
+        const title=document.createElement("h4");title.textContent="Semifinales";
+        const rows=semifinalMatches.map(m=>[
+          "Semifinales",
+          pairName.get(m.pair1_id)||"Pareja",
+          {text:(m.score_pair1??"—")+" - "+(m.score_pair2??"—"),cls:"score-cell"},
+          pairName.get(m.pair2_id)||"Pareja"
+        ]);
+        section.append(title,makeTable(["Ronda / cruce","Dupla 1","Resultado","Dupla 2"],rows));card.appendChild(section);
+      }
+
+      // Finales.
+      const finalMatches=games.filter(m=>/final/i.test(m.round_name||"")&&!/semifinal/i.test(m.round_name||""));
+      if(finalMatches.length){
+        const section=document.createElement("div");section.className="history-group";
+        const title=document.createElement("h4");title.textContent="Finales";
+        const rows=finalMatches.map(m=>[
+          m.round_name||"Final",
+          pairName.get(m.pair1_id)||"Pareja",
+          {text:(m.score_pair1??"—")+" - "+(m.score_pair2??"—"),cls:"score-cell"},
+          pairName.get(m.pair2_id)||"Pareja"
+        ]);
+        section.append(title,makeTable(["Ronda / cruce","Dupla 1","Resultado","Dupla 2"],rows));card.appendChild(section);
+      }
+
+      // Tabla general individual con los puntos oficiales del ranking.
       if(results.length){
         const section=document.createElement("div");section.className="history-group";
-        const title=document.createElement("h4");title.textContent="Clasificación final y puntos del ranking";
+        const title=document.createElement("h4");title.textContent="Tabla general · Puntos del ranking";
         const rows=results.map(a=>[{text:a.placement?a.placement+"°":"—",cls:"position-cell"},personName.get(a.player_id)||"Jugador",{text:Number(a.points||0)+" pts",cls:"points-cell"}]);
-        section.append(title,makeTable(["Puesto final","Jugador","Puntos ranking"],rows));
-        card.appendChild(section);
+        section.append(title,makeTable(["Puesto final","Jugador","Puntos ranking"],rows));card.appendChild(section);
       }
       target.appendChild(card);
     });
