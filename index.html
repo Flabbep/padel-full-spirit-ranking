@@ -207,7 +207,7 @@ async function loadHistory() {
       }
 
       // Grupo A y Grupo B: resultados de sus tres rondas y tabla de posiciones.
-      const isGroupMatch=(m,letter)=>new RegExp("grupo\\s*"+letter,"i").test(m.round_name||"");
+      const isGroupMatch=(m,letter)=>new RegExp("grupo\\s*"+letter+"\\s*[-–:]?\\s*ronda\\s*[123]\\b","i").test(m.round_name||"");
       const sortGroupRounds=(a,b)=>{
         const roundA=Number(((a.round_name||"").match(/ronda\s*(\d+)/i)||[])[1]||99);
         const roundB=Number(((b.round_name||"").match(/ronda\s*(\d+)/i)||[])[1]||99);
