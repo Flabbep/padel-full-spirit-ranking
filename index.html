@@ -202,12 +202,12 @@ async function loadHistory() {
         const formatNote=document.createElement("p");
         formatNote.className="history-note";
         formatNote.style.cssText="font-size:12px;line-height:1.65;margin:14px 0 4px";
-        formatNote.textContent="Formato del torneo: Las 8 parejas se dividen en dos grupos de 4 y cada pareja disputa 3 partidos, enfrentándose a todas las de su grupo. En semifinales, el 1.º del Grupo A se enfrenta al 2.º del Grupo B y el 1.º del Grupo B al 2.º del Grupo A. El mismo sistema se aplica a los puestos 3.º y 4.º de cada grupo para definir las demás posiciones. En las finales, los ganadores de cada semifinal se enfrentan por el puesto correspondiente y los demás equipos disputan los partidos de clasificación.";
+        formatNote.textContent="Formato del torneo: Las 8 parejas se dividen en dos grupos de 4 y cada pareja disputa 3 partidos, enfrentándose a todas las de su grupo. En semifinales, el 1.º del Grupo A se enfrenta al 2.º del Grupo B y el 1.º del Grupo B al 2.º del Grupo A. El mismo sistema se aplicará para los demás puestos. En las finales, los ganadores de cada enfrentamiento disputan el partido por el puesto correspondiente y así se define la clasificación final.";
         card.appendChild(formatNote);
       }
 
       // Grupo A y Grupo B: resultados de sus tres rondas y tabla de posiciones.
-      const isGroupMatch=(m,letter)=>new RegExp("grupo\s*"+letter+"\s*[-–:]?\s*ronda\s*[123]\\b","i").test(m.round_name||"");
+      const isGroupMatch=(m,letter)=>new RegExp("grupo\\\\s*"+letter+"\\\\s*[-–:]?\\\\s*ronda\\\\s*[123]\\\\b","i").test(m.round_name||"");
       const sortGroupRounds=(a,b)=>{
         const roundA=Number(((a.round_name||"").match(/ronda\s*(\d+)/i)||[])[1]||99);
         const roundB=Number(((b.round_name||"").match(/ronda\s*(\d+)/i)||[])[1]||99);
@@ -264,13 +264,15 @@ async function loadHistory() {
       // Todos los partidos restantes son finales y partidos por puestos.
       const finalStage=m=>{
         const name=(m.round_name||"").toLowerCase();
-        if(/7\s*[-y]\s*8|7\s*y\s*8/.test(name))return {order:4,label:"Final 7 y 8 lugar"};
-        if(/5\s*[-y]\s*6|5\s*y\s*6/.test(name))return {order:3,label:"Final 5 y 6 lugar"};
-        if(/3\s*[-y]\s*4|3\s*y\s*4/.test(name))return {order:2,label:"Final 3 y 4 lugar"};
-        if(/copa\s*oro|final(?!.*[357]\s*[-y])/.test(name))return {order:1,label:"Final"};
-        return {order:5,label:"Final"};
+        if(/7\\s*[-y]\\s*8/.test(name))return {order:4,label:"Final 7y8Lugar"};
+        if(/5\\s*[-y]\\s*6/.test(name))return {order:3,label:"Final 5y6Lugar"};
+        if(/3\\s*[-y]\\s*4/.test(name))return {order:2,label:"Final 3y4Lugar"};
+        return {order:1,label:"Final"};
       };
-      const finalMatches=games.filter(m=>!isGroupMatch(m,"A")&&!isGroupMatch(m,"B")&&!/semifinal/i.test(m.round_name||"")).sort((a,b)=>finalStage(a).order-finalStage(b).order||a.id-b.id);
+      const finalMatches=games.filter(m=>{
+        const name=(m.round_name||"").toLowerCase();
+        return /final\\s+copa\\s+oro/.test(name)||/partido\\s+3\\s*[-y]\\s*4\\s+lugar/.test(name)||/partido\\s+5\\s*[-y]\\s*6\\s+lugar/.test(name)||/partido\\s+7\\s*[-y]\\s*8\\s+lugar/.test(name);
+      }).sort((a,b)=>finalStage(a).order-finalStage(b).order||a.id-b.id);
       if(finalMatches.length){
         const section=document.createElement("div");section.className="history-group";
         const title=document.createElement("h4");title.textContent="Finales";
