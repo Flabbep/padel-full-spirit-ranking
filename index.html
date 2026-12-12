@@ -200,8 +200,7 @@ async function loadHistory() {
 
       const matchesSection=document.createElement("div");matchesSection.className="history-group";
       const matchesTitle=document.createElement("h4");matchesTitle.textContent="Resultados de los partidos";
-      const matchesNote=document.createElement("p");matchesNote.className="history-note";matchesNote.textContent="Partidos ordenados por etapa del torneo, en formato de planilla.";
-      matchesSection.append(matchesTitle,matchesNote);
+      matchesSection.appendChild(matchesTitle);
 
       const phases=[
         {title:"Fase de grupos", test:m=>/grupo\\s*[ab]/i.test(m.round_name||"")},
@@ -212,23 +211,15 @@ async function loadHistory() {
         const phaseMatches=games.filter(phase.test);
         if(!phaseMatches.length)return;
         const phaseTitle=document.createElement("h4");phaseTitle.textContent=phase.title;
-        phaseTitle.style.marginTop="16px";
-        const matchRows=[];
-        phaseMatches.forEach(m=>{
-          const round=m.round_name||"Partido";
-          const groupMatch=round.match(/grupo\\s*([ab])/i);
-          matchRows.push([
-            round,
-            groupMatch?groupMatch[1].toUpperCase():"—",
-            m.court_number?"Cancha "+m.court_number:"—",
-            pairName.get(m.pair1_id)||"Pareja",
-            {text:m.score_pair1??"—",cls:"score-cell"},
-            {text:m.score_pair2??"—",cls:"score-cell"},
-            pairName.get(m.pair2_id)||"Pareja",
-            m.status==="finished"?"Finalizado":"Pendiente"
-          ]);
-        });
-        matchesSection.append(phaseTitle,makeTable(["Ronda / cruce","Grupo","Cancha","Dupla 1","Games 1","Games 2","Dupla 2","Estado"],matchRows));
+        phaseTitle.style.marginTop="20px";
+        const rows=phaseMatches.map(m=>[
+          m.round_name||"Partido",
+          m.court_number?"Cancha "+m.court_number:"—",
+          pairName.get(m.pair1_id)||"Pareja",
+          {text:(m.score_pair1??"—")+" - "+(m.score_pair2??"—"),cls:"score-cell"},
+          pairName.get(m.pair2_id)||"Pareja"
+        ]);
+        matchesSection.append(phaseTitle,makeTable(["Ronda / cruce","Cancha","Dupla 1","Resultado","Dupla 2"],rows));
       });
       card.appendChild(matchesSection);
 
