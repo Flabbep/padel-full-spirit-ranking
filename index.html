@@ -299,7 +299,7 @@ async function loadHistory() {
         if(/3\s*[-y]\s*4/.test(name))return {order:2,label:"Final 3y4Lugar"};
         return {order:1,label:"Final"};
       };
-      const finalMatches=games.filter(m=>/final\s+copa\s+(?:de\s+)?oro/i.test(m.round_name||""))).sort((a,b)=>finalStage(a).order-finalStage(b).order||a.id-b.id);
+      const finalMatches=games.filter(m=>/final\s+copa\s+(?:de\s+)?oro/i.test(m.round_name||"")).sort((a,b)=>a.id-b.id);
       if(finalMatches.length){
         const section=document.createElement("div");section.className="history-group";
         const title=document.createElement("h4");title.textContent="Finales";
