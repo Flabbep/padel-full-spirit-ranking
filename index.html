@@ -198,6 +198,14 @@ async function loadHistory() {
       const meta=document.createElement("p");meta.className="history-meta";meta.textContent=date+" · "+(t.format||"Torneo")+" · "+games.length+" partidos registrados";
       card.append(status,heading,meta);
 
+      if ((t.format||"").toLowerCase().includes("octagonal")) {
+        const formatNote=document.createElement("p");
+        formatNote.className="history-note";
+        formatNote.style.cssText="font-size:12px;line-height:1.65;margin:14px 0 4px";
+        formatNote.textContent="Formato del torneo: Las 8 parejas se dividen en dos grupos de 4 y cada pareja disputa 3 partidos, enfrentándose a todas las de su grupo. En semifinales, el 1.º del Grupo A se enfrenta al 2.º del Grupo B y el 1.º del Grupo B al 2.º del Grupo A. El mismo sistema se aplica a los puestos 3.º y 4.º de cada grupo para definir las demás posiciones. En las finales, los ganadores de cada semifinal se enfrentan por el puesto correspondiente y los demás equipos disputan los partidos de clasificación.";
+        card.appendChild(formatNote);
+      }
+
       const matchesSection=document.createElement("div");matchesSection.className="history-group";
       const matchesTitle=document.createElement("h4");matchesTitle.textContent="Resultados de los partidos";
       matchesSection.appendChild(matchesTitle);
@@ -213,7 +221,7 @@ async function loadHistory() {
         const phaseTitle=document.createElement("h4");phaseTitle.textContent=phase.title;
         phaseTitle.style.marginTop="20px";
         const rows=phaseMatches.map(m=>[
-          m.round_name||"Partido",
+          /semifinal/i.test(m.round_name||"")?"Semifinales":(m.round_name||"Partido"),
           pairName.get(m.pair1_id)||"Pareja",
           {text:(m.score_pair1??"—")+" - "+(m.score_pair2??"—"),cls:"score-cell"},
           pairName.get(m.pair2_id)||"Pareja"
