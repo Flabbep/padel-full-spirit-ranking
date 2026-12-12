@@ -203,7 +203,7 @@ async function loadHistory() {
       matchesSection.appendChild(matchesTitle);
 
       const phases=[
-        {title:"Fase de grupos", test:m=>/grupo\\s*[ab]/i.test(m.round_name||"")},
+        {title:"Fase de grupos", test:m=>/grupo\s*[ab]/i.test(m.round_name||"")},
         {title:"Semifinales", test:m=>/semifinal/i.test(m.round_name||"")},
         {title:"Finales", test:m=>/final/i.test(m.round_name||"")&&!/semifinal/i.test(m.round_name||"")}
       ];
@@ -214,12 +214,11 @@ async function loadHistory() {
         phaseTitle.style.marginTop="20px";
         const rows=phaseMatches.map(m=>[
           m.round_name||"Partido",
-          m.court_number?"Cancha "+m.court_number:"—",
           pairName.get(m.pair1_id)||"Pareja",
           {text:(m.score_pair1??"—")+" - "+(m.score_pair2??"—"),cls:"score-cell"},
           pairName.get(m.pair2_id)||"Pareja"
         ]);
-        matchesSection.append(phaseTitle,makeTable(["Ronda / cruce","Cancha","Dupla 1","Resultado","Dupla 2"],rows));
+        matchesSection.append(phaseTitle,makeTable(["Ronda / cruce","Dupla 1","Resultado","Dupla 2"],rows));
       });
       card.appendChild(matchesSection);
 
