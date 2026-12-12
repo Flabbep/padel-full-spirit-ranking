@@ -292,27 +292,37 @@ async function loadHistory() {
       }
 
       // Las cuatro finales oficiales definen los puestos del 1° al 8°.
+      // Solo filas cuya ronda comienza con "Final"; excluye grupos y semifinales.
       const finalStage=m=>{
-        const stage=(m.round_name||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase();
-        if(/final.*(copa)?.*oro|oro.*final/.test(stage))return {order:1,label:"Final Copa de Oro",places:"1.º y 2.º lugar"};
-        if(/final.*(copa)?.*plata|plata.*final/.test(stage))return {order:2,label:"Final Copa de Plata",places:"3.º y 4.º lugar"};
-        if(/final.*(copa)?.*bronce|bronce.*final/.test(stage))return {order:3,label:"Final Copa de Bronce",places:"5.º y 6.º lugar"};
-        if(/final.*(copa)?.*mimbre|mimbre.*final/.test(stage))return {order:4,label:"Final Copa de Mimbre",places:"7.º y 8.º lugar"};
+        const stage=(m.round_name||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().trim();
+        if(!/^final\\b/.test(stage))return {order:99,label:"",places:""};
+        if(/oro/.test(stage))return {order:1,label:"Final Copa de Oro",places:"1.º y 2.º lugar"};
+        if(/plata/.test(stage))return {order:2,label:"Final Copa de Plata",places:"3.º y 4.º lugar"};
+        if(/bronce/.test(stage))return {order:3,label:"Final Copa de Bronce",places:"5.º y 6.º lugar"};
+        if(/mimbre/.test(stage))return {order:4,label:"Final Copa de Mimbre",places:"7.º y 8.º lugar"};
         return {order:99,label:"",places:""};
       };
       const finalMatches=games.filter(m=>finalStage(m).order<99).sort((a,b)=>finalStage(a).order-finalStage(b).order||a.id-b.id);
-      if(finalMatches.length){
+      {
         const section=document.createElement("div");section.className="history-group";
         const title=document.createElement("h4");title.textContent="Finales · Definición de puestos del 1.º al 8.º";
         const note=document.createElement("p");note.className="history-note";note.textContent="El ganador de cada final obtiene el primero de los dos puestos indicados y el otro equipo ocupa el puesto siguiente.";
-        const rows=finalMatches.map(m=>[
-          {text:finalStage(m).places,cls:"position-cell"},
-          finalStage(m).label,
-          pairName.get(m.pair1_id)||"Pareja",
-          {text:(m.score_pair1??"—")+" - "+(m.score_pair2??"—"),cls:"score-cell"},
-          pairName.get(m.pair2_id)||"Pareja"
-        ]);
-        section.append(title,note,makeTable(["Puestos que define","Final","Dupla 1","Resultado","Dupla 2"],rows));card.appendChild(section);
+        section.append(title,note);
+        if(finalMatches.length){
+          const rows=finalMatches.map(m=>[
+            {text:finalStage(m).places,cls:"position-cell"},
+            finalStage(m).label,
+            pairName.get(m.pair1_id)||"Pareja",
+            {text:(m.score_pair1??"—")+" - "+(m.score_pair2??"—"),cls:"score-cell"},
+            pairName.get(m.pair2_id)||"Pareja"
+          ]);
+          section.appendChild(makeTable(["Puestos que define","Final","Dupla 1","Resultado","Dupla 2"],rows));
+        } else {
+          const empty=document.createElement("p");empty.className="history-note";
+          empty.textContent="No se encontraron finales oficiales en los registros del torneo. Revisa que round_name esté guardado como Final Copa de Oro, Plata, Bronce o Mimbre.";
+          section.appendChild(empty);
+        }
+        card.appendChild(section);
       }
 
       // Tabla general individual con los puntos oficiales del ranking.
