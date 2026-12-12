@@ -207,7 +207,7 @@ async function loadHistory() {
       }
 
       // Grupo A y Grupo B: resultados de sus tres rondas y tabla de posiciones.
-      const isGroupMatch=(m,letter)=>new RegExp("grupo\\\\s*"+letter+"\\\\s*[-–:]?\\\\s*ronda\\\\s*[123]\\\\b","i").test(m.round_name||"");
+      const isGroupMatch=(m,letter)=>new RegExp("grupo\\s*"+letter+"\\s*[-–:]?\\s*ronda\\s*[123]\\b","i").test(m.round_name||"");
       const sortGroupRounds=(a,b)=>{
         const roundA=Number(((a.round_name||"").match(/ronda\s*(\d+)/i)||[])[1]||99);
         const roundB=Number(((b.round_name||"").match(/ronda\s*(\d+)/i)||[])[1]||99);
@@ -264,14 +264,14 @@ async function loadHistory() {
       // Todos los partidos restantes son finales y partidos por puestos.
       const finalStage=m=>{
         const name=(m.round_name||"").toLowerCase();
-        if(/7\\s*[-y]\\s*8/.test(name))return {order:4,label:"Final 7y8Lugar"};
-        if(/5\\s*[-y]\\s*6/.test(name))return {order:3,label:"Final 5y6Lugar"};
-        if(/3\\s*[-y]\\s*4/.test(name))return {order:2,label:"Final 3y4Lugar"};
+        if(/7\s*[-y]\s*8/.test(name))return {order:4,label:"Final 7y8Lugar"};
+        if(/5\s*[-y]\s*6/.test(name))return {order:3,label:"Final 5y6Lugar"};
+        if(/3\s*[-y]\s*4/.test(name))return {order:2,label:"Final 3y4Lugar"};
         return {order:1,label:"Final"};
       };
       const finalMatches=games.filter(m=>{
         const name=(m.round_name||"").toLowerCase();
-        return /final\\s+copa\\s+oro/.test(name)||/partido\\s+3\\s*[-y]\\s*4\\s+lugar/.test(name)||/partido\\s+5\\s*[-y]\\s*6\\s+lugar/.test(name)||/partido\\s+7\\s*[-y]\\s*8\\s+lugar/.test(name);
+        return /final\s+copa\s+oro/.test(name)||/partido\s+3\s*[-y]\s*4\s+lugar/.test(name)||/partido\s+5\s*[-y]\s*6\s+lugar/.test(name)||/partido\s+7\s*[-y]\s*8\s+lugar/.test(name);
       }).sort((a,b)=>finalStage(a).order-finalStage(b).order||a.id-b.id);
       if(finalMatches.length){
         const section=document.createElement("div");section.className="history-group";
