@@ -923,7 +923,7 @@ async function loadPublishedChampionships(){
         const section=document.createElement("div");section.className="history-group";
         const title=document.createElement("h4");title.textContent="Semifinales";
         const rows=semifinals.map(m=>[
-          m.round||"Semifinal",
+          "Semifinales",
           resolveBuilderSide(m.team1Ref,m.team1,t)||m.team1||"Por definir",
           {text:matchComplete(m,t)?matchScoreText(m,t):"—",cls:"score-cell"},
           resolveBuilderSide(m.team2Ref,m.team2,t)||m.team2||"Por definir"
