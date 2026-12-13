@@ -917,7 +917,7 @@ async function loadPublishedChampionships(){
         const section=document.createElement("div");section.className="history-group";
         const title=document.createElement("h4");title.textContent="Semifinales";
         const rows=semifinals.map(m=>[
-          "Semifinales · "+(m.group||"Cruce"),
+          m.round||"Semifinal",
           resolveBuilderSide(m.team1Ref,m.team1,t)||m.team1||"Por definir",
           {text:matchComplete(m,t)?matchScoreText(m,t):"—",cls:"score-cell"},
           resolveBuilderSide(m.team2Ref,m.team2,t)||m.team2||"Por definir"
@@ -936,16 +936,20 @@ async function loadPublishedChampionships(){
       if(finals.length){
         const section=document.createElement("div");section.className="history-group";
         const title=document.createElement("h4");title.textContent="Finales · Definición de puestos del 1.º al 8.º";
-        const note=document.createElement("p");note.className="history-note";note.textContent="El ganador de cada enfrentamiento obtiene el primer puesto indicado y la otra dupla ocupa el puesto siguiente.";
         const rows=finals.map(m=>{
-          const r=String(m.round||"").toLowerCase();let p1="—",p2="—";
-          if(r.includes("final oro")){p1="1.º lugar";p2="2.º lugar";}
-          else if(r.includes("3º/4")||r.includes("3°/4")||r.includes("3/4")){p1="3.º lugar";p2="4.º lugar";}
-          else if(r.includes("final plata")){p1="5.º lugar";p2="6.º lugar";}
-          else if(r.includes("7º/8")||r.includes("7°/8")||r.includes("7/8")){p1="7.º lugar";p2="8.º lugar";}
-          return [m.round||"Final",{text:p1,cls:"position-cell"},resolveBuilderSide(m.team1Ref,m.team1,t)||m.team1||"Por definir",{text:matchComplete(m,t)?matchScoreText(m,t):"—",cls:"score-cell"},resolveBuilderSide(m.team2Ref,m.team2,t)||m.team2||"Por definir",{text:p2,cls:"position-cell"}];
+          const r=String(m.round||"").toLowerCase();
+          let label=m.round||"Final";
+          if(r.includes("final oro"))label="Final Copa de Oro · 1.º/2.º lugar";
+          else if(r.includes("3º/4")||r.includes("3°/4")||r.includes("3/4"))label="Definición 3.º/4.º lugar";
+          else if(r.includes("final plata"))label="Final Copa de Plata · 5.º/6.º lugar";
+          else if(r.includes("7º/8")||r.includes("7°/8")||r.includes("7/8"))label="Definición 7.º/8.º lugar";
+          return [label,
+            resolveBuilderSide(m.team1Ref,m.team1,t)||m.team1||"Por definir",
+            {text:matchComplete(m,t)?matchScoreText(m,t):"—",cls:"score-cell"},
+            resolveBuilderSide(m.team2Ref,m.team2,t)||m.team2||"Por definir"
+          ];
         });
-        section.append(title,note,makeHistoryTable(["Final / definición","Puesto","Dupla 1","Resultado","Dupla 2","Puesto"],rows));card.appendChild(section);
+        section.append(title,makeHistoryTable(["Ronda / cruce","Dupla 1","Resultado","Dupla 2"],rows));card.appendChild(section);
       }
       target.appendChild(card);
     });
