@@ -113,7 +113,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:#
 <section class="hero"><div class="eyebrow">Compite · Suma · Asciende</div><h1>El ranking se gana<br><span>en la cancha.</span></h1><p>Sigue tu posición y revisa los resultados de Padel Full Spirit.</p></section>
 <div class="stats"><div class="stat"><strong id="playerCount">12</strong><small>Jugadores en ranking</small></div><div class="stat"><strong>03</strong><small>Categorías activas</small></div><div class="stat"><strong>2026</strong><small>Temporada</small></div></div>
 <section id="ranking-section"><div class="section-head"><div><h2>Ranking individual</h2><p>Los puntos se acumulan por jugador según cada competición.</p></div><div class="ranking-admin-actions"><button class="admin-entry public-mode" type="button" id="mode-toggle" aria-pressed="false">MODO PÚBLICO</button><button class="admin-entry admin-mode" type="button" id="admin-create-entry" hidden>CREAR CAMPEONATO</button></div></div>
-<section id="pfs-live-home" style="margin:18px 0 24px"><div class="section-head"><div><h2>Campeonatos en curso</h2><p>Competiciones activas y resultados en tiempo real.</p></div></div><div id="pfs-live-championship-list" class="events"><p class="history-meta">Cargando campeonatos...</p></div></section>
+<section id="pfs-live-home" style="margin:18px 0 24px"><div class="section-head"><div><h2>Campeonatos en curso</h2><p>Competiciones activas y resultados en tiempo real.</p></div></div><div id="pfs-live-championship-list" class="events"><p class="history-meta">Cargando campeonatos...</p></div><div id="pfs-admin-championship-list" class="events" hidden style="margin-top:22px"></div></section>
 <div class="tabs" id="tabs"><button class="tab active" data-cat="Todas">Todas</button><button class="tab" data-cat="Cuarta">Cuarta</button><button class="tab" data-cat="Quinta">Quinta</button><button class="tab" data-cat="Mixto C">Mixto C</button></div>
 <div class="controls"><input id="search" type="search" placeholder="Buscar jugador..."><select id="sort"><option value="desc">Mayor puntaje</option><option value="asc">Menor puntaje</option><option value="name">Nombre A–Z</option></select></div>
 <div class="tablebox"><div class="table-scroll"><table><thead><tr><th>Pos.</th><th>Jugador</th><th>Categoría</th><th>Puntos</th><th>Variación</th></tr></thead><tbody id="ranking"></tbody></table></div></div>
@@ -160,7 +160,6 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:#
 <div class="history-list" id="history"><p class="history-meta">Cargando resultados del octagonal...</p></div>
 <section id="pfs-public-championships" style="margin-top:30px">
   <div class="section-head"><div><h2>Campeonatos publicados</h2><p>Consulta los campeonatos y sus resultados.</p></div><button class="builder-btn" id="pfs-refresh-championships" type="button">Actualizar</button></div>
-  <div id="pfs-admin-championship-list" class="events" hidden style="margin-bottom:18px"></div>
   <div id="pfs-public-championship-list" class="events"><p class="history-meta">Cargando campeonatos...</p></div>
 </section>
 </section>
@@ -741,7 +740,7 @@ function refreshAdminMatchups(card,t){
 
 async function savePublishedChampionship(row){
   const adminList=document.getElementById("pfs-admin-championship-list");
-  const card=adminList.querySelector('[data-championship-id="'+row.id+'"]');
+  const card=adminList&&[...adminList.querySelectorAll("[data-championship-id]")].find(el=>String(el.dataset.championshipId)===String(row.id));
   const button=card&&card.querySelector("button[data-save-championship]");
   if(!adminMode||!adminAccessToken){window.alert("Inicia sesión como administrador para guardar los resultados.");return;}
   if(button){button.disabled=true;button.textContent="Guardando...";}
@@ -808,12 +807,12 @@ async function loadPublishedChampionships(){
     }
     target.replaceChildren();
     if(adminTarget&&adminMode){
-      const adminHeading=document.createElement("div");adminHeading.style.gridColumn="1/-1";adminHeading.innerHTML="<div class=\"date\">PANEL DE ADMINISTRACIÓN</div><h3 style=\"margin:6px 0 2px\">Editar resultados de campeonatos</h3><p class=\"history-meta\">Ingresa o corrige los marcadores de los partidos en vivo y guarda los cambios.</p>";adminTarget.appendChild(adminHeading);
+      const adminHeading=document.createElement("div");adminHeading.style.gridColumn="1/-1";adminHeading.innerHTML="<div class=\"date\">PANEL DE ADMINISTRACIÓN</div><h3 style=\"margin:6px 0 2px\">Editar campeonatos publicados</h3><p class=\"history-meta\">Actualiza los marcadores de los campeonatos en curso y guarda los cambios.</p>";adminTarget.appendChild(adminHeading);
       if(!rows.length){const empty=document.createElement("p");empty.className="history-meta";empty.textContent="No hay campeonatos publicados para editar.";adminTarget.appendChild(empty);}
       rows.forEach(row=>{
         const t=JSON.parse(JSON.stringify(row.tournament_data||{}));
         row.tournament_data=t;
-        const card=document.createElement("article");card.className="event";card.style.gridColumn="1/-1";card.dataset.championshipId=row.id;
+        const card=document.createElement("article");card.className="event";card.style.gridColumn="1/-1";card.dataset.championshipId=String(row.id);
         const label=document.createElement("div");label.className="date";label.textContent="EDICIÓN DE RESULTADOS · "+(row.status==="finished"?"FINALIZADO":"EN VIVO");
         const title=document.createElement("h3");title.textContent=row.name||t.name||"Campeonato";
         const help=document.createElement("p");help.className="history-meta";help.textContent="Modifica los games de cada partido y luego pulsa Guardar resultados.";
