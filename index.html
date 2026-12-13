@@ -113,6 +113,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:#
 <section class="hero"><div class="eyebrow">Compite · Suma · Asciende</div><h1>El ranking se gana<br><span>en la cancha.</span></h1><p>Sigue tu posición y revisa los resultados de Padel Full Spirit.</p></section>
 <div class="stats"><div class="stat"><strong id="playerCount">12</strong><small>Jugadores en ranking</small></div><div class="stat"><strong>03</strong><small>Categorías activas</small></div><div class="stat"><strong>2026</strong><small>Temporada</small></div></div>
 <section id="ranking-section"><div class="section-head"><div><h2>Ranking individual</h2><p>Los puntos se acumulan por jugador según cada competición.</p></div><div class="ranking-admin-actions"><button class="admin-entry public-mode" type="button" id="mode-toggle" aria-pressed="false">MODO PÚBLICO</button><button class="admin-entry admin-mode" type="button" id="admin-create-entry" hidden>CREAR CAMPEONATO</button></div></div>
+<section id="pfs-live-home" style="margin:18px 0 24px"><div class="section-head"><div><h2>Campeonatos en curso</h2><p>Competiciones activas y resultados en tiempo real.</p></div></div><div id="pfs-live-championship-list" class="events"><p class="history-meta">Cargando campeonatos...</p></div></section>
 <div class="tabs" id="tabs"><button class="tab active" data-cat="Todas">Todas</button><button class="tab" data-cat="Cuarta">Cuarta</button><button class="tab" data-cat="Quinta">Quinta</button><button class="tab" data-cat="Mixto C">Mixto C</button></div>
 <div class="controls"><input id="search" type="search" placeholder="Buscar jugador..."><select id="sort"><option value="desc">Mayor puntaje</option><option value="asc">Menor puntaje</option><option value="name">Nombre A–Z</option></select></div>
 <div class="tablebox"><div class="table-scroll"><table><thead><tr><th>Pos.</th><th>Jugador</th><th>Categoría</th><th>Puntos</th><th>Variación</th></tr></thead><tbody id="ranking"></tbody></table></div></div>
@@ -212,7 +213,7 @@ function showPage() {
   updateModeUI();
   if(!location.hash.startsWith("#pfs-championship-"))window.scrollTo(0,0);
 }
-window.addEventListener("hashchange", showPage);
+window.addEventListener("hashchange", ()=>{showPage();loadPublishedChampionships();});
 document.getElementById("admin-create-entry").addEventListener("click",()=>{if(adminMode){location.hash="#crear-campeonato";}});
 
 let builderTournament = null;
@@ -305,7 +306,7 @@ function isMundialito(t){return (t?.format||"").toLowerCase().includes("cuadrang
 function mwComplete(m){if(m.timeLimitReached)return m.tb1!==""&&m.tb1!=null&&m.tb2!==""&&m.tb2!=null;if(!["set1a","set1b","set2a","set2b"].every(k=>m[k]!==""&&m[k]!=null))return false;const a=Number(m.set1a),b=Number(m.set1b),c=Number(m.set2a),d=Number(m.set2b),s1=a>b?1:a<b?2:0,s2=c>d?1:c<d?2:0;const resolved=(s1===1&&s2!==2)||(s2===1&&s1!==2)||(s1===2&&s2!==1)||(s2===2&&s1!==1);return resolved||(m.tb1!==""&&m.tb1!=null&&m.tb2!==""&&m.tb2!=null);}
 function mwDecision(m){if(!mwComplete(m))return null;const a=Number(m.set1a),b=Number(m.set1b),c=Number(m.set2a),d=Number(m.set2b),x=Number(m.tb1),y=Number(m.tb2);if(m.timeLimitReached)return x===y?0:x>y?1:2;const s1=a>b?1:a<b?2:0,s2=c>d?1:c<d?2:0;if(s1===1&&s2!==2)return 1;if(s2===1&&s1!==2)return 1;if(s1===2&&s2!==1)return 2;if(s2===2&&s1!==1)return 2;return x===y?0:x>y?1:2;}
 function mwGames(m,side){if(!mwComplete(m))return 0;if(m.timeLimitReached)return Number(side===1?m.tb1:m.tb2);return Number(side===1?m.set1a:m.set1b)+Number(side===1?m.set2a:m.set2b);}
-function matchComplete(m,t){return isMundialito(t)?mwComplete(m):m.score1!==""&&m.score1!=null&&m.score2!==""&&m.score2!=null;}
+function matchComplete(m,t){return isMundialito(t)?mwComplete(m):m.score1!==""&&m.score1!=null&&m.score2!==""&&m.score2!=null&&Number.isFinite(Number(m.score1))&&Number.isFinite(Number(m.score2));}
 function matchScoreText(m,t){if(!isMundialito(t))return String(m.score1)+" – "+String(m.score2);return "Set 1 "+(m.set1a??"—")+"-"+(m.set1b??"—")+" · Set 2 "+(m.set2a??"—")+"-"+(m.set2b??"—")+" · TB "+(m.tb1??"—")+"-"+(m.tb2??"—")+(m.timeLimitReached?" · 40 min":"");}
 function calcBuilderStandings(teams,matches,group,tournament=builderTournament){
   const rows=teams.map(name=>({name,played:0,w:0,d:0,l:0,for:0,against:0,points:0}));
@@ -322,16 +323,16 @@ function calcBuilderStandings(teams,matches,group,tournament=builderTournament){
 function resolveBuilderSide(ref,fallback,t){
   if(!ref)return fallback;
   if(ref.group&&ref.place){
-    const normalizeGroup=value=>String(value||"").replace(/^\\s*·\\s*/,"").trim();
-    const games=t.matches.filter(m=>m.stage==="Fase de grupos"&&normalizeGroup(m.group)===normalizeGroup(ref.group));
+    const normalizeGroup=value=>String(value||"").replace(/^\s*·\s*/,"").replace(/\s+/g," ").trim().toLocaleLowerCase("es");
+    const games=(t.matches||[]).filter(m=>m.stage==="Fase de grupos"&&normalizeGroup(m.group)===normalizeGroup(ref.group));
     if(!games.length||games.some(m=>!matchComplete(m,t)))return null;
     const actualGroup=games[0].group;
     const names=[...new Set(games.flatMap(m=>[m.team1,m.team2]))];
     return calcBuilderStandings(names,t.matches,actualGroup,t)[ref.place-1]?.name||null;
   }
   if(ref.winnerOf||ref.loserOf){
-    const source=t.matches.find(m=>m.id===(ref.winnerOf||ref.loserOf));
-    if(!source||source.score1===""||source.score2==="")return null;
+    const source=(t.matches||[]).find(m=>String(m.id)===String(ref.winnerOf||ref.loserOf));
+    if(!source||!matchComplete(source,t))return null;
     const decision=isMundialito(t)?mwDecision(source):(Number(source.score1)>Number(source.score2)?1:Number(source.score1)<Number(source.score2)?2:0);
     if(!decision)return null;
     const firstWins=decision===1;
@@ -727,6 +728,17 @@ async function publishChampionship(){
   }
 }
 
+function refreshAdminMatchups(card,t){
+  if(!card)return;
+  card.querySelectorAll(".builder-match[data-match-id]").forEach(line=>{
+    const match=(t.matches||[]).find(m=>String(m.id)===line.dataset.matchId);
+    if(!match)return;
+    const sides=line.querySelectorAll(".side");
+    if(sides[0])sides[0].textContent=resolveBuilderSide(match.team1Ref,match.team1,t)||match.team1||"Por definir";
+    if(sides[1])sides[1].textContent=resolveBuilderSide(match.team2Ref,match.team2,t)||match.team2||"Por definir";
+  });
+}
+
 async function savePublishedChampionship(row){
   const adminList=document.getElementById("pfs-admin-championship-list");
   const card=adminList.querySelector('[data-championship-id="'+row.id+'"]');
@@ -808,16 +820,16 @@ async function loadPublishedChampionships(){
         const list=document.createElement("div");list.className="builder-panel";list.style.marginTop="12px";
         (t.matches||[]).forEach(m=>{
           const one=resolveBuilderSide(m.team1Ref,m.team1,t)||m.team1||"Por definir",two=resolveBuilderSide(m.team2Ref,m.team2,t)||m.team2||"Por definir";
-          const line=document.createElement("div");line.className="builder-match";
+          const line=document.createElement("div");line.className="builder-match";line.dataset.matchId=String(m.id);
           const a=document.createElement("div");a.className="side";a.textContent=one;
           const b=document.createElement("div");b.className="side right";b.textContent=two;
           if(isMundialito(t)){
             line.classList.add("mw-match");const scores=document.createElement("div");scores.className="mw-fields";
-            [["set1a","set1b","Set 1"],["set2a","set2b","Set 2"],["tb1","tb2","Tiebreak"]].forEach(([fa,fb,label])=>{const group=document.createElement("label");group.textContent=label;const pair=document.createElement("span");[fa,fb].forEach((field,i)=>{const input=document.createElement("input");input.type="number";input.min="0";input.value=m[field]??"";input.setAttribute("aria-label",label+" "+(i?two:one));input.addEventListener("change",()=>m[field]=input.value);pair.appendChild(input);});group.appendChild(pair);scores.appendChild(group);});
-            const timer=document.createElement("label");timer.className="mw-limit";const check=document.createElement("input");check.type="checkbox";check.checked=!!m.timeLimitReached;check.addEventListener("change",()=>m.timeLimitReached=check.checked);timer.append(check,document.createTextNode(" Se cumplieron 40 minutos"));
+            [["set1a","set1b","Set 1"],["set2a","set2b","Set 2"],["tb1","tb2","Tiebreak"]].forEach(([fa,fb,label])=>{const group=document.createElement("label");group.textContent=label;const pair=document.createElement("span");[fa,fb].forEach((field,i)=>{const input=document.createElement("input");input.type="number";input.min="0";input.value=m[field]??"";input.setAttribute("aria-label",label+" "+(i?two:one));input.addEventListener("change",()=>{m[field]=input.value;refreshAdminMatchups(card,t);});pair.appendChild(input);});group.appendChild(pair);scores.appendChild(group);});
+            const timer=document.createElement("label");timer.className="mw-limit";const check=document.createElement("input");check.type="checkbox";check.checked=!!m.timeLimitReached;check.addEventListener("change",()=>{m.timeLimitReached=check.checked;refreshAdminMatchups(card,t);});timer.append(check,document.createTextNode(" Se cumplieron 40 minutos"));
             const meta=document.createElement("div");meta.className="meta";meta.textContent=[m.group,m.round,m.stage].filter(Boolean).join(" · ")+" · Cancha "+(m.court||"—");line.append(a,scores,b,timer,meta);
           }else{
-            const scores=document.createElement("div"),input1=document.createElement("input"),input2=document.createElement("input");input1.type=input2.type="number";input1.min=input2.min="0";input1.value=m.score1??"";input2.value=m.score2??"";input1.addEventListener("change",()=>m.score1=input1.value);input2.addEventListener("change",()=>m.score2=input2.value);scores.append(input1,document.createTextNode(" – "),input2);const meta=document.createElement("div");meta.className="meta";meta.textContent=[m.group,m.round,m.stage].filter(Boolean).join(" · ")+" · Cancha "+(m.court||"—");line.append(a,scores,b,meta);
+            const scores=document.createElement("div"),input1=document.createElement("input"),input2=document.createElement("input");input1.type=input2.type="number";input1.min=input2.min="0";input1.value=m.score1??"";input2.value=m.score2??"";input1.addEventListener("change",()=>{m.score1=input1.value;refreshAdminMatchups(card,t);});input2.addEventListener("change",()=>{m.score2=input2.value;refreshAdminMatchups(card,t);});scores.append(input1,document.createTextNode(" – "),input2);const meta=document.createElement("div");meta.className="meta";meta.textContent=[m.group,m.round,m.stage].filter(Boolean).join(" · ")+" · Cancha "+(m.court||"—");line.append(a,scores,b,meta);
           }
           list.appendChild(line);
         });
@@ -842,7 +854,7 @@ async function loadPublishedChampionships(){
     if(!rows.length){const empty=document.createElement("p");empty.className="history-meta";empty.textContent="Todavía no hay campeonatos publicados.";target.appendChild(empty);return;}
     rows.forEach(row=>{
       const t=row.tournament_data||{};
-      const card=document.createElement("article");card.className="event";card.style.gridColumn="1/-1";card.id="pfs-championship-"+row.id;
+      const card=document.createElement("article");card.className="event";card.style.gridColumn="1/-1";card.id="pfs-championship-"+row.id;card.dataset.championshipStatus=row.status;
       const status=document.createElement("div");status.className="date";status.textContent=row.status==="finished"?"CAMPEONATO FINALIZADO":"CAMPEONATO EN VIVO";
       const title=document.createElement("h3");title.textContent=row.name||t.name||"Campeonato";
       const meta=document.createElement("p");meta.textContent=(row.format||t.format||"")+" · "+((t.teams||[]).length)+" duplas · "+((t.matches||[]).length)+" partidos · Canchas "+((t.courtNumbers||[]).join(", ")||"por confirmar");
@@ -903,6 +915,22 @@ async function loadPublishedChampionships(){
       card.appendChild(makeMatchTable("PARTIDOS PENDIENTES",pending,"Todos los partidos tienen resultado."));
       target.appendChild(card);
     });
+    const liveTarget=document.getElementById("pfs-live-championship-list");
+    if(liveTarget){
+      liveTarget.replaceChildren();
+      const liveCards=[...target.querySelectorAll('[data-championship-status="live"]')];
+      liveCards.forEach(card=>liveTarget.appendChild(card));
+      if(!liveCards.length){const empty=document.createElement("p");empty.className="history-meta";empty.textContent="No hay campeonatos en curso en este momento.";liveTarget.appendChild(empty);}
+    }
+    const selectedMatch=location.hash.match(/^#pfs-championship-(.+)$/);
+    const selectedId=selectedMatch?selectedMatch[1]:null;
+    const finishedCards=[...target.children].filter(el=>el.dataset&&el.dataset.championshipStatus==="finished");
+    if(selectedId){
+      finishedCards.forEach(card=>{card.hidden=card.id!=="pfs-championship-"+selectedId;});
+      if(!finishedCards.some(card=>card.id==="pfs-championship-"+selectedId)){
+        const empty=document.createElement("p");empty.className="history-meta";empty.textContent="No se encontró ese campeonato finalizado.";target.appendChild(empty);
+      }
+    }
     if(location.hash.startsWith("#pfs-championship-")){
       requestAnimationFrame(()=>document.getElementById(location.hash.slice(1))?.scrollIntoView({behavior:"smooth",block:"start"}));
     }
