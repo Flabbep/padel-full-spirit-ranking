@@ -121,12 +121,6 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:#
 
 
 
-<section id="pfs-public-championships" style="margin-top:38px">
-  <div class="section-head"><div><h2>Campeonatos</h2><p>Fixture, partidos jugados y resultados oficiales.</p></div><button class="builder-btn" id="pfs-refresh-championships" type="button">Actualizar</button></div>
-  <div id="pfs-admin-championship-list" class="events" hidden style="margin-bottom:18px"></div>
-  <div id="pfs-public-championship-list" class="events"><p class="history-meta">Cargando campeonatos...</p></div>
-</section>
-
 <section id="create-championship-page" hidden>
   <div class="section-head"><div><div class="eyebrow">PADEL FULL SPIRIT · CAMPEONATOS</div><h2>Crear campeonato</h2><p>Selecciona la modalidad que quieres jugar.</p></div></div>
   <div class="championship-menu" id="championship-menu">
@@ -161,8 +155,13 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:#
 
 
 <section id="americanos-page" hidden>
-<div class="section-head"><div><div class="eyebrow">Campeonatos · Americanos 4ta</div><h2>Americanos Martes Epadel</h2><p>Octagonal del martes 8 de diciembre de 2026 · Resultados, posiciones y puntos oficiales del ranking.</p></div></div>
+<div class="section-head"><div><div class="eyebrow">Campeonatos · Americanos 4ta · Espacio Pádel</div><h2>Espacio Pádel</h2><p>Campeonatos finalizados, fixtures, tablas de posiciones y resultados oficiales.</p></div></div>
 <div class="history-list" id="history"><p class="history-meta">Cargando resultados del octagonal...</p></div>
+<section id="pfs-public-championships" style="margin-top:30px">
+  <div class="section-head"><div><h2>Campeonatos publicados</h2><p>Consulta los campeonatos y sus resultados.</p></div><button class="builder-btn" id="pfs-refresh-championships" type="button">Actualizar</button></div>
+  <div id="pfs-admin-championship-list" class="events" hidden style="margin-bottom:18px"></div>
+  <div id="pfs-public-championship-list" class="events"><p class="history-meta">Cargando campeonatos...</p></div>
+</section>
 </section>
 <footer><span>PADEL FULL SPIRIT · RANKING INDIVIDUAL</span><span>Ranking oficial conectado a Supabase · Padel Full Spirit.</span></footer>
 </div>
@@ -198,7 +197,8 @@ function showPage() {
   if(location.hash === "#crear-campeonato" && !adminMode){
     history.replaceState(null,"",location.pathname+location.search+"#ranking-section");
   }
-  const isAmericano = location.hash === "#americanos-martes-epadel";
+  const isPublishedChampionship = location.hash.startsWith("#pfs-championship-");
+  const isAmericano = location.hash === "#americanos-martes-epadel" || isPublishedChampionship;
   const isCreateChampionship = location.hash === "#crear-campeonato" && adminMode;
   document.getElementById("americanos-page").hidden = !isAmericano;
   document.getElementById("create-championship-page").hidden = !isCreateChampionship;
@@ -208,7 +208,7 @@ function showPage() {
   document.querySelectorAll(".wrap > section").forEach(section => {
     if (section.id !== "ranking-section" && section.id !== "americanos-page" && section.id !== "create-championship-page") section.hidden = isAmericano || isCreateChampionship;
   });
-  document.querySelectorAll(".side-nav a[data-page]").forEach(link => link.classList.toggle("current", (isAmericano && link.dataset.page === "americanos") || (isCreateChampionship && link.dataset.page === "crear") || (!isAmericano && !isCreateChampionship && link.dataset.page === "ranking")));
+  document.querySelectorAll(".side-nav a[data-page]").forEach(link => link.classList.toggle("current", (isAmericano && !isPublishedChampionship && link.dataset.page === "americanos") || (isPublishedChampionship && link.getAttribute("href") === location.hash) || (isCreateChampionship && link.dataset.page === "crear") || (!isAmericano && !isCreateChampionship && link.dataset.page === "ranking")));
   updateModeUI();
   if(!location.hash.startsWith("#pfs-championship-"))window.scrollTo(0,0);
 }
@@ -901,6 +901,9 @@ async function loadPublishedChampionships(){
       card.appendChild(makeMatchTable("PARTIDOS PENDIENTES",pending,"Todos los partidos tienen resultado."));
       target.appendChild(card);
     });
+    if(location.hash.startsWith("#pfs-championship-")){
+      requestAnimationFrame(()=>document.getElementById(location.hash.slice(1))?.scrollIntoView({behavior:"smooth",block:"start"}));
+    }
   }catch(err){
     target.replaceChildren();const msg=document.createElement("p");msg.className="history-meta";msg.textContent="No fue posible cargar campeonatos: "+(err.message||String(err));target.appendChild(msg);
     if(adminTarget){adminTarget.hidden=!adminMode;adminTarget.textContent=adminMode?"No fue posible cargar el panel de edición: "+(err.message||String(err)):"";}
