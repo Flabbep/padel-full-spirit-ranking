@@ -800,6 +800,35 @@ async function loadPublishedChampionships(){
       const meta=document.createElement("p");meta.textContent=(row.format||t.format||"")+" · "+((t.teams||[]).length)+" duplas · "+((t.matches||[]).length)+" partidos · Canchas "+((t.courtNumbers||[]).join(", ")||"por confirmar");
       card.append(status,title,meta);
       const matches=t.matches||[];
+      // Tabla pública de posiciones: se calcula con los partidos de fase de grupos ya completados.
+      const publicGroups=[...new Set(matches.filter(m=>m.stage==="Fase de grupos").map(m=>m.group))];
+      publicGroups.forEach(groupName=>{
+        const groupMatches=matches.filter(m=>m.stage==="Fase de grupos"&&m.group===groupName);
+        const names=[...new Set(groupMatches.flatMap(m=>[m.team1,m.team2]))];
+        const stats=new Map(names.map(name=>[name,{name,played:0,w:0,d:0,l:0,gf:0,gc:0,points:0}]));
+        groupMatches.filter(m=>matchComplete(m,t)).forEach(m=>{
+          const a=stats.get(m.team1),b=stats.get(m.team2);if(!a||!b)return;
+          const x=isMundialito(t)?mwGames(m,1):Number(m.score1),y=isMundialito(t)?mwGames(m,2):Number(m.score2);
+          a.played++;b.played++;a.gf+=x;a.gc+=y;b.gf+=y;b.gc+=x;
+          const result=isMundialito(t)?mwDecision(m):(x>y?1:x<y?2:0);
+          if(result===1){a.w++;b.l++;a.points+=3;}else if(result===2){b.w++;a.l++;b.points+=3;}else{a.d++;b.d++;a.points++;b.points++;}
+        });
+        const section=document.createElement("div");section.style.marginTop="18px";
+        const heading=document.createElement("h4");heading.className="live-group-title";heading.textContent="TABLA DE POSICIONES · "+groupName;
+        const scroll=document.createElement("div");scroll.className="builder-scroll";
+        const table=document.createElement("table");table.className="builder-table";table.style.minWidth="650px";
+        const head=document.createElement("thead"),headRow=document.createElement("tr");
+        ["Pos.","Dupla","PJ","PG","PE","PP","GF","GC","Dif.","Pts."].forEach(label=>{const th=document.createElement("th");th.textContent=label;headRow.appendChild(th);});
+        head.appendChild(headRow);table.appendChild(head);
+        const body=document.createElement("tbody");
+        [...stats.values()].sort((a,b)=>b.points-a.points||((b.gf-b.gc)-(a.gf-a.gc))||b.gf-a.gf||a.name.localeCompare(b.name)).forEach((item,index)=>{
+          const row=document.createElement("tr");
+          const values=[index+1,item.name,item.played,item.w,item.d,item.l,item.gf,item.gc,(item.gf-item.gc)>0?"+"+(item.gf-item.gc):String(item.gf-item.gc),item.points];
+          values.forEach((value,i)=>{const td=document.createElement("td");td.textContent=value;if(i===0)td.className="position-cell";if(i===9)td.className="points-cell";row.appendChild(td);});
+          body.appendChild(row);
+        });
+        table.appendChild(body);scroll.appendChild(table);section.append(heading,scroll);card.appendChild(section);
+      });
       const played=matches.filter(m=>matchComplete(m,t));
       const pending=matches.filter(m=>!matchComplete(m,t));
       const makeMatchTable=(heading,items,emptyText)=>{
