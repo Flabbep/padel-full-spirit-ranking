@@ -122,6 +122,12 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:#
 </div></section>
 
 
+
+<section id="pfs-public-championships" style="margin-top:38px">
+  <div class="section-head"><div><h2>Campeonatos en vivo</h2><p>Fixture y resultados publicados por Padel Full Spirit.</p></div><button class="builder-btn" id="pfs-refresh-championships" type="button">Actualizar</button></div>
+  <div id="pfs-public-championship-list" class="events"><p class="history-meta">Cargando campeonatos...</p></div>
+</section>
+
 <section id="create-championship-page" hidden>
   <div class="section-head"><div><div class="eyebrow">PADEL FULL SPIRIT · CAMPEONATOS</div><h2>Crear campeonato</h2><p>Selecciona la modalidad que quieres jugar.</p></div></div>
   <div class="championship-menu" id="championship-menu">
@@ -146,7 +152,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:#
         <label>Modalidad seleccionada<input id="builder-format" readonly></label>
         <label style="grid-column:1/-1">Duplas participantes<textarea id="builder-pairs" placeholder="Felipe Labbé / Nicolás Ortuzar&#10;Rodrigo Monsalve / Fabricio Arnalot&#10;Cristian Cataldo / Francisco Bertero"></textarea></label>
       </div>
-      <div class="builder-actions"><button class="builder-btn" id="builder-back">Volver a modalidades</button><button class="builder-btn primary" id="builder-generate">Generar partidos y tablas</button><button class="builder-btn publish-visible" id="builder-publish-top" type="button" disabled>Publicar campeonato</button></div><p class="builder-muted" style="margin:8px 0 0">El botón queda habilitado al generar el campeonato. La publicación compartida requiere terminar la conexión segura de guardado en Supabase.</p>
+      <div class="builder-actions"><button class="builder-btn" id="builder-back">Volver a modalidades</button><button class="builder-btn primary" id="builder-generate">Generar partidos y tablas</button><button class="builder-btn publish-visible" id="builder-publish-top" type="button" disabled>Publicar campeonato</button></div><p class="builder-muted" style="margin:8px 0 0">Al publicar, el campeonato quedará disponible en la sección pública de campeonatos en vivo.</p>
       <div id="builder-error" class="builder-error" role="alert"></div>
     </div>
     <div id="builder-output" hidden></div>
@@ -174,6 +180,8 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:#
 <script>
 let adminMode = false;
 let adminAccessToken = null;
+let pfsAdminUserId = null;
+let pfsPublishedChampionshipId = null;
 function updateModeUI() {
   const toggle=document.getElementById("mode-toggle");
   const createLink=document.getElementById("create-nav-link");
@@ -340,7 +348,7 @@ function renderBuilderTournament(){
     const ms=t.matches.filter(m=>m.stage===stage&&m.group===group&&m.round===round);
     fixtures+='<div class="builder-group"><h4>'+escapeBuilder(group)+' · '+escapeBuilder(round)+'</h4>'+ms.map(m=>{const one=resolveBuilderSide(m.team1Ref,m.team1,t),two=resolveBuilderSide(m.team2Ref,m.team2,t);const name1=one||m.team1,name2=two||m.team2;const locked=(m.team1Ref&&!one)||(m.team2Ref&&!two);return '<div class="builder-match"><div class="side">'+escapeBuilder(name1)+'</div><div><input aria-label="Marcador '+escapeBuilder(name1)+'" type="number" min="0" data-match="'+m.id+'" data-side="1" value="'+m.score1+'" '+(locked?'disabled':'')+'><span style="color:var(--muted)"> – </span><input aria-label="Marcador '+escapeBuilder(name2)+'" type="number" min="0" data-match="'+m.id+'" data-side="2" value="'+m.score2+'" '+(locked?'disabled':'')+'></div><div class="side right">'+escapeBuilder(name2)+'</div><div class="meta">'+escapeBuilder(stage)+' · Cancha '+m.court+'</div></div>';}).join('')+'</div>';
   });
-  target.innerHTML='<div class="builder-panel"><div class="date">VISTA PREVIA · AÚN NO PUBLICADO</div><h3>'+escapeBuilder(t.name)+'</h3><p class="builder-muted">'+escapeBuilder(t.format)+' · '+t.teams.length+' duplas · '+t.matches.length+' partidos programados · '+t.courts+' canchas (N° '+escapeBuilder(t.courtNumbers.join(", "))+') · '+(t.duration? t.duration+" minutos":"Al set / sin límite")+'</p><span class="builder-badge">Victoria: 3 pts</span><span class="builder-badge">Empate: 1 pt</span><span class="builder-badge">Derrota: 0 pts</span><span class="builder-badge">Desempate: diferencia de games</span><div class="builder-actions"><button class="builder-btn" id="builder-edit">Editar duplas / modalidad</button><button class="builder-btn" id="builder-clear">Limpiar marcadores</button><button class="builder-btn primary" id="builder-publish">Publicar campeonato</button></div><p class="builder-muted" style="margin:10px 0 0">La publicación compartida se habilitará al conectar el guardado seguro del campeonato en Supabase. Esta vista previa todavía no es visible para los participantes.</p></div><div id="builder-tables">'+groups.map(table).join('')+'</div><div class="builder-panel"><h3>Fixture de partidos</h3><p class="builder-muted">Ingresa los games de cada dupla. Las tablas se recalculan automáticamente al cambiar un marcador.</p>'+fixtures+'</div>';
+  target.innerHTML='<div class="builder-panel"><div class="date">VISTA PREVIA · AÚN NO PUBLICADO</div><h3>'+escapeBuilder(t.name)+'</h3><p class="builder-muted">'+escapeBuilder(t.format)+' · '+t.teams.length+' duplas · '+t.matches.length+' partidos programados · '+t.courts+' canchas (N° '+escapeBuilder(t.courtNumbers.join(", "))+') · '+(t.duration? t.duration+" minutos":"Al set / sin límite")+'</p><span class="builder-badge">Victoria: 3 pts</span><span class="builder-badge">Empate: 1 pt</span><span class="builder-badge">Derrota: 0 pts</span><span class="builder-badge">Desempate: diferencia de games</span><div class="builder-actions"><button class="builder-btn" id="builder-edit">Editar duplas / modalidad</button><button class="builder-btn" id="builder-clear">Limpiar marcadores</button><button class="builder-btn primary" id="builder-publish">Publicar campeonato</button></div><p class="builder-muted" style="margin:10px 0 0">Puedes revisar los marcadores antes de publicar. Una vez publicado, aparecerá en la página pública.</p></div><div id="builder-tables">'+groups.map(table).join('')+'</div><div class="builder-panel"><h3>Fixture de partidos</h3><p class="builder-muted">Ingresa los games de cada dupla. Las tablas se recalculan automáticamente al cambiar un marcador.</p>'+fixtures+'</div>';
   target.hidden=false;
   target.querySelectorAll("input[data-match]").forEach(input=>input.addEventListener("change",()=>{
     const match=t.matches.find(m=>m.id===Number(input.dataset.match));
@@ -348,9 +356,9 @@ function renderBuilderTournament(){
   }));
   document.getElementById("builder-edit").addEventListener("click",()=>{target.hidden=true;document.getElementById("championship-builder").scrollIntoView({behavior:"smooth"});});
   document.getElementById("builder-clear").addEventListener("click",()=>{t.matches.forEach(m=>{m.score1="";m.score2="";});renderBuilderTournament();});
-  const explainPublishPending=()=>window.alert("El campeonato está generado, pero todavía no se puede publicar para los participantes: falta implementar el guardado seguro en Supabase y sus permisos. No se ha publicado ni compartido.");
-  document.getElementById("builder-publish").addEventListener("click",explainPublishPending);
-  const publishTop=document.getElementById("builder-publish-top");if(publishTop){publishTop.disabled=false;publishTop.onclick=explainPublishPending;}
+  const publishAction=()=>publishChampionship();
+  document.getElementById("builder-publish").addEventListener("click",publishAction);
+  const publishTop=document.getElementById("builder-publish-top");if(publishTop){publishTop.disabled=!!pfsPublishedChampionshipId;publishTop.onclick=publishAction;}
 }
 function escapeBuilder(value){return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
 document.getElementById("builder-generate").addEventListener("click",()=>{
@@ -380,7 +388,7 @@ const authForm=document.getElementById("admin-auth-form");
 const authStatus=document.getElementById("admin-auth-status");
 modeToggle.addEventListener("click",()=>{
   if(adminMode){
-    adminMode=false;adminAccessToken=null;updateModeUI();
+    adminMode=false;adminAccessToken=null;pfsAdminUserId=null;updateModeUI();
     if(location.hash==="#crear-campeonato") history.replaceState(null,"",location.pathname+location.search+"#ranking-section");
     showPage();
   }else{
@@ -403,7 +411,7 @@ authForm.addEventListener("submit",async event=>{
     });
     const data=await response.json();
     if(!response.ok)throw new Error(data.msg||data.message||data.error_description||"Contraseña incorrecta.");
-    adminAccessToken=data.access_token;adminMode=true;authModal.classList.remove("open");
+    adminAccessToken=data.access_token;pfsAdminUserId=data.user&&data.user.id?data.user.id:null;adminMode=true;authModal.classList.remove("open");
     updateModeUI();showPage();
   }catch(error){authStatus.textContent=error.message||"No fue posible validar el acceso.";}
   finally{submit.disabled=false;}
@@ -669,8 +677,89 @@ async function loadHistory() {
     target.innerHTML='<p class="history-meta">No fue posible cargar el historial: '+String(error.message||error)+'</p>';
   }
 }
+
+async function publishChampionship(){
+  const error=document.getElementById("builder-error");
+  const buttons=[document.getElementById("builder-publish"),document.getElementById("builder-publish-top")].filter(Boolean);
+  if(!adminMode||!adminAccessToken||!pfsAdminUserId){error.textContent="Inicia sesión como administrador antes de publicar.";return;}
+  if(!builderTournament){error.textContent="Primero genera el fixture del campeonato.";return;}
+  if(pfsPublishedChampionshipId){error.textContent="Este campeonato ya fue publicado.";return;}
+  buttons.forEach(b=>{b.disabled=true;b.textContent="Publicando...";});
+  error.textContent="Guardando campeonato en Supabase...";
+  try{
+    const response=await fetch(SUPABASE_URL+"/rest/v1/pfs_championships",{
+      method:"POST",
+      headers:{
+        apikey:SUPABASE_KEY,
+        Authorization:"Bearer "+adminAccessToken,
+        "Content-Type":"application/json",
+        Prefer:"return=representation"
+      },
+      body:JSON.stringify({
+        name:builderTournament.name,
+        format:builderTournament.format,
+        status:"live",
+        tournament_data:builderTournament,
+        created_by:pfsAdminUserId,
+        published_at:new Date().toISOString()
+      })
+    });
+    const body=await response.text();
+    let data={};try{data=body?JSON.parse(body):{};}catch(_){}
+    if(!response.ok)throw new Error(data.message||data.details||data.hint||body||("Error HTTP "+response.status));
+    pfsPublishedChampionshipId=Array.isArray(data)&&data[0]?data[0].id:null;
+    error.textContent="¡Campeonato publicado! Ya está disponible en la página pública.";
+    error.style.color="#a9d6ad";
+    buttons.forEach(b=>{b.disabled=true;b.textContent="Campeonato publicado";});
+    await loadPublishedChampionships();
+  }catch(err){
+    error.style.color="#ff9b9b";
+    error.textContent="No se pudo publicar: "+(err.message||String(err));
+    buttons.forEach(b=>{b.disabled=false;b.textContent="Publicar campeonato";});
+  }
+}
+
+async function loadPublishedChampionships(){
+  const target=document.getElementById("pfs-public-championship-list");
+  if(!target)return;
+  target.replaceChildren();
+  const loading=document.createElement("p");loading.className="history-meta";loading.textContent="Consultando campeonatos publicados...";target.appendChild(loading);
+  try{
+    const params=new URLSearchParams({select:"id,name,format,status,tournament_data,published_at",status:"in.(live,finished)",order:"published_at.desc"});
+    const response=await fetch(SUPABASE_URL+"/rest/v1/pfs_championships?"+params.toString(),{
+      headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY}
+    });
+    if(!response.ok)throw new Error(await response.text());
+    const rows=await response.json();
+    target.replaceChildren();
+    if(!rows.length){const empty=document.createElement("p");empty.className="history-meta";empty.textContent="Todavía no hay campeonatos publicados.";target.appendChild(empty);return;}
+    rows.forEach(row=>{
+      const t=row.tournament_data||{};
+      const card=document.createElement("article");card.className="event";card.style.gridColumn="1/-1";
+      const status=document.createElement("div");status.className="date";status.textContent=row.status==="finished"?"CAMPEONATO FINALIZADO":"CAMPEONATO EN VIVO";
+      const title=document.createElement("h3");title.textContent=row.name||t.name||"Campeonato";
+      const meta=document.createElement("p");meta.textContent=(row.format||t.format||"")+" · "+((t.teams||[]).length)+" duplas · "+((t.matches||[]).length)+" partidos · Canchas "+((t.courtNumbers||[]).join(", ")||"por confirmar");
+      card.append(status,title,meta);
+      const list=document.createElement("div");list.className="fixture-list";list.style.marginTop="12px";
+      (t.matches||[]).forEach(m=>{
+        const line=document.createElement("div");line.className="fixture-row";
+        const one=document.createElement("div");one.className="fixture-team";one.textContent=m.team1||"Por definir";
+        const score=document.createElement("div");score.className="fixture-score";score.textContent=(m.score1===""||m.score1==null?"—":m.score1)+" – "+(m.score2===""||m.score2==null?"—":m.score2);
+        const two=document.createElement("div");two.className="fixture-team";two.style.textAlign="right";two.textContent=m.team2||"Por definir";
+        const stage=document.createElement("div");stage.className="fixture-status";stage.textContent=[m.group,m.round,m.stage].filter(Boolean).join(" · ")+" · Cancha "+(m.court||"—");
+        line.append(one,score,two,stage);list.appendChild(line);
+      });
+      card.appendChild(list);target.appendChild(card);
+    });
+  }catch(err){
+    target.replaceChildren();const msg=document.createElement("p");msg.className="history-meta";msg.textContent="No fue posible cargar campeonatos: "+(err.message||String(err));target.appendChild(msg);
+  }
+}
+document.getElementById("pfs-refresh-championships").addEventListener("click",loadPublishedChampionships);
+
 loadRanking();
 loadHistory();
+loadPublishedChampionships();
 showPage();
 </script>
 </body></html>
