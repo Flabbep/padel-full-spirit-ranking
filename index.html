@@ -96,7 +96,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:#
 <div class="tablebox"><div class="table-scroll"><table><thead><tr><th>Pos.</th><th>Jugador</th><th>Categoría</th><th>Puntos</th><th>Variación</th></tr></thead><tbody id="ranking"></tbody></table></div></div>
 </section>
 <section style="margin-top:38px"><div class="section-head"><div><h2>Próximos torneos</h2><p>Revisa la agenda semanal de Padel Full Spirit.</p></div></div><div class="events">
-<article class="event"><div class="date">Martes · Americano fuerte</div><h3>Cuarta categoría</h3><p>Formato americano · Puntaje especial para el ranking individual.</p><span class="tag">Inscripciones por confirmar</span><p style="margin-top:12px"><a class="prototype-link" href="#torneo-en-vivo">Ver campeonato de prueba →</a></p></article>
+<article class="event"><div class="date">Martes · Americano fuerte</div><h3>Cuarta categoría</h3><p>Formato americano · Puntaje especial para el ranking individual.</p><span class="tag">Inscripciones por confirmar</span></article>
 <article class="event"><div class="date">Domingo · Americano fuerte</div><h3>Cuarta categoría</h3><p>Jornada de competencia · Puntaje especial para el ranking individual.</p><span class="tag">Inscripciones por confirmar</span></article>
 </div></section>
 
@@ -118,7 +118,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:#
       <h3 id="builder-format-title">Nuevo campeonato</h3>
       <p class="builder-muted" id="builder-format-help">Pega las duplas, una por línea. Puedes escribir los dos nombres separados por /, guion o coma.</p>
       <div class="builder-form">
-        <label>Nombre del campeonato<input id="builder-name" value="Campeonato ficticio de prueba"></label>
+        <label>Nombre del campeonato<input id="builder-name" value="" placeholder="Ej.: Americano 4ta · Martes"></label>
         <label>Canchas disponibles<input id="builder-courts" type="number" min="1" max="20" value="4"></label>
         <label>N° de canchas (ej.: 1-3-5-12)<input id="builder-court-numbers" type="text" value="1-2-3-4" placeholder="1-3-5-12" inputmode="numeric"></label>
         <label>Duración de cada partido<select id="builder-duration"><option value="20">20 minutos</option><option value="25">25 minutos</option><option value="30">30 minutos</option><option value="0">Al set / sin límite</option></select></label>
@@ -132,26 +132,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:#
   </div>
 </section>
 
-<section id="live-prototype-page" hidden>
-  <div class="section-head"><div><div class="eyebrow">Próximos torneos · Prototipo</div><h2>Americano 4ta · Campeonato en vivo</h2><p>Octagonal de prueba · 8 parejas ficticias · Datos de demostración.</p></div></div>
-  <div class="live-shell">
-    <div class="live-panel">
-      <div class="live-toolbar"><div><div class="date">ESPACIO PÁDEL · OCTAGONAL DE PRUEBA</div><h3 style="margin:5px 0 0">Tablero del campeonato</h3></div><div class="mode-switch"><button type="button" class="active" id="public-mode-btn">Modo público</button><button type="button" id="admin-mode-btn">Modo administrador</button></div></div>
-      <p class="admin-note" style="margin-bottom:0">Fixture de demostración con 8 parejas ficticias. Los resultados ingresados se reflejan automáticamente en las tablas de posiciones.</p>
-    </div>
-    <div id="public-preview" class="live-shell"><div id="public-board"></div></div>
-    <div id="admin-login" class="live-panel admin-login" hidden>
-      <div class="date">ACCESO RESTRINGIDO</div><h3 style="margin:0">Modo administrador</h3>
-      <p class="admin-note" style="margin:0">Ingresa la contraseña para editar los resultados del campeonato de prueba.</p>
-      <form id="admin-login-form"><label for="admin-password" class="admin-note">Contraseña</label><input id="admin-password" type="password" autocomplete="current-password" placeholder="Ingresa tu contraseña" required><button type="submit" id="admin-login-submit">Ingresar</button></form>
-      <p id="admin-login-status" class="admin-login-status" aria-live="polite"></p>
-    </div>
-    <div id="admin-preview" class="admin-preview">
-      <div class="live-panel"><div class="date">PANEL DE ADMINISTRACIÓN</div><h3 style="margin:5px 0">Editar resultados</h3><p class="admin-note">Modifica los marcadores de los partidos. La tabla de posiciones y los cruces finales se recalculan al instante. Esta versión de prueba guarda los cambios en este navegador; aún no sincroniza los datos entre distintos dispositivos.</p><div class="admin-actions"><button type="button" class="admin-action" id="admin-logout-btn">Cerrar sesión</button><button type="button" class="admin-action" id="reset-demo-btn">Restablecer datos ficticios</button></div></div>
-      <div id="admin-board"></div>
-    </div>
-  </div>
-</section>
+
 
 <section id="americanos-page" hidden>
 <div class="section-head"><div><div class="eyebrow">Campeonatos · Americanos 4ta</div><h2>Americanos Martes Epadel</h2><p>Octagonal del martes 8 de diciembre de 2026 · Resultados, posiciones y puntos oficiales del ranking.</p></div></div>
@@ -162,18 +143,16 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:#
 <script>
 function showPage() {
   const isAmericano = location.hash === "#americanos-martes-epadel";
-  const isLivePrototype = location.hash === "#torneo-en-vivo";
   const isCreateChampionship = location.hash === "#crear-campeonato";
   document.getElementById("americanos-page").hidden = !isAmericano;
-  document.getElementById("live-prototype-page").hidden = !isLivePrototype;
   document.getElementById("create-championship-page").hidden = !isCreateChampionship;
-  document.getElementById("ranking-section").hidden = isAmericano || isLivePrototype || isCreateChampionship;
-  document.querySelector(".hero").hidden = isAmericano || isLivePrototype || isCreateChampionship;
-  document.querySelector(".stats").hidden = isAmericano || isLivePrototype || isCreateChampionship;
+  document.getElementById("ranking-section").hidden = isAmericano || isCreateChampionship;
+  document.querySelector(".hero").hidden = isAmericano || isCreateChampionship;
+  document.querySelector(".stats").hidden = isAmericano || isCreateChampionship;
   document.querySelectorAll(".wrap > section").forEach(section => {
-    if (section.id !== "ranking-section" && section.id !== "americanos-page" && section.id !== "live-prototype-page" && section.id !== "create-championship-page") section.hidden = isAmericano || isLivePrototype || isCreateChampionship;
+    if (section.id !== "ranking-section" && section.id !== "americanos-page" && section.id !== "create-championship-page") section.hidden = isAmericano || isCreateChampionship;
   });
-  document.querySelectorAll(".side-nav a[data-page]").forEach(link => link.classList.toggle("current", (isAmericano && link.dataset.page === "americanos") || (isCreateChampionship && link.dataset.page === "crear") || (!isAmericano && !isLivePrototype && !isCreateChampionship && link.dataset.page === "ranking")));
+  document.querySelectorAll(".side-nav a[data-page]").forEach(link => link.classList.toggle("current", (isAmericano && link.dataset.page === "americanos") || (isCreateChampionship && link.dataset.page === "crear") || (!isAmericano && !isCreateChampionship && link.dataset.page === "ranking")));
   window.scrollTo(0,0);
 }
 window.addEventListener("hashchange", showPage);
@@ -331,181 +310,10 @@ document.getElementById("builder-generate").addEventListener("click",()=>{
   if(new Set(pairs.map(x=>x.toLocaleLowerCase())).size!==pairs.length){error.textContent="Hay duplas repetidas. Revisa la lista antes de generar.";return;}
   if(courtNumbers.length!==courts){error.textContent="Indicaste "+courts+" canchas disponibles, pero ingresaste "+courtNumbers.length+" números. Deben coincidir.";return;}
   if(courtNumbers.some(x=>!/^\d+$/.test(x)||Number(x)<1)||new Set(courtNumbers).size!==courtNumbers.length){error.textContent="Revisa los números de cancha: deben ser números positivos y no repetirse.";return;}
-  builderTournament={name:document.getElementById("builder-name").value.trim()||"Campeonato ficticio",format,teams:pairs,courts,courtNumbers:courtNumbers.map(Number),duration:Number(document.getElementById("builder-duration").value),matches:buildFixture(format,pairs,courtNumbers.map(Number))};
+  builderTournament={name:document.getElementById("builder-name").value.trim()||"Nuevo campeonato",format,teams:pairs,courts,courtNumbers:courtNumbers.map(Number),duration:Number(document.getElementById("builder-duration").value),matches:buildFixture(format,pairs,courtNumbers.map(Number))};
   error.textContent="";
   renderBuilderTournament();
 });
-
-let adminAccessToken = null;
-const ADMIN_AUTH_EMAIL = "admin@padelfullspirit.cl";
-const publicPreview = document.getElementById("public-preview");
-const adminPreview = document.getElementById("admin-preview");
-const adminLogin = document.getElementById("admin-login");
-const adminLoginStatus = document.getElementById("admin-login-status");
-
-function showAdminLogin() {
-  publicPreview.style.display = "none";
-  adminPreview.classList.remove("visible");
-  adminLogin.hidden = false;
-  document.getElementById("admin-password").focus();
-}
-function showAdminPanel() {
-  publicPreview.style.display = "none";
-  adminLogin.hidden = true;
-  adminPreview.classList.add("visible");
-  renderDemoBoard(document.getElementById("admin-board"),true);
-}
-document.getElementById("public-mode-btn").addEventListener("click",()=>{
-  publicPreview.style.display="grid";
-  adminPreview.classList.remove("visible");
-  adminLogin.hidden = true;
-  document.getElementById("public-mode-btn").classList.add("active");
-  document.getElementById("admin-mode-btn").classList.remove("active");
-});
-document.getElementById("admin-mode-btn").addEventListener("click",()=>{
-  document.getElementById("admin-mode-btn").classList.add("active");
-  document.getElementById("public-mode-btn").classList.remove("active");
-  if (adminAccessToken) showAdminPanel();
-  else showAdminLogin();
-});
-document.getElementById("admin-login-form").addEventListener("submit", async (event)=>{
-  event.preventDefault();
-  const passwordInput = document.getElementById("admin-password");
-  const submitButton = document.getElementById("admin-login-submit");
-  const password = passwordInput.value;
-  adminLoginStatus.textContent = "Verificando acceso...";
-  adminLoginStatus.className = "admin-login-status";
-  submitButton.disabled = true;
-  try {
-    const response = await fetch(SUPABASE_URL + "/auth/v1/token?grant_type=password", {
-      method: "POST",
-      headers: {"Content-Type":"application/json", apikey:SUPABASE_KEY},
-      body: JSON.stringify({email:ADMIN_AUTH_EMAIL,password})
-    });
-    const result = await response.json();
-    if (!response.ok || !result.access_token) {
-      throw new Error(response.status === 400 || response.status === 401
-        ? "Contraseña incorrecta o cuenta de administrador aún no configurada."
-        : "No se pudo validar el acceso. Inténtalo nuevamente.");
-    }
-    adminAccessToken = result.access_token;
-    passwordInput.value = "";
-    adminLoginStatus.textContent = "";
-    showAdminPanel();
-  } catch (error) {
-    adminLoginStatus.textContent = error.message || "No se pudo validar el acceso.";
-    adminLoginStatus.className = "admin-login-status error";
-    passwordInput.value = "";
-    passwordInput.focus();
-  } finally {
-    submitButton.disabled = false;
-  }
-});
-document.getElementById("reset-demo-btn").addEventListener("click",()=>{if(!confirm("¿Restablecer todos los resultados ficticios?"))return;demoMatches.forEach(m=>{m.s1=null;m.s2=null});saveDemoScores();renderDemoBoard(document.getElementById("admin-board"),true);renderDemoBoard(document.getElementById("public-board"),false)});
-document.getElementById("admin-logout-btn").addEventListener("click",()=>{
-  adminAccessToken = null;
-  adminPreview.classList.remove("visible");
-  publicPreview.style.display = "grid";
-  adminLogin.hidden = true;
-  document.getElementById("public-mode-btn").classList.add("active");
-  document.getElementById("admin-mode-btn").classList.remove("active");
-});
-
-const demoPairs = [
- {id:"A1",group:"A",name:"Matías Rojas / Diego Fuentes"},
- {id:"A2",group:"A",name:"Andrés Pérez / Felipe Soto"},
- {id:"A3",group:"A",name:"Javier Díaz / Pablo León"},
- {id:"A4",group:"A",name:"Nicolás Vera / Tomás Silva"},
- {id:"B1",group:"B",name:"Benjamín Cruz / Lucas Mena"},
- {id:"B2",group:"B",name:"Gabriel Ruiz / Martín Rey"},
- {id:"B3",group:"B",name:"Diego Araya / Simón Vidal"},
- {id:"B4",group:"B",name:"Ignacio Torres / Bruno Paz"}
-];
-const demoMatches = [];
-const courtByRound = [1,2,3,4];
-let demoId = 1;
-["A","B"].forEach(g=>{
- const ps=demoPairs.filter(p=>p.group===g);
- const rounds=[[[0,1],[2,3]],[[0,2],[1,3]],[[0,3],[1,2]]];
- rounds.forEach((round,r)=>round.forEach((pair,k)=>{
-   const initial=(g==="A"&&r===0&&k===0)?[6,4]:(g==="A"&&r===0&&k===1)?[5,5]:(g==="B"&&r===0&&k===0)?[6,3]:[null,null];
-   demoMatches.push({id:demoId++,group:g,round:r+1,p1:ps[pair[0]].id,p2:ps[pair[1]].id,court:courtByRound[k]+(g==="B"?6:0),s1:initial[0],s2:initial[1],stage:"group"});
- }));
-});
-const demoKnockouts = [
- {id:"K1",title:"Semifinal Copa de Oro",from:["A",1,"B",2]},
- {id:"K2",title:"Semifinal Copa de Oro",from:["B",1,"A",2]},
- {id:"K3",title:"Semifinal Copa de Plata",from:["A",3,"B",4]},
- {id:"K4",title:"Semifinal Copa de Plata",from:["B",3,"A",4]},
- {id:"K5",title:"Semifinal Copa de Bronce",from:["A",5,"B",6]},
- {id:"K6",title:"Semifinal Copa de Bronce",from:["B",5,"A",6]},
- {id:"K7",title:"Semifinal Copa de Mimbre",from:["A",7,"B",8]},
- {id:"K8",title:"Semifinal Copa de Mimbre",from:["B",7,"A",8]}
-];
-const demoFinals = [
- {id:"F1",title:"Final Copa de Oro",semis:["K1","K2"],court:1},
- {id:"F2",title:"Final Copa de Plata",semis:["K3","K4"],court:2},
- {id:"F3",title:"Final Copa de Bronce",semis:["K5","K6"],court:3},
- {id:"F4",title:"Final Copa de Mimbre",semis:["K7","K8"],court:4}
-];
-function loadDemoScores(){
- try{const saved=JSON.parse(localStorage.getItem("pfs_demo_scores_v1")||"{}");demoMatches.forEach(m=>{if(saved[m.id]){m.s1=saved[m.id].s1;m.s2=saved[m.id].s2}})}catch(e){}
-}
-function saveDemoScores(){const saved={};demoMatches.forEach(m=>saved[m.id]={s1:m.s1,s2:m.s2});try{localStorage.setItem("pfs_demo_scores_v1",JSON.stringify(saved))}catch(e){}}
-function saveDemoPairs(){const saved={};demoPairs.forEach(p=>saved[p.id]=p.name);try{localStorage.setItem("pfs_demo_pairs_v1",JSON.stringify(saved))}catch(e){}}
-function loadDemoPairs(){try{const saved=JSON.parse(localStorage.getItem("pfs_demo_pairs_v1")||"{}");demoPairs.forEach(p=>{if(typeof saved[p.id]==="string"&&saved[p.id].trim())p.name=saved[p.id]})}catch(e){}}
-function standingsFor(group){
- const rows=demoPairs.filter(p=>p.group===group).map(p=>({id:p.id,name:p.name,pj:0,pg:0,pe:0,pp:0,gf:0,gc:0,pts:0}));
- const map=new Map(rows.map(r=>[r.id,r]));
- demoMatches.filter(m=>m.group===group&&m.s1!==null&&m.s2!==null).forEach(m=>{
-  const a=map.get(m.p1),b=map.get(m.p2),x=Number(m.s1),y=Number(m.s2);
-  if(!Number.isFinite(x)||!Number.isFinite(y))return;
-  [[a,x,y],[b,y,x]].forEach(([s,gf,gc])=>{s.pj++;s.gf+=gf;s.gc+=gc;if(gf>gc){s.pg++;s.pts+=3}else if(gf===gc){s.pe++;s.pts++}else{s.pp++}});
- });
- return rows.sort((a,b)=>b.pts-a.pts||(b.gf-b.gc)-(a.gf-a.gc)||b.gf-a.gf||a.name.localeCompare(b.name,"es"));
-}
-function pairName(id){return demoPairs.find(p=>p.id===id)?.name||"Por definir";}
-function safeText(v){return String(v).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
-function fixtureHTML(m,editable){
- const done=m.s1!==null&&m.s2!==null;
- const name1=editable?'<input class="fixture-name-input" aria-label="Nombre pareja 1" data-pair-name="'+m.p1+'" value="'+safeText(pairName(m.p1))+'">':safeText(pairName(m.p1));
- const name2=editable?'<input class="fixture-name-input right" aria-label="Nombre pareja 2" data-pair-name="'+m.p2+'" value="'+safeText(pairName(m.p2))+'">':safeText(pairName(m.p2));
- const score=editable
- ? '<label class="fixture-score"><input aria-label="Marcador pareja 1" type="number" min="0" max="99" data-score="'+m.id+'-1" value="'+(m.s1??"")+'" placeholder="–"><span>:</span><input aria-label="Marcador pareja 2" type="number" min="0" max="99" data-score="'+m.id+'-2" value="'+(m.s2??"")+'" placeholder="–"></label>'
- : '<span class="fixture-score">'+(done?m.s1+" : "+m.s2:"— : —")+'</span>';
- return '<div class="fixture-row"><span class="fixture-team">'+name1+'<small class="fixture-meta">Cancha '+m.court+'</small></span>'+score+'<span class="fixture-team" style="text-align:right">'+name2+'</span><span class="fixture-status">'+(done?"Finalizado":"Pendiente")+'</span></div>';
-}
-function standingsHTML(group){
- const rows=standingsFor(group);
- return '<div class="live-panel"><h3 class="live-group-title">Tabla de posiciones · Grupo '+group+'</h3><p class="demo-hint">Puntaje: victoria 3 · empate 1 · derrota 0. Desempate por diferencia de games.</p><div class="standings-wrap"><table class="live-table"><thead><tr><th>Pos.</th><th>Pareja</th><th>PJ</th><th>PG</th><th>PE</th><th>PP</th><th>GF</th><th>GC</th><th>Dif.</th><th>Pts.</th></tr></thead><tbody>'+rows.map((s,i)=>'<tr class="'+(i===0?'leader':'')+'"><td>'+(i+1)+'</td><td>'+safeText(s.name)+'</td><td>'+s.pj+'</td><td>'+s.pg+'</td><td>'+s.pe+'</td><td>'+s.pp+'</td><td>'+s.gf+'</td><td>'+s.gc+'</td><td>'+(s.gf-s.gc>0?"+":"")+(s.gf-s.gc)+'</td><td>'+s.pts+'</td></tr>').join("")+'</tbody></table></div></div>';
-}
-function knockoutPair(group,place){return standingsFor(group)[place-1]?.name||"Por definir";}
-function renderDemoBoard(target,editable){
- let html='';
- ["A","B"].forEach(g=>{
-  html+='<div class="live-panel"><h3 class="live-group-title">Fixture · Grupo '+g+'</h3><p class="demo-hint">Tres rondas · Todas las parejas se enfrentan entre sí.</p><div class="fixture-list">'+demoMatches.filter(m=>m.group===g).map(m=>fixtureHTML(m,editable)).join("")+'</div></div>'+standingsHTML(g);
- });
- html+='<div class="live-panel"><h3 class="live-group-title">Fases finales · Cruces según posiciones</h3><p class="demo-hint">Al completar los grupos, los cruces se asignan automáticamente según la posición de cada pareja.</p><div class="knockout-list">';
- demoKnockouts.forEach(k=>{const a=knockoutPair(k.from[0],k.from[1]),b=knockoutPair(k.from[2],k.from[3]);html+='<div class="knockout-row"><span>'+safeText(a)+'</span><strong class="fixture-score">vs.</strong><span style="text-align:right">'+safeText(b)+'</span><span class="fixture-status">'+k.title+'</span></div>'});
- html+='</div><div class="knockout-title">Finales por puestos</div><div class="knockout-list">'+demoFinals.map(f=>'<div class="knockout-row"><span>Ganador semifinal</span><strong class="fixture-score">vs.</strong><span style="text-align:right">Ganador semifinal</span><span class="fixture-status">'+f.title+' · Cancha '+f.court+'</span></div>').join("")+'</div></div>';
- target.innerHTML=html;
- if(editable){
-  target.querySelectorAll("input[data-score]").forEach(input=>input.addEventListener("change",()=>{
-   const [id,side]=input.dataset.score.split("-"),m=demoMatches.find(x=>x.id===Number(id)),v=input.value.trim()===""?null:Number(input.value);
-   if(v!==null&&(!Number.isInteger(v)||v<0||v>99)){input.value="";return}
-   if(side==="1")m.s1=v;else m.s2=v;
-   saveDemoScores();renderDemoBoard(document.getElementById("admin-board"),true);renderDemoBoard(document.getElementById("public-board"),false);
-  }));
-  target.querySelectorAll("input[data-pair-name]").forEach(input=>input.addEventListener("change",()=>{
-   const pair=demoPairs.find(p=>p.id===input.dataset.pairName),value=input.value.trim();
-   if(!pair||!value){input.value=pair?.name||"";return}
-   pair.name=value;saveDemoPairs();renderDemoBoard(document.getElementById("admin-board"),true);renderDemoBoard(document.getElementById("public-board"),false);
-  }));
- }
-}
-loadDemoScores();
-loadDemoPairs();
-renderDemoBoard(document.getElementById("public-board"),false);
 
 const SUPABASE_URL = "https://zrboulsuligvibvbzizp.supabase.co";
 const SUPABASE_KEY = "sb_publishable_ZQ75uL_5NpQ9ZjjPd8di6Q_5RhgES9f";
