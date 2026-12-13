@@ -809,11 +809,13 @@ async function loadPublishedChampionships(){
     if(adminTarget&&adminMode){
       const adminHeading=document.createElement("div");adminHeading.style.gridColumn="1/-1";adminHeading.innerHTML="<div class=\"date\">PANEL DE ADMINISTRACIÓN</div><h3 style=\"margin:6px 0 2px\">Editar campeonatos publicados</h3><p class=\"history-meta\">Actualiza los marcadores de los campeonatos en curso y guarda los cambios.</p>";adminTarget.appendChild(adminHeading);
       if(!rows.length){const empty=document.createElement("p");empty.className="history-meta";empty.textContent="No hay campeonatos publicados para editar.";adminTarget.appendChild(empty);}
-      rows.forEach(row=>{
+      const editableRows=rows.filter(row=>row.status==="live");
+      if(!editableRows.length){const empty=document.createElement("p");empty.className="history-meta";empty.textContent="No hay campeonatos en curso para modificar. Los campeonatos finalizados quedan disponibles solo para consulta.";adminTarget.appendChild(empty);}
+      editableRows.forEach(row=>{
         const t=JSON.parse(JSON.stringify(row.tournament_data||{}));
         row.tournament_data=t;
         const card=document.createElement("article");card.className="event";card.style.gridColumn="1/-1";card.dataset.championshipId=String(row.id);
-        const label=document.createElement("div");label.className="date";label.textContent="EDICIÓN DE RESULTADOS · "+(row.status==="finished"?"FINALIZADO":"EN VIVO");
+        const label=document.createElement("div");label.className="date";label.textContent="EDICIÓN DE RESULTADOS · EN CURSO";
         const title=document.createElement("h3");title.textContent=row.name||t.name||"Campeonato";
         const help=document.createElement("p");help.className="history-meta";help.textContent="Modifica los games de cada partido y luego pulsa Guardar resultados.";
         const list=document.createElement("div");list.className="builder-panel";list.style.marginTop="12px";
@@ -888,8 +890,9 @@ async function loadPublishedChampionships(){
         });
         table.appendChild(body);scroll.appendChild(table);section.append(heading,scroll);card.appendChild(section);
       });
-      const played=matches.filter(m=>matchComplete(m,t));
-      const pending=matches.filter(m=>!matchComplete(m,t));
+      const knockoutMatches=matches.filter(m=>m.stage==="Definición de puestos");
+      const played=matches.filter(m=>m.stage!=="Definición de puestos"&&matchComplete(m,t));
+      const pending=matches.filter(m=>m.stage!=="Definición de puestos"&&!matchComplete(m,t));
       const makeMatchTable=(heading,items,emptyText)=>{
         const section=document.createElement("div");section.style.marginTop="16px";
         const h=document.createElement("h4");h.textContent=heading;h.style.color="var(--gold2)";h.style.margin="0 0 8px";
@@ -912,6 +915,9 @@ async function loadPublishedChampionships(){
       };
       card.appendChild(makeMatchTable("PARTIDOS JUGADOS · RESULTADOS",played,"Aún no hay partidos con marcador ingresado."));
       card.appendChild(makeMatchTable("PARTIDOS PENDIENTES",pending,"Todos los partidos tienen resultado."));
+      if(knockoutMatches.length){
+        card.appendChild(makeMatchTable("SEMIFINALES Y FINALES · COPAS DE ORO Y PLATA",knockoutMatches,"Los cruces de semifinales y finales aparecerán aquí."));
+      }
       target.appendChild(card);
     });
     const liveTarget=document.getElementById("pfs-live-championship-list");
