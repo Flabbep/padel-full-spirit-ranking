@@ -33,7 +33,36 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:#
 .championship-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:18px}
 .championship-option{min-height:92px;padding:18px;background:linear-gradient(145deg,#1b1d20,#121416);border:1px solid var(--line);border-radius:13px;color:var(--white);font:700 16px/1.35 inherit;cursor:pointer;text-align:center;transition:border-color .18s,background .18s,color .18s}
 .championship-option:hover,.championship-option.selected{border-color:var(--gold);background:linear-gradient(145deg,#29251c,#17191c);color:var(--gold2)}
-@media(max-width:650px){.championship-menu{grid-template-columns:1fr}.championship-option{min-height:72px}}</style>
+@media(max-width:650px){.championship-menu{grid-template-columns:1fr}.championship-option{min-height:72px}}
+.championship-builder{display:grid;gap:14px;margin-top:20px}
+.builder-panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.builder-panel h3{margin:0 0 8px;color:var(--gold2)}
+.builder-muted{color:var(--muted);font-size:12px}
+.builder-form{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.builder-form label{display:grid;gap:6px;color:var(--muted);font-size:12px}
+.builder-form input,.builder-form select,.builder-form textarea{width:100%;background:#101214;border:1px solid var(--line);border-radius:8px;color:var(--white);padding:11px;font:inherit}
+.builder-form textarea{min-height:190px;resize:vertical;grid-column:1/-1}
+.builder-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.builder-btn{border:1px solid var(--line);background:#202327;color:var(--white);border-radius:9px;padding:10px 14px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.builder-btn.primary{background:var(--gold);border-color:var(--gold);color:#171717}
+.builder-btn:disabled{opacity:.45;cursor:not-allowed}
+.builder-error{color:#ff9b9b;font-size:12px;min-height:18px;margin-top:8px}
+.builder-group{margin-top:16px}
+.builder-group h4{color:var(--gold2);font-size:13px;margin:0 0 8px}
+.builder-match{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto;gap:9px;align-items:center;border-top:1px solid var(--line);padding:10px 0;font-size:12px}
+.builder-match:first-child{border-top:0}
+.builder-match .side{text-overflow:ellipsis;overflow:hidden}
+.builder-match .side.right{text-align:right}
+.builder-match input{width:44px;background:#101214;border:1px solid var(--line);border-radius:7px;color:var(--gold2);padding:7px 3px;text-align:center;font:inherit}
+.builder-match .meta{grid-column:1/-1;color:var(--muted);font-size:10px;margin-top:-5px}
+.builder-table{width:100%;border-collapse:collapse;min-width:530px;font-size:12px}
+.builder-table th,.builder-table td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+.builder-table th{color:var(--muted);font-size:10px}
+.builder-table td:last-child{color:var(--gold2);font-weight:800}
+.builder-scroll{overflow-x:auto}
+.builder-badge{display:inline-block;border:1px solid #6f5d35;border-radius:20px;padding:4px 9px;color:var(--gold2);font-size:10px;margin:3px 5px 3px 0}
+@media(max-width:650px){.builder-form{grid-template-columns:1fr}.builder-match{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:5px}.builder-match .meta{grid-column:1/-1}.builder-match input{width:38px}}
+</style>
 </head>
 <body>
 <nav class="side-nav" aria-label="Menú principal">
@@ -82,6 +111,24 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:#
     <button type="button" class="championship-option" data-format="Americano (16d)">Americano (16d)</button>
     <button type="button" class="championship-option" data-format="Rey de la cancha">Rey de la cancha</button>
   </div>
+
+  <div id="championship-builder" class="championship-builder" hidden>
+    <div class="builder-panel">
+      <div class="date">CONFIGURACIÓN DEL CAMPEONATO</div>
+      <h3 id="builder-format-title">Nuevo campeonato</h3>
+      <p class="builder-muted" id="builder-format-help">Pega las duplas, una por línea. Puedes escribir los dos nombres separados por /, guion o coma.</p>
+      <div class="builder-form">
+        <label>Nombre del campeonato<input id="builder-name" value="Campeonato ficticio de prueba"></label>
+        <label>Número de canchas<input id="builder-courts" type="number" min="1" max="20" value="4"></label>
+        <label>Duración de cada partido<select id="builder-duration"><option value="20">20 minutos</option><option value="25">25 minutos</option><option value="30">30 minutos</option><option value="0">Al set / sin límite</option></select></label>
+        <label>Modalidad seleccionada<input id="builder-format" readonly></label>
+        <label style="grid-column:1/-1">Duplas participantes<textarea id="builder-pairs" placeholder="Felipe Labbé / Nicolás Ortuzar&#10;Rodrigo Monsalve / Fabricio Arnalot&#10;Cristian Cataldo / Francisco Bertero"></textarea></label>
+      </div>
+      <div class="builder-actions"><button class="builder-btn" id="builder-back">Volver a modalidades</button><button class="builder-btn primary" id="builder-generate">Generar partidos y tablas</button></div>
+      <div id="builder-error" class="builder-error" role="alert"></div>
+    </div>
+    <div id="builder-output" hidden></div>
+  </div>
 </section>
 
 <section id="live-prototype-page" hidden>
@@ -129,12 +176,134 @@ function showPage() {
   window.scrollTo(0,0);
 }
 window.addEventListener("hashchange", showPage);
+
+let builderTournament = null;
+let builderFormat = "";
 document.getElementById("championship-menu").addEventListener("click", event => {
   const option = event.target.closest(".championship-option");
   if (!option) return;
   document.querySelectorAll(".championship-option").forEach(button => button.classList.toggle("selected", button === option));
-  sessionStorage.setItem("pfs_selected_championship_format", option.dataset.format);
+  builderFormat = option.dataset.format;
+  sessionStorage.setItem("pfs_selected_championship_format", builderFormat);
+  document.getElementById("builder-format").value = builderFormat;
+  document.getElementById("builder-format-title").textContent = builderFormat;
+  document.getElementById("championship-menu").hidden = true;
+  document.getElementById("championship-builder").hidden = false;
+  document.getElementById("builder-output").hidden = true;
+  document.getElementById("builder-error").textContent = "";
+  const counts = {"Cuadrangular Mundialito":4,"Hexagonal":6,"Octagonal":8,"Americano (12d)":12,"Americano (16d)":16};
+  const n = counts[builderFormat];
+  document.getElementById("builder-format-help").textContent = builderFormat === "Rey de la cancha"
+    ? "Pega las duplas, una por línea. Se contará cuántos partidos gana cada dupla; las posiciones oficiales las definirás manualmente."
+    : "Pega exactamente " + n + " duplas, una por línea. Escribe los dos nombres separados por /, guion o coma.";
 });
+document.getElementById("builder-back").addEventListener("click",()=>{
+  document.getElementById("championship-builder").hidden = true;
+  document.getElementById("championship-menu").hidden = false;
+});
+function parseBuilderPairs(raw){
+  return raw.split(/\n+/).map(x=>x.trim()).filter(Boolean).map((line,i)=>{
+    const parts=line.split(/\s+(?:\/|–|—|-)\s+|\s*,\s*/).map(x=>x.trim()).filter(Boolean);
+    return parts.length>=2 ? parts.slice(0,2).join(" / ") : line;
+  });
+}
+function makeRounds(teams){
+  const list=teams.slice(); if(list.length%2) list.push(null);
+  const rounds=[];
+  for(let r=0;r<list.length-1;r++){
+    const games=[];
+    for(let i=0;i<list.length/2;i++){
+      const a=list[i],b=list[list.length-1-i];
+      if(a&&b) games.push([a,b]);
+    }
+    rounds.push(games);
+    list.splice(1,0,list.pop());
+  }
+  return rounds;
+}
+function buildFixture(format,teams,courts){
+  const matches=[]; let id=1;
+  const addRounds=(group,groupTeams,limit)=>{
+    const rounds=makeRounds(groupTeams).slice(0,limit||undefined);
+    rounds.forEach((round,ri)=>round.forEach((pair,mi)=>matches.push({id:id++,stage:"Fase de grupos",group,round:"Ronda "+(ri+1),team1:pair[0],team2:pair[1],court:((mi)%courts)+1,score1:"",score2:""})));
+  };
+  if(format==="Cuadrangular Mundialito"||format==="Hexagonal"){
+    addRounds("General",teams);
+  } else if(format==="Octagonal"){
+    const a=teams.slice(0,4),b=teams.slice(4,8);
+    addRounds("Grupo A",a); addRounds("Grupo B",b);
+    ["Semifinal Oro · 1A vs 2B","Semifinal Oro · 1B vs 2A","Final Oro · ganadores semifinales","3º/4º lugar · perdedores semifinales","Semifinal Plata · 3A vs 4B","Semifinal Plata · 3B vs 4A","Final Plata · ganadores semifinales","7º/8º lugar · perdedores semifinales"].forEach((label,i)=>matches.push({id:id++,stage:"Definición de puestos",group:"Cruces finales",round:label,team1:"Por definir",team2:"Por definir",court:(i%courts)+1,score1:"",score2:""}));
+  } else if(format==="Americano (12d)"){
+    addRounds("Grupo A",teams.slice(0,6),4); addRounds("Grupo B",teams.slice(6,12),4);
+    for(let p=1;p<=6;p++) matches.push({id:id++,stage:"Definición de puestos",group:"Finales",round:"Puesto "+p,team1:p+"º Grupo A",team2:p+"º Grupo B",court:((p-1)%courts)+1,score1:"",score2:""});
+  } else if(format==="Americano (16d)"){
+    const one=teams.slice(0,8),two=teams.slice(8,16);
+    [one,two].forEach((block,bi)=>{
+      const prefix="Octagonal "+(bi+1);
+      addRounds(prefix+" · Grupo A",block.slice(0,4));
+      addRounds(prefix+" · Grupo B",block.slice(4,8));
+      ["Semifinal Oro · 1A vs 2B","Semifinal Oro · 1B vs 2A","Final Oro","3º/4º lugar","Semifinal Plata · 3A vs 4B","Semifinal Plata · 3B vs 4A","Final Plata","7º/8º lugar"].forEach((label,i)=>matches.push({id:id++,stage:"Definición de puestos",group:prefix+" · Cruces",round:label,team1:"Por definir",team2:"Por definir",court:(i%courts)+1,score1:"",score2:""}));
+    });
+  } else if(format==="Rey de la cancha"){
+    addRounds("Rey de la cancha",teams);
+  }
+  matches.forEach((m,i)=>m.court=((i%courts)+1));
+  return matches;
+}
+function calcBuilderStandings(teams,matches,group){
+  const rows=teams.map(name=>({name,played:0,w:0,d:0,l:0,for:0,against:0,points:0}));
+  const map=new Map(rows.map(x=>[x.name,x]));
+  matches.filter(m=>m.stage==="Fase de grupos"&&m.group===group&&m.score1!==""&&m.score2!==""&&Number.isFinite(Number(m.score1))&&Number.isFinite(Number(m.score2))).forEach(m=>{
+    const a=map.get(m.team1),b=map.get(m.team2); if(!a||!b)return;
+    const x=Number(m.score1),y=Number(m.score2);
+    a.played++;b.played++;a.for+=x;a.against+=y;b.for+=y;b.against+=x;
+    if(x>y){a.w++;b.l++;a.points+=3;}else if(y>x){b.w++;a.l++;b.points+=3;}else{a.d++;b.d++;a.points++;b.points++;}
+  });
+  return rows.sort((a,b)=>b.points-a.points||((b.for-b.against)-(a.for-a.against))||b.for-a.for||a.name.localeCompare(b.name));
+}
+function renderBuilderTournament(){
+  const t=builderTournament, target=document.getElementById("builder-output");
+  if(!t)return;
+  const groups=[...new Set(t.matches.filter(m=>m.stage==="Fase de grupos").map(m=>m.group))];
+  const table=(group)=>{
+    const teams=t.matches.filter(m=>m.stage==="Fase de grupos"&&m.group===group).flatMap(m=>[m.team1,m.team2]);
+    const unique=[...new Set(teams)];
+    const rows=calcBuilderStandings(unique,t.matches,group);
+    return '<div class="builder-panel builder-group"><h4>Tabla de posiciones · '+group+'</h4><div class="builder-scroll"><table class="builder-table"><thead><tr><th>#</th><th>Dupla</th><th>PJ</th><th>PG</th><th>PE</th><th>PP</th><th>GF</th><th>GC</th><th>Dif.</th><th>Pts.</th></tr></thead><tbody>'+rows.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+escapeBuilder(r.name)+'</td><td>'+r.played+'</td><td>'+r.w+'</td><td>'+r.d+'</td><td>'+r.l+'</td><td>'+r.for+'</td><td>'+r.against+'</td><td>'+(r.for-r.against>0?'+':'')+(r.for-r.against)+'</td><td>'+r.points+'</td></tr>').join('')+'</tbody></table></div></div>';
+  };
+  const matchGroups=[...new Set(t.matches.map(m=>m.stage+"|"+m.group+"|"+m.round))];
+  let fixtures="";
+  matchGroups.forEach(key=>{
+    const [stage,group,round]=key.split("|");
+    const ms=t.matches.filter(m=>m.stage===stage&&m.group===group&&m.round===round);
+    fixtures+='<div class="builder-group"><h4>'+escapeBuilder(group)+' · '+escapeBuilder(round)+'</h4>'+ms.map(m=>'<div class="builder-match"><div class="side">'+escapeBuilder(m.team1)+'</div><div><input aria-label="Marcador '+escapeBuilder(m.team1)+'" type="number" min="0" data-match="'+m.id+'" data-side="1" value="'+m.score1+'"><span style="color:var(--muted)"> – </span><input aria-label="Marcador '+escapeBuilder(m.team2)+'" type="number" min="0" data-match="'+m.id+'" data-side="2" value="'+m.score2+'"></div><div class="side right">'+escapeBuilder(m.team2)+'</div><div class="meta">'+escapeBuilder(stage)+' · Cancha '+m.court+'</div></div>').join('')+'</div>';
+  });
+  target.innerHTML='<div class="builder-panel"><div class="date">CAMPEONATO FICTICIO · SOLO PRUEBA LOCAL</div><h3>'+escapeBuilder(t.name)+'</h3><p class="builder-muted">'+escapeBuilder(t.format)+' · '+t.teams.length+' duplas · '+t.matches.length+' partidos programados · '+t.courts+' canchas · '+(t.duration? t.duration+" minutos":"Al set / sin límite")+'</p><span class="builder-badge">Victoria: 3 pts</span><span class="builder-badge">Empate: 1 pt</span><span class="builder-badge">Derrota: 0 pts</span><span class="builder-badge">Desempate: diferencia de games</span><div class="builder-actions"><button class="builder-btn" id="builder-edit">Editar duplas / modalidad</button><button class="builder-btn" id="builder-clear">Limpiar marcadores</button></div></div><div id="builder-tables">'+groups.map(table).join('')+'</div><div class="builder-panel"><h3>Fixture de partidos</h3><p class="builder-muted">Ingresa los games de cada dupla. Las tablas se recalculan automáticamente al cambiar un marcador.</p>'+fixtures+'</div>';
+  target.hidden=false;
+  target.querySelectorAll("input[data-match]").forEach(input=>input.addEventListener("change",()=>{
+    const match=t.matches.find(m=>m.id===Number(input.dataset.match));
+    if(match){match[input.dataset.side==="1"?"score1":"score2"]=input.value;renderBuilderTournament();}
+  }));
+  document.getElementById("builder-edit").addEventListener("click",()=>{target.hidden=true;document.getElementById("championship-builder").scrollIntoView({behavior:"smooth"});});
+  document.getElementById("builder-clear").addEventListener("click",()=>{t.matches.forEach(m=>{m.score1="";m.score2="";});renderBuilderTournament();});
+}
+function escapeBuilder(value){return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
+document.getElementById("builder-generate").addEventListener("click",()=>{
+  const format=builderFormat, pairs=parseBuilderPairs(document.getElementById("builder-pairs").value);
+  const expected={"Cuadrangular Mundialito":4,"Hexagonal":6,"Octagonal":8,"Americano (12d)":12,"Americano (16d)":16};
+  const error=document.getElementById("builder-error");
+  const courts=Math.max(1,Math.min(20,Number(document.getElementById("builder-courts").value)||1));
+  if(pairs.length<2){error.textContent="Ingresa las duplas participantes, una por línea.";return;}
+  if(expected[format]&&pairs.length!==expected[format]){error.textContent="Esta modalidad requiere exactamente "+expected[format]+" duplas. Ingresaste "+pairs.length+".";return;}
+  if(new Set(pairs.map(x=>x.toLocaleLowerCase())).size!==pairs.length){error.textContent="Hay duplas repetidas. Revisa la lista antes de generar.";return;}
+  builderTournament={name:document.getElementById("builder-name").value.trim()||"Campeonato ficticio",format,teams:pairs,courts,duration:Number(document.getElementById("builder-duration").value),matches:buildFixture(format,pairs,courts)};
+  if(format==="Rey de la cancha"){
+    builderTournament.matches.forEach(m=>m.stage="Rey de la cancha");
+  }
+  error.textContent="";
+  renderBuilderTournament();
+});
+
 let adminAccessToken = null;
 const ADMIN_AUTH_EMAIL = "admin@padelfullspirit.cl";
 const publicPreview = document.getElementById("public-preview");
