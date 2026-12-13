@@ -784,6 +784,29 @@ async function finalizePublishedChampionship(row,nameInput,placeSelect,button){
   }
 }
 
+async function deletePublishedChampionship(row,button){
+  if(!adminMode||!adminAccessToken){window.alert("Inicia sesión como administrador para eliminar campeonatos.");return;}
+  const name=row.name||"este campeonato";
+  if(!window.confirm("¿Estás seguro de eliminar “"+name+"”? Se borrarán el campeonato y sus resultados publicados. Esta acción no se puede deshacer."))return;
+  button.disabled=true;button.textContent="Eliminando...";
+  try{
+    const response=await fetch(SUPABASE_URL+"/rest/v1/pfs_championships?id=eq."+encodeURIComponent(row.id),{
+      method:"DELETE",
+      headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+adminAccessToken,Prefer:"return=minimal"}
+    });
+    const body=await response.text();
+    if(!response.ok)throw new Error(body||("Error HTTP "+response.status));
+    await loadPublishedChampionships();
+    if(location.hash==="#pfs-championship-"+row.id){
+      location.hash="#ranking-section";
+    }
+    window.alert("Campeonato eliminado correctamente.");
+  }catch(err){
+    button.disabled=false;button.textContent="Eliminar campeonato";
+    window.alert("No se pudo eliminar el campeonato: "+(err.message||String(err)));
+  }
+}
+
 async function loadPublishedChampionships(){
   const target=document.getElementById("pfs-public-championship-list");
   const adminTarget=document.getElementById("pfs-admin-championship-list");
@@ -860,6 +883,13 @@ async function loadPublishedChampionships(){
       const title=document.createElement("h3");title.textContent=row.name||t.name||"Campeonato";
       const meta=document.createElement("p");meta.textContent=(row.format||t.format||"")+" · "+((t.teams||[]).length)+" duplas · "+((t.matches||[]).length)+" partidos · Canchas "+((t.courtNumbers||[]).join(", ")||"por confirmar");
       card.append(status,title,meta);
+      if(adminMode){
+        const deleteWrap=document.createElement("div");deleteWrap.style.cssText="display:flex;justify-content:flex-end;margin:10px 0 14px";
+        const deleteButton=document.createElement("button");deleteButton.type="button";deleteButton.className="builder-btn";deleteButton.textContent="Eliminar campeonato";
+        deleteButton.style.cssText="border-color:#a94442;color:#e7a09d";
+        deleteButton.addEventListener("click",()=>deletePublishedChampionship(row,deleteButton));
+        deleteWrap.appendChild(deleteButton);card.appendChild(deleteWrap);
+      }
       if((t.format||"").toLowerCase().includes("octagonal")){
         const formatNote=document.createElement("p");formatNote.className="history-note";
         formatNote.style.cssText="font-size:12px;line-height:1.65;margin:14px 0 4px";
