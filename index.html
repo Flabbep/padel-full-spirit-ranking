@@ -273,11 +273,11 @@ function buildFixture(format,teams,courtNumbers){
     const g1=prefix?prefix+" · "+groupA:groupA,g2=prefix?prefix+" · "+groupB:groupB;
     const semiGold1=addPlacement(prefix+" · Cruces", "Semifinal Oro · 1A vs 2B",{group:g1,place:1},{group:g2,place:2});
     const semiGold2=addPlacement(prefix+" · Cruces", "Semifinal Oro · 1B vs 2A",{group:g2,place:1},{group:g1,place:2});
-    addPlacement(prefix+" · Cruces","Final Oro",{winnerOf:semiGold1},{winnerOf:semiGold2});
+    addPlacement(prefix+" · Cruces","Final Oro · 1º/2º lugar",{winnerOf:semiGold1},{winnerOf:semiGold2});
     addPlacement(prefix+" · Cruces","3º/4º lugar",{loserOf:semiGold1},{loserOf:semiGold2});
     const semiSilver1=addPlacement(prefix+" · Cruces","Semifinal Plata · 3A vs 4B",{group:g1,place:3},{group:g2,place:4});
     const semiSilver2=addPlacement(prefix+" · Cruces","Semifinal Plata · 3B vs 4A",{group:g2,place:3},{group:g1,place:4});
-    addPlacement(prefix+" · Cruces","Final Plata",{winnerOf:semiSilver1},{winnerOf:semiSilver2});
+    addPlacement(prefix+" · Cruces","Final Plata · 5º/6º lugar",{winnerOf:semiSilver1},{winnerOf:semiSilver2});
     addPlacement(prefix+" · Cruces","7º/8º lugar",{loserOf:semiSilver1},{loserOf:semiSilver2});
   };
   if(format==="Cuadrangular Mundialito"||format==="Hexagonal"){
