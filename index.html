@@ -270,7 +270,7 @@ function buildFixture(format,teams,courtNumbers){
     matches.push(match); return match.id;
   };
   const addOctagonalKnockouts=(prefix,groupA,groupB)=>{
-    const g1=prefix+" · "+groupA,g2=prefix+" · "+groupB;
+    const g1=prefix?prefix+" · "+groupA:groupA,g2=prefix?prefix+" · "+groupB:groupB;
     const semiGold1=addPlacement(prefix+" · Cruces", "Semifinal Oro · 1A vs 2B",{group:g1,place:1},{group:g2,place:2});
     const semiGold2=addPlacement(prefix+" · Cruces", "Semifinal Oro · 1B vs 2A",{group:g2,place:1},{group:g1,place:2});
     addPlacement(prefix+" · Cruces","Final Oro",{winnerOf:semiGold1},{winnerOf:semiGold2});
@@ -307,14 +307,14 @@ function mwDecision(m){if(!mwComplete(m))return null;const a=Number(m.set1a),b=N
 function mwGames(m,side){if(!mwComplete(m))return 0;if(m.timeLimitReached)return Number(side===1?m.tb1:m.tb2);return Number(side===1?m.set1a:m.set1b)+Number(side===1?m.set2a:m.set2b);}
 function matchComplete(m,t){return isMundialito(t)?mwComplete(m):m.score1!==""&&m.score1!=null&&m.score2!==""&&m.score2!=null;}
 function matchScoreText(m,t){if(!isMundialito(t))return String(m.score1)+" – "+String(m.score2);return "Set 1 "+(m.set1a??"—")+"-"+(m.set1b??"—")+" · Set 2 "+(m.set2a??"—")+"-"+(m.set2b??"—")+" · TB "+(m.tb1??"—")+"-"+(m.tb2??"—")+(m.timeLimitReached?" · 40 min":"");}
-function calcBuilderStandings(teams,matches,group){
+function calcBuilderStandings(teams,matches,group,tournament=builderTournament){
   const rows=teams.map(name=>({name,played:0,w:0,d:0,l:0,for:0,against:0,points:0}));
   const map=new Map(rows.map(x=>[x.name,x]));
-  matches.filter(m=>m.stage==="Fase de grupos"&&m.group===group&&(isMundialito(builderTournament)?mwComplete(m):m.score1!==""&&m.score2!==""&&Number.isFinite(Number(m.score1))&&Number.isFinite(Number(m.score2)))).forEach(m=>{
+  matches.filter(m=>m.stage==="Fase de grupos"&&m.group===group&&(isMundialito(tournament)?mwComplete(m):m.score1!==""&&m.score2!==""&&Number.isFinite(Number(m.score1))&&Number.isFinite(Number(m.score2)))).forEach(m=>{
     const a=map.get(m.team1),b=map.get(m.team2);if(!a||!b)return;
-    const x=isMundialito(builderTournament)?mwGames(m,1):Number(m.score1),y=isMundialito(builderTournament)?mwGames(m,2):Number(m.score2);
+    const x=isMundialito(tournament)?mwGames(m,1):Number(m.score1),y=isMundialito(tournament)?mwGames(m,2):Number(m.score2);
     a.played++;b.played++;a.for+=x;a.against+=y;b.for+=y;b.against+=x;
-    const result=isMundialito(builderTournament)?mwDecision(m):(x>y?1:x<y?2:0);
+    const result=isMundialito(tournament)?mwDecision(m):(x>y?1:x<y?2:0);
     if(result===1){a.w++;b.l++;a.points+=3;}else if(result===2){b.w++;a.l++;b.points+=3;}else{a.d++;b.d++;a.points++;b.points++;}
   });
   return rows.sort((a,b)=>b.points-a.points||((b.for-b.against)-(a.for-a.against))||b.for-a.for||a.name.localeCompare(b.name));
@@ -322,10 +322,12 @@ function calcBuilderStandings(teams,matches,group){
 function resolveBuilderSide(ref,fallback,t){
   if(!ref)return fallback;
   if(ref.group&&ref.place){
-    const games=t.matches.filter(m=>m.stage==="Fase de grupos"&&m.group===ref.group);
-    if(!games.length||games.some(m=>m.score1===""||m.score2===""))return null;
+    const normalizeGroup=value=>String(value||"").replace(/^\\s*·\\s*/,"").trim();
+    const games=t.matches.filter(m=>m.stage==="Fase de grupos"&&normalizeGroup(m.group)===normalizeGroup(ref.group));
+    if(!games.length||games.some(m=>!matchComplete(m,t)))return null;
+    const actualGroup=games[0].group;
     const names=[...new Set(games.flatMap(m=>[m.team1,m.team2]))];
-    return calcBuilderStandings(names,t.matches,ref.group)[ref.place-1]?.name||null;
+    return calcBuilderStandings(names,t.matches,actualGroup,t)[ref.place-1]?.name||null;
   }
   if(ref.winnerOf||ref.loserOf){
     const source=t.matches.find(m=>m.id===(ref.winnerOf||ref.loserOf));
@@ -344,7 +346,7 @@ function renderBuilderTournament(){
   const table=(group)=>{
     const teams=t.matches.filter(m=>m.stage==="Fase de grupos"&&m.group===group).flatMap(m=>[m.team1,m.team2]);
     const unique=[...new Set(teams)];
-    const rows=calcBuilderStandings(unique,t.matches,group);
+    const rows=calcBuilderStandings(unique,t.matches,group,t);
     return '<div class="builder-panel builder-group"><h4>'+(group==='Rey de la cancha'?'Registro de victorias · posiciones oficiales manuales':'Tabla de posiciones · '+group)+'</h4><div class="builder-scroll"><table class="builder-table"><thead><tr><th>#</th><th>Dupla</th><th>PJ</th><th>PG</th><th>PE</th><th>PP</th><th>GF</th><th>GC</th><th>Dif.</th><th>Pts.</th></tr></thead><tbody>'+rows.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+escapeBuilder(r.name)+'</td><td>'+r.played+'</td><td>'+r.w+'</td><td>'+r.d+'</td><td>'+r.l+'</td><td>'+r.for+'</td><td>'+r.against+'</td><td>'+(r.for-r.against>0?'+':'')+(r.for-r.against)+'</td><td>'+r.points+'</td></tr>').join('')+'</tbody></table></div></div>';
   };
   const matchGroups=[...new Set(t.matches.map(m=>m.stage+"|"+m.group+"|"+m.round))];
