@@ -227,22 +227,35 @@ function buildFixture(format,teams,courts){
     const rounds=makeRounds(groupTeams).slice(0,limit||undefined);
     rounds.forEach((round,ri)=>round.forEach((pair,mi)=>matches.push({id:id++,stage:"Fase de grupos",group,round:"Ronda "+(ri+1),team1:pair[0],team2:pair[1],court:((mi)%courts)+1,score1:"",score2:""})));
   };
+  const addPlacement=(group,round,ref1,ref2)=>{
+    const match={id:id++,stage:"Definición de puestos",group,round,team1:"Por definir",team2:"Por definir",team1Ref:ref1,team2Ref:ref2,court:1,score1:"",score2:""};
+    matches.push(match); return match.id;
+  };
+  const addOctagonalKnockouts=(prefix,groupA,groupB)=>{
+    const g1=prefix+" · "+groupA,g2=prefix+" · "+groupB;
+    const semiGold1=addPlacement(prefix+" · Cruces", "Semifinal Oro · 1A vs 2B",{group:g1,place:1},{group:g2,place:2});
+    const semiGold2=addPlacement(prefix+" · Cruces", "Semifinal Oro · 1B vs 2A",{group:g2,place:1},{group:g1,place:2});
+    addPlacement(prefix+" · Cruces","Final Oro",{winnerOf:semiGold1},{winnerOf:semiGold2});
+    addPlacement(prefix+" · Cruces","3º/4º lugar",{loserOf:semiGold1},{loserOf:semiGold2});
+    const semiSilver1=addPlacement(prefix+" · Cruces","Semifinal Plata · 3A vs 4B",{group:g1,place:3},{group:g2,place:4});
+    const semiSilver2=addPlacement(prefix+" · Cruces","Semifinal Plata · 3B vs 4A",{group:g2,place:3},{group:g1,place:4});
+    addPlacement(prefix+" · Cruces","Final Plata",{winnerOf:semiSilver1},{winnerOf:semiSilver2});
+    addPlacement(prefix+" · Cruces","7º/8º lugar",{loserOf:semiSilver1},{loserOf:semiSilver2});
+  };
   if(format==="Cuadrangular Mundialito"||format==="Hexagonal"){
     addRounds("General",teams);
   } else if(format==="Octagonal"){
-    const a=teams.slice(0,4),b=teams.slice(4,8);
-    addRounds("Grupo A",a); addRounds("Grupo B",b);
-    ["Semifinal Oro · 1A vs 2B","Semifinal Oro · 1B vs 2A","Final Oro · ganadores semifinales","3º/4º lugar · perdedores semifinales","Semifinal Plata · 3A vs 4B","Semifinal Plata · 3B vs 4A","Final Plata · ganadores semifinales","7º/8º lugar · perdedores semifinales"].forEach((label,i)=>matches.push({id:id++,stage:"Definición de puestos",group:"Cruces finales",round:label,team1:"Por definir",team2:"Por definir",court:(i%courts)+1,score1:"",score2:""}));
+    addRounds("Grupo A",teams.slice(0,4)); addRounds("Grupo B",teams.slice(4,8));
+    addOctagonalKnockouts("", "Grupo A","Grupo B");
   } else if(format==="Americano (12d)"){
     addRounds("Grupo A",teams.slice(0,6),4); addRounds("Grupo B",teams.slice(6,12),4);
-    for(let p=1;p<=6;p++) matches.push({id:id++,stage:"Definición de puestos",group:"Finales",round:"Puesto "+p,team1:p+"º Grupo A",team2:p+"º Grupo B",court:((p-1)%courts)+1,score1:"",score2:""});
+    for(let p=1;p<=6;p++) addPlacement("Finales","Puesto "+p,{group:"Grupo A",place:p},{group:"Grupo B",place:p});
   } else if(format==="Americano (16d)"){
     const one=teams.slice(0,8),two=teams.slice(8,16);
     [one,two].forEach((block,bi)=>{
-      const prefix="Octagonal "+(bi+1);
-      addRounds(prefix+" · Grupo A",block.slice(0,4));
-      addRounds(prefix+" · Grupo B",block.slice(4,8));
-      ["Semifinal Oro · 1A vs 2B","Semifinal Oro · 1B vs 2A","Final Oro","3º/4º lugar","Semifinal Plata · 3A vs 4B","Semifinal Plata · 3B vs 4A","Final Plata","7º/8º lugar"].forEach((label,i)=>matches.push({id:id++,stage:"Definición de puestos",group:prefix+" · Cruces",round:label,team1:"Por definir",team2:"Por definir",court:(i%courts)+1,score1:"",score2:""}));
+      const prefix="Octagonal "+(bi+1),ga=prefix+" · Grupo A",gb=prefix+" · Grupo B";
+      addRounds(ga,block.slice(0,4)); addRounds(gb,block.slice(4,8));
+      addOctagonalKnockouts(prefix,"Grupo A","Grupo B");
     });
   } else if(format==="Rey de la cancha"){
     addRounds("Rey de la cancha",teams);
@@ -261,6 +274,24 @@ function calcBuilderStandings(teams,matches,group){
   });
   return rows.sort((a,b)=>b.points-a.points||((b.for-b.against)-(a.for-a.against))||b.for-a.for||a.name.localeCompare(b.name));
 }
+function resolveBuilderSide(ref,fallback,t){
+  if(!ref)return fallback;
+  if(ref.group&&ref.place){
+    const games=t.matches.filter(m=>m.stage==="Fase de grupos"&&m.group===ref.group);
+    if(!games.length||games.some(m=>m.score1===""||m.score2===""))return null;
+    const names=[...new Set(games.flatMap(m=>[m.team1,m.team2]))];
+    return calcBuilderStandings(names,t.matches,ref.group)[ref.place-1]?.name||null;
+  }
+  if(ref.winnerOf||ref.loserOf){
+    const source=t.matches.find(m=>m.id===(ref.winnerOf||ref.loserOf));
+    if(!source||source.score1===""||source.score2==="")return null;
+    const a=Number(source.score1),b=Number(source.score2);
+    if(a===b)return null;
+    const firstWins=a>b;
+    return (ref.winnerOf?firstWins:!firstWins)?source.team1Resolved||resolveBuilderSide(source.team1Ref,source.team1,t):source.team2Resolved||resolveBuilderSide(source.team2Ref,source.team2,t);
+  }
+  return fallback;
+}
 function renderBuilderTournament(){
   const t=builderTournament, target=document.getElementById("builder-output");
   if(!t)return;
@@ -276,7 +307,7 @@ function renderBuilderTournament(){
   matchGroups.forEach(key=>{
     const [stage,group,round]=key.split("|");
     const ms=t.matches.filter(m=>m.stage===stage&&m.group===group&&m.round===round);
-    fixtures+='<div class="builder-group"><h4>'+escapeBuilder(group)+' · '+escapeBuilder(round)+'</h4>'+ms.map(m=>'<div class="builder-match"><div class="side">'+escapeBuilder(m.team1)+'</div><div><input aria-label="Marcador '+escapeBuilder(m.team1)+'" type="number" min="0" data-match="'+m.id+'" data-side="1" value="'+m.score1+'"><span style="color:var(--muted)"> – </span><input aria-label="Marcador '+escapeBuilder(m.team2)+'" type="number" min="0" data-match="'+m.id+'" data-side="2" value="'+m.score2+'"></div><div class="side right">'+escapeBuilder(m.team2)+'</div><div class="meta">'+escapeBuilder(stage)+' · Cancha '+m.court+'</div></div>').join('')+'</div>';
+    fixtures+='<div class="builder-group"><h4>'+escapeBuilder(group)+' · '+escapeBuilder(round)+'</h4>'+ms.map(m=>{const one=resolveBuilderSide(m.team1Ref,m.team1,t),two=resolveBuilderSide(m.team2Ref,m.team2,t);const name1=one||m.team1,name2=two||m.team2;const locked=(m.team1Ref&&!one)||(m.team2Ref&&!two);return '<div class="builder-match"><div class="side">'+escapeBuilder(name1)+'</div><div><input aria-label="Marcador '+escapeBuilder(name1)+'" type="number" min="0" data-match="'+m.id+'" data-side="1" value="'+m.score1+'" '+(locked?'disabled':'')+'><span style="color:var(--muted)"> – </span><input aria-label="Marcador '+escapeBuilder(name2)+'" type="number" min="0" data-match="'+m.id+'" data-side="2" value="'+m.score2+'" '+(locked?'disabled':'')+'></div><div class="side right">'+escapeBuilder(name2)+'</div><div class="meta">'+escapeBuilder(stage)+' · Cancha '+m.court+'</div></div>';}).join('')+'</div>';
   });
   target.innerHTML='<div class="builder-panel"><div class="date">CAMPEONATO FICTICIO · SOLO PRUEBA LOCAL</div><h3>'+escapeBuilder(t.name)+'</h3><p class="builder-muted">'+escapeBuilder(t.format)+' · '+t.teams.length+' duplas · '+t.matches.length+' partidos programados · '+t.courts+' canchas · '+(t.duration? t.duration+" minutos":"Al set / sin límite")+'</p><span class="builder-badge">Victoria: 3 pts</span><span class="builder-badge">Empate: 1 pt</span><span class="builder-badge">Derrota: 0 pts</span><span class="builder-badge">Desempate: diferencia de games</span><div class="builder-actions"><button class="builder-btn" id="builder-edit">Editar duplas / modalidad</button><button class="builder-btn" id="builder-clear">Limpiar marcadores</button></div></div><div id="builder-tables">'+groups.map(table).join('')+'</div><div class="builder-panel"><h3>Fixture de partidos</h3><p class="builder-muted">Ingresa los games de cada dupla. Las tablas se recalculan automáticamente al cambiar un marcador.</p>'+fixtures+'</div>';
   target.hidden=false;
