@@ -301,7 +301,7 @@ function buildFixture(format,teams,courtNumbers){
   return matches;
 }
 function isMundialito(t){return (t?.format||"").toLowerCase().includes("cuadrangular mundialito");}
-function mwComplete(m){return m.timeLimitReached?m.tb1!==""&&m.tb1!=null&&m.tb2!==""&&m.tb2!=null:["set1a","set1b","set2a","set2b","tb1","tb2"].every(k=>m[k]!==""&&m[k]!=null);}
+function mwComplete(m){if(m.timeLimitReached)return m.tb1!==""&&m.tb1!=null&&m.tb2!==""&&m.tb2!=null;if(!["set1a","set1b","set2a","set2b"].every(k=>m[k]!==""&&m[k]!=null))return false;const a=Number(m.set1a),b=Number(m.set1b),c=Number(m.set2a),d=Number(m.set2b),s1=a>b?1:a<b?2:0,s2=c>d?1:c<d?2:0;const resolved=(s1===1&&s2!==2)||(s2===1&&s1!==2)||(s1===2&&s2!==1)||(s2===2&&s1!==1);return resolved||(m.tb1!==""&&m.tb1!=null&&m.tb2!==""&&m.tb2!=null);}
 function mwDecision(m){if(!mwComplete(m))return null;const a=Number(m.set1a),b=Number(m.set1b),c=Number(m.set2a),d=Number(m.set2b),x=Number(m.tb1),y=Number(m.tb2);if(m.timeLimitReached)return x===y?0:x>y?1:2;const s1=a>b?1:a<b?2:0,s2=c>d?1:c<d?2:0;if(s1===1&&s2!==2)return 1;if(s2===1&&s1!==2)return 1;if(s1===2&&s2!==1)return 2;if(s2===2&&s1!==1)return 2;return x===y?0:x>y?1:2;}
 function mwGames(m,side){if(!mwComplete(m))return 0;if(m.timeLimitReached)return Number(side===1?m.tb1:m.tb2);return Number(side===1?m.set1a:m.set1b)+Number(side===1?m.set2a:m.set2b);}
 function matchComplete(m,t){return isMundialito(t)?mwComplete(m):m.score1!==""&&m.score1!=null&&m.score2!==""&&m.score2!=null;}
