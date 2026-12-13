@@ -100,6 +100,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:#
             <summary>Espacio Pádel</summary>
             <div class="subnav">
               <a href="#americanos-martes-epadel" data-page="americanos">Martes 8 de diciembre de 2026</a>
+              <div id="espacio-padel-links"></div>
             </div>
           </details>
         </div>
@@ -209,7 +210,7 @@ function showPage() {
   });
   document.querySelectorAll(".side-nav a[data-page]").forEach(link => link.classList.toggle("current", (isAmericano && link.dataset.page === "americanos") || (isCreateChampionship && link.dataset.page === "crear") || (!isAmericano && !isCreateChampionship && link.dataset.page === "ranking")));
   updateModeUI();
-  window.scrollTo(0,0);
+  if(!location.hash.startsWith("#pfs-championship-"))window.scrollTo(0,0);
 }
 window.addEventListener("hashchange", showPage);
 document.getElementById("admin-create-entry").addEventListener("click",()=>{if(adminMode){location.hash="#crear-campeonato";}});
@@ -746,6 +747,30 @@ async function savePublishedChampionship(row){
   }
 }
 
+async function finalizePublishedChampionship(row,nameInput,placeSelect,button){
+  const finalName=nameInput.value.trim();
+  if(!finalName){window.alert("Escribe el nombre con el que se publicará el campeonato.");nameInput.focus();return;}
+  if(!adminMode||!adminAccessToken){window.alert("Inicia sesión como administrador para finalizar el campeonato.");return;}
+  if(!window.confirm("¿Finalizar “"+finalName+"” y publicarlo en "+placeSelect.value+"? Esta acción lo marcará como terminado."))return;
+  button.disabled=true;button.textContent="Finalizando...";
+  try{
+    const tournamentData=Object.assign({},row.tournament_data||{},{publicationSection:placeSelect.value,publicationName:finalName});
+    const response=await fetch(SUPABASE_URL+"/rest/v1/pfs_championships?id=eq."+encodeURIComponent(row.id),{
+      method:"PATCH",
+      headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+adminAccessToken,"Content-Type":"application/json",Prefer:"return=minimal"},
+      body:JSON.stringify({name:finalName,status:"finished",tournament_data:tournamentData})
+    });
+    const body=await response.text();
+    if(!response.ok)throw new Error(body||("Error HTTP "+response.status));
+    await loadPublishedChampionships();
+    const nav=document.getElementById("espacio-padel-links");
+    if(nav){const link=[...nav.querySelectorAll("a")].find(a=>a.textContent===finalName);if(link)link.click();}
+  }catch(err){
+    button.disabled=false;button.textContent="Finalizar campeonato";
+    window.alert("No se pudo finalizar el campeonato: "+(err.message||String(err)));
+  }
+}
+
 async function loadPublishedChampionships(){
   const target=document.getElementById("pfs-public-championship-list");
   const adminTarget=document.getElementById("pfs-admin-championship-list");
@@ -760,6 +785,13 @@ async function loadPublishedChampionships(){
     });
     if(!response.ok)throw new Error(await response.text());
     const rows=await response.json();
+    const nav=document.getElementById("espacio-padel-links");
+    if(nav){
+      nav.replaceChildren();
+      rows.filter(row=>row.status==="finished").forEach(row=>{
+        const link=document.createElement("a");link.href="#pfs-championship-"+row.id;link.textContent=row.name||"Campeonato finalizado";link.dataset.page="published-championship";nav.appendChild(link);
+      });
+    }
     target.replaceChildren();
     if(adminTarget&&adminMode){
       const adminHeading=document.createElement("div");adminHeading.style.gridColumn="1/-1";adminHeading.innerHTML="<div class=\"date\">PANEL DE ADMINISTRACIÓN</div><h3 style=\"margin:6px 0 2px\">Editar resultados de campeonatos</h3><p class=\"history-meta\">Ingresa o corrige los marcadores de los partidos en vivo y guarda los cambios.</p>";adminTarget.appendChild(adminHeading);
@@ -788,13 +820,27 @@ async function loadPublishedChampionships(){
           list.appendChild(line);
         });
         const save=document.createElement("button");save.type="button";save.className="builder-btn primary";save.textContent="Guardar resultados";save.dataset.saveChampionship="true";save.addEventListener("click",()=>savePublishedChampionship(row));
-        card.append(label,title,help,list,save);adminTarget.appendChild(card);
+        card.append(label,title,help,list,save);
+        if(row.status!=="finished"){
+          const finishBox=document.createElement("div");finishBox.className="builder-panel";finishBox.style.marginTop="12px";
+          const finishTitle=document.createElement("h4");finishTitle.textContent="FINALIZAR Y PUBLICAR CAMPEONATO";finishTitle.style.color="var(--gold2)";finishTitle.style.margin="0 0 10px";
+          const finishFields=document.createElement("div");finishFields.className="builder-form";
+          const nameLabel=document.createElement("label");nameLabel.textContent="Nombre que verán los partners";
+          const nameInput=document.createElement("input");nameInput.type="text";nameInput.value=row.name||t.name||"";nameInput.placeholder="Ej.: Americano 4ta · Martes 15 de diciembre";nameInput.maxLength=100;nameLabel.appendChild(nameInput);
+          const placeLabel=document.createElement("label");placeLabel.textContent="Publicar en";
+          const placeSelect=document.createElement("select");const placeOption=document.createElement("option");placeOption.value="Espacio Pádel";placeOption.textContent="Espacio Pádel";placeSelect.appendChild(placeOption);placeLabel.appendChild(placeSelect);
+          finishFields.append(nameLabel,placeLabel);
+          const finish=document.createElement("button");finish.type="button";finish.className="builder-btn primary";finish.textContent="Finalizar campeonato";finish.addEventListener("click",()=>finalizePublishedChampionship(row,nameInput,placeSelect,finish));
+          const note=document.createElement("p");note.className="history-meta";note.textContent="Al finalizar, el campeonato quedará cerrado y aparecerá en el menú público Espacio Pádel.";
+          finishBox.append(finishTitle,finishFields,finish,note);card.appendChild(finishBox);
+        }
+        adminTarget.appendChild(card);
       });
     }
     if(!rows.length){const empty=document.createElement("p");empty.className="history-meta";empty.textContent="Todavía no hay campeonatos publicados.";target.appendChild(empty);return;}
     rows.forEach(row=>{
       const t=row.tournament_data||{};
-      const card=document.createElement("article");card.className="event";card.style.gridColumn="1/-1";
+      const card=document.createElement("article");card.className="event";card.style.gridColumn="1/-1";card.id="pfs-championship-"+row.id;
       const status=document.createElement("div");status.className="date";status.textContent=row.status==="finished"?"CAMPEONATO FINALIZADO":"CAMPEONATO EN VIVO";
       const title=document.createElement("h3");title.textContent=row.name||t.name||"Campeonato";
       const meta=document.createElement("p");meta.textContent=(row.format||t.format||"")+" · "+((t.teams||[]).length)+" duplas · "+((t.matches||[]).length)+" partidos · Canchas "+((t.courtNumbers||[]).join(", ")||"por confirmar");
