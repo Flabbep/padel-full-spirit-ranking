@@ -388,7 +388,7 @@ modeToggle.addEventListener("click",()=>{
   if(adminMode){
     adminMode=false;adminAccessToken=null;pfsAdminUserId=null;updateModeUI();
     if(location.hash==="#crear-campeonato") history.replaceState(null,"",location.pathname+location.search+"#ranking-section");
-    showPage();
+    showPage();loadPublishedChampionships();
   }else{
     authStatus.textContent="";
     document.getElementById("admin-password").value="";
