@@ -174,7 +174,8 @@ document.getElementById("admin-login-form").addEventListener("submit", async (ev
     submitButton.disabled = false;
   }
 });
-document.getElementById("reset-demo-btn").addEventListener("click",()=>{if(!confirm("¿Restablecer todos los resultados ficticios?"))return;demoMatches.forEach(m=>{m.s1=null;m.s2=null});saveDemoScores();renderDemoBoard(document.getElementById("admin-board"),true);renderDemoBoard(document.getElementById("public-board"),false)});\ndocument.getElementById("admin-logout-btn").addEventListener("click",()=>{
+document.getElementById("reset-demo-btn").addEventListener("click",()=>{if(!confirm("¿Restablecer todos los resultados ficticios?"))return;demoMatches.forEach(m=>{m.s1=null;m.s2=null});saveDemoScores();renderDemoBoard(document.getElementById("admin-board"),true);renderDemoBoard(document.getElementById("public-board"),false)});
+document.getElementById("admin-logout-btn").addEventListener("click",()=>{
   adminAccessToken = null;
   adminPreview.classList.remove("visible");
   publicPreview.style.display = "grid";
