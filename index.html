@@ -119,7 +119,8 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:#
       <p class="builder-muted" id="builder-format-help">Pega las duplas, una por línea. Puedes escribir los dos nombres separados por /, guion o coma.</p>
       <div class="builder-form">
         <label>Nombre del campeonato<input id="builder-name" value="Campeonato ficticio de prueba"></label>
-        <label>Número de canchas<input id="builder-courts" type="number" min="1" max="20" value="4"></label>
+        <label>Canchas disponibles<input id="builder-courts" type="number" min="1" max="20" value="4"></label>
+        <label>N° de canchas (ej.: 1-3-5-12)<input id="builder-court-numbers" type="text" value="1-2-3-4" placeholder="1-3-5-12" inputmode="numeric"></label>
         <label>Duración de cada partido<select id="builder-duration"><option value="20">20 minutos</option><option value="25">25 minutos</option><option value="30">30 minutos</option><option value="0">Al set / sin límite</option></select></label>
         <label>Modalidad seleccionada<input id="builder-format" readonly></label>
         <label style="grid-column:1/-1">Duplas participantes<textarea id="builder-pairs" placeholder="Felipe Labbé / Nicolás Ortuzar&#10;Rodrigo Monsalve / Fabricio Arnalot&#10;Cristian Cataldo / Francisco Bertero"></textarea></label>
@@ -221,14 +222,14 @@ function makeRounds(teams){
   }
   return rounds;
 }
-function buildFixture(format,teams,courts){
+function buildFixture(format,teams,courtNumbers){
   const matches=[]; let id=1;
   const addRounds=(group,groupTeams,limit)=>{
     const rounds=makeRounds(groupTeams).slice(0,limit||undefined);
-    rounds.forEach((round,ri)=>round.forEach((pair,mi)=>matches.push({id:id++,stage:"Fase de grupos",group,round:"Ronda "+(ri+1),team1:pair[0],team2:pair[1],court:((mi)%courts)+1,score1:"",score2:""})));
+    rounds.forEach((round,ri)=>round.forEach((pair,mi)=>matches.push({id:id++,stage:"Fase de grupos",group,round:"Ronda "+(ri+1),team1:pair[0],team2:pair[1],court:courtNumbers[mi%courtNumbers.length],score1:"",score2:""})));
   };
   const addPlacement=(group,round,ref1,ref2)=>{
-    const match={id:id++,stage:"Definición de puestos",group,round,team1:"Por definir",team2:"Por definir",team1Ref:ref1,team2Ref:ref2,court:1,score1:"",score2:""};
+    const match={id:id++,stage:"Definición de puestos",group,round,team1:"Por definir",team2:"Por definir",team1Ref:ref1,team2Ref:ref2,court:courtNumbers[0],score1:"",score2:""};
     matches.push(match); return match.id;
   };
   const addOctagonalKnockouts=(prefix,groupA,groupB)=>{
@@ -260,7 +261,7 @@ function buildFixture(format,teams,courts){
   } else if(format==="Rey de la cancha"){
     addRounds("Rey de la cancha",teams);
   }
-  matches.forEach((m,i)=>m.court=((i%courts)+1));
+  matches.forEach((m,i)=>m.court=courtNumbers[i%courtNumbers.length]);
   return matches;
 }
 function calcBuilderStandings(teams,matches,group){
@@ -309,7 +310,7 @@ function renderBuilderTournament(){
     const ms=t.matches.filter(m=>m.stage===stage&&m.group===group&&m.round===round);
     fixtures+='<div class="builder-group"><h4>'+escapeBuilder(group)+' · '+escapeBuilder(round)+'</h4>'+ms.map(m=>{const one=resolveBuilderSide(m.team1Ref,m.team1,t),two=resolveBuilderSide(m.team2Ref,m.team2,t);const name1=one||m.team1,name2=two||m.team2;const locked=(m.team1Ref&&!one)||(m.team2Ref&&!two);return '<div class="builder-match"><div class="side">'+escapeBuilder(name1)+'</div><div><input aria-label="Marcador '+escapeBuilder(name1)+'" type="number" min="0" data-match="'+m.id+'" data-side="1" value="'+m.score1+'" '+(locked?'disabled':'')+'><span style="color:var(--muted)"> – </span><input aria-label="Marcador '+escapeBuilder(name2)+'" type="number" min="0" data-match="'+m.id+'" data-side="2" value="'+m.score2+'" '+(locked?'disabled':'')+'></div><div class="side right">'+escapeBuilder(name2)+'</div><div class="meta">'+escapeBuilder(stage)+' · Cancha '+m.court+'</div></div>';}).join('')+'</div>';
   });
-  target.innerHTML='<div class="builder-panel"><div class="date">CAMPEONATO FICTICIO · SOLO PRUEBA LOCAL</div><h3>'+escapeBuilder(t.name)+'</h3><p class="builder-muted">'+escapeBuilder(t.format)+' · '+t.teams.length+' duplas · '+t.matches.length+' partidos programados · '+t.courts+' canchas · '+(t.duration? t.duration+" minutos":"Al set / sin límite")+'</p><span class="builder-badge">Victoria: 3 pts</span><span class="builder-badge">Empate: 1 pt</span><span class="builder-badge">Derrota: 0 pts</span><span class="builder-badge">Desempate: diferencia de games</span><div class="builder-actions"><button class="builder-btn" id="builder-edit">Editar duplas / modalidad</button><button class="builder-btn" id="builder-clear">Limpiar marcadores</button></div></div><div id="builder-tables">'+groups.map(table).join('')+'</div><div class="builder-panel"><h3>Fixture de partidos</h3><p class="builder-muted">Ingresa los games de cada dupla. Las tablas se recalculan automáticamente al cambiar un marcador.</p>'+fixtures+'</div>';
+  target.innerHTML='<div class="builder-panel"><div class="date">CAMPEONATO FICTICIO · SOLO PRUEBA LOCAL</div><h3>'+escapeBuilder(t.name)+'</h3><p class="builder-muted">'+escapeBuilder(t.format)+' · '+t.teams.length+' duplas · '+t.matches.length+' partidos programados · '+t.courts+' canchas (N° '+escapeBuilder(t.courtNumbers.join(", "))+') · '+(t.duration? t.duration+" minutos":"Al set / sin límite")+'</p><span class="builder-badge">Victoria: 3 pts</span><span class="builder-badge">Empate: 1 pt</span><span class="builder-badge">Derrota: 0 pts</span><span class="builder-badge">Desempate: diferencia de games</span><div class="builder-actions"><button class="builder-btn" id="builder-edit">Editar duplas / modalidad</button><button class="builder-btn" id="builder-clear">Limpiar marcadores</button></div></div><div id="builder-tables">'+groups.map(table).join('')+'</div><div class="builder-panel"><h3>Fixture de partidos</h3><p class="builder-muted">Ingresa los games de cada dupla. Las tablas se recalculan automáticamente al cambiar un marcador.</p>'+fixtures+'</div>';
   target.hidden=false;
   target.querySelectorAll("input[data-match]").forEach(input=>input.addEventListener("change",()=>{
     const match=t.matches.find(m=>m.id===Number(input.dataset.match));
@@ -324,10 +325,13 @@ document.getElementById("builder-generate").addEventListener("click",()=>{
   const expected={"Cuadrangular Mundialito":4,"Hexagonal":6,"Octagonal":8,"Americano (12d)":12,"Americano (16d)":16};
   const error=document.getElementById("builder-error");
   const courts=Math.max(1,Math.min(20,Number(document.getElementById("builder-courts").value)||1));
+  const courtNumbers=document.getElementById("builder-court-numbers").value.split(/[\\s,;|]+|-/).map(x=>x.trim()).filter(Boolean);
   if(pairs.length<2){error.textContent="Ingresa las duplas participantes, una por línea.";return;}
   if(expected[format]&&pairs.length!==expected[format]){error.textContent="Esta modalidad requiere exactamente "+expected[format]+" duplas. Ingresaste "+pairs.length+".";return;}
   if(new Set(pairs.map(x=>x.toLocaleLowerCase())).size!==pairs.length){error.textContent="Hay duplas repetidas. Revisa la lista antes de generar.";return;}
-  builderTournament={name:document.getElementById("builder-name").value.trim()||"Campeonato ficticio",format,teams:pairs,courts,duration:Number(document.getElementById("builder-duration").value),matches:buildFixture(format,pairs,courts)};
+  if(courtNumbers.length!==courts){error.textContent="Indicaste "+courts+" canchas disponibles, pero ingresaste "+courtNumbers.length+" números. Deben coincidir.";return;}
+  if(courtNumbers.some(x=>!/^\\d+$/.test(x)||Number(x)<1)||new Set(courtNumbers).size!==courtNumbers.length){error.textContent="Revisa los números de cancha: deben ser números positivos y no repetirse.";return;}
+  builderTournament={name:document.getElementById("builder-name").value.trim()||"Campeonato ficticio",format,teams:pairs,courts,courtNumbers:courtNumbers.map(Number),duration:Number(document.getElementById("builder-duration").value),matches:buildFixture(format,pairs,courtNumbers.map(Number))};
   error.textContent="";
   renderBuilderTournament();
 });
