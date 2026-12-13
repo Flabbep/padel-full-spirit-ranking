@@ -269,7 +269,7 @@ function renderBuilderTournament(){
     const teams=t.matches.filter(m=>m.stage==="Fase de grupos"&&m.group===group).flatMap(m=>[m.team1,m.team2]);
     const unique=[...new Set(teams)];
     const rows=calcBuilderStandings(unique,t.matches,group);
-    return '<div class="builder-panel builder-group"><h4>Tabla de posiciones · '+group+'</h4><div class="builder-scroll"><table class="builder-table"><thead><tr><th>#</th><th>Dupla</th><th>PJ</th><th>PG</th><th>PE</th><th>PP</th><th>GF</th><th>GC</th><th>Dif.</th><th>Pts.</th></tr></thead><tbody>'+rows.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+escapeBuilder(r.name)+'</td><td>'+r.played+'</td><td>'+r.w+'</td><td>'+r.d+'</td><td>'+r.l+'</td><td>'+r.for+'</td><td>'+r.against+'</td><td>'+(r.for-r.against>0?'+':'')+(r.for-r.against)+'</td><td>'+r.points+'</td></tr>').join('')+'</tbody></table></div></div>';
+    return '<div class="builder-panel builder-group"><h4>'+(group==='Rey de la cancha'?'Registro de victorias · posiciones oficiales manuales':'Tabla de posiciones · '+group)+'</h4><div class="builder-scroll"><table class="builder-table"><thead><tr><th>#</th><th>Dupla</th><th>PJ</th><th>PG</th><th>PE</th><th>PP</th><th>GF</th><th>GC</th><th>Dif.</th><th>Pts.</th></tr></thead><tbody>'+rows.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+escapeBuilder(r.name)+'</td><td>'+r.played+'</td><td>'+r.w+'</td><td>'+r.d+'</td><td>'+r.l+'</td><td>'+r.for+'</td><td>'+r.against+'</td><td>'+(r.for-r.against>0?'+':'')+(r.for-r.against)+'</td><td>'+r.points+'</td></tr>').join('')+'</tbody></table></div></div>';
   };
   const matchGroups=[...new Set(t.matches.map(m=>m.stage+"|"+m.group+"|"+m.round))];
   let fixtures="";
@@ -297,9 +297,6 @@ document.getElementById("builder-generate").addEventListener("click",()=>{
   if(expected[format]&&pairs.length!==expected[format]){error.textContent="Esta modalidad requiere exactamente "+expected[format]+" duplas. Ingresaste "+pairs.length+".";return;}
   if(new Set(pairs.map(x=>x.toLocaleLowerCase())).size!==pairs.length){error.textContent="Hay duplas repetidas. Revisa la lista antes de generar.";return;}
   builderTournament={name:document.getElementById("builder-name").value.trim()||"Campeonato ficticio",format,teams:pairs,courts,duration:Number(document.getElementById("builder-duration").value),matches:buildFixture(format,pairs,courts)};
-  if(format==="Rey de la cancha"){
-    builderTournament.matches.forEach(m=>m.stage="Rey de la cancha");
-  }
   error.textContent="";
   renderBuilderTournament();
 });
