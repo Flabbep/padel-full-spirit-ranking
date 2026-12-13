@@ -916,7 +916,23 @@ async function loadPublishedChampionships(){
       card.appendChild(makeMatchTable("PARTIDOS JUGADOS · RESULTADOS",played,"Aún no hay partidos con marcador ingresado."));
       card.appendChild(makeMatchTable("PARTIDOS PENDIENTES",pending,"Todos los partidos tienen resultado."));
       if(knockoutMatches.length){
-        card.appendChild(makeMatchTable("SEMIFINALES Y FINALES · COPAS DE ORO Y PLATA",knockoutMatches,"Los cruces de semifinales y finales aparecerán aquí."));
+        const isSemifinal=m=>String(m.round||"").toLocaleLowerCase("es").includes("semifinal");
+        const semifinalMatches=knockoutMatches.filter(isSemifinal);
+        const finalOrder=m=>{
+          const round=String(m.round||"").toLocaleLowerCase("es");
+          if(round.includes("final oro"))return 1;
+          if(round.includes("3º/4")||round.includes("3°/4")||round.includes("3/4"))return 2;
+          if(round.includes("final plata"))return 3;
+          if(round.includes("7º/8")||round.includes("7°/8")||round.includes("7/8"))return 4;
+          return 99;
+        };
+        const finalMatches=knockoutMatches.filter(m=>!isSemifinal(m)).sort((a,b)=>finalOrder(a)-finalOrder(b));
+        if(semifinalMatches.length){
+          card.appendChild(makeMatchTable("SEMIFINALES · COPAS DE ORO Y PLATA",semifinalMatches,"Las semifinales aparecerán aquí cuando se definan las posiciones de los grupos."));
+        }
+        if(finalMatches.length){
+          card.appendChild(makeMatchTable("FINALES Y DEFINICIÓN DE PUESTOS",finalMatches,"Las finales y definiciones aparecerán aquí."));
+        }
       }
       target.appendChild(card);
     });
