@@ -21,6 +21,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:#
 
 .prototype-link{display:inline-block;color:var(--gold2);font-size:12px;font-weight:700;text-decoration:none;border:1px solid #6f5d35;border-radius:9px;padding:9px 12px}.prototype-link:hover{background:#29251c}
 .live-shell{display:grid;gap:16px}.live-panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}.live-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.mode-switch{display:flex;gap:7px;flex-wrap:wrap}.mode-switch button,.admin-action{border:1px solid var(--line);background:#17191c;color:var(--muted);border-radius:9px;padding:10px 13px;font:inherit;font-size:12px;cursor:pointer}.mode-switch button.active,.admin-action.primary{background:var(--gold);border-color:var(--gold);color:#171717;font-weight:800}.live-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.live-stat{background:#111315;border:1px solid var(--line);border-radius:10px;padding:13px}.live-stat strong{display:block;color:var(--gold2);font-size:24px}.live-stat span{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}.live-match{display:grid;grid-template-columns:1fr auto 1fr auto;align-items:center;gap:10px;padding:12px;border-top:1px solid var(--line);font-size:12px}.live-match:first-of-type{border-top:0}.live-match .score{font-weight:800;color:var(--gold2);white-space:nowrap}.live-match .court{color:var(--gold);font-size:11px;white-space:nowrap}.live-group-title{color:var(--gold2);font-size:12px;letter-spacing:1px;text-transform:uppercase;margin:0 0 10px}.live-table{width:100%;border-collapse:collapse;min-width:510px;font-size:12px}.live-table th,.live-table td{padding:10px 9px;text-align:left;border-bottom:1px solid var(--line)}.live-table th{color:var(--muted);font-size:9px}.live-table td:last-child{color:var(--gold2);font-weight:800}.live-next{border:1px solid #6f5d35;background:linear-gradient(140deg,#252116,#17191c);border-radius:12px;padding:15px}.live-next small{color:var(--gold);letter-spacing:1px;text-transform:uppercase}.live-next h3{margin:7px 0;font-size:17px}.live-next p{color:var(--muted);font-size:12px;margin:4px 0}.admin-preview{display:none}.admin-preview.visible{display:grid;gap:12px}.admin-note{color:var(--muted);font-size:11px;line-height:1.5}.admin-controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}.admin-controls label{display:grid;gap:5px;color:var(--muted);font-size:11px}.admin-controls input,.admin-controls select{width:100%;background:#101214;border:1px solid var(--line);color:var(--white);border-radius:8px;padding:10px;font:inherit}.admin-actions{display:flex;gap:8px;flex-wrap:wrap}
+.admin-login{display:grid;gap:12px;max-width:440px}.admin-login input{width:100%;background:#101214;border:1px solid var(--line);color:var(--white);border-radius:8px;padding:12px;font:inherit}.admin-login button{border:1px solid var(--gold);background:var(--gold);color:#171717;border-radius:9px;padding:11px 14px;font:inherit;font-weight:800;cursor:pointer}.admin-login-status{min-height:18px;color:var(--muted);font-size:12px}.admin-login-status.error{color:#ff9b9b}.admin-login-status.success{color:#a9d6ad}
 @media(max-width:650px){.live-grid{grid-template-columns:1fr 1fr}.live-match{grid-template-columns:1fr auto;gap:5px}.live-match .court{grid-column:1/-1}.admin-controls{grid-template-columns:1fr}.live-toolbar{align-items:flex-start}}
 
 .history-list{display:grid;gap:22px}.history-card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:18px;overflow:hidden}.history-card h3{margin:5px 0 3px;font-size:19px}.history-meta{color:var(--muted);font-size:12px}.history-group{margin-top:22px}.history-group h4{color:var(--gold2);font-size:12px;letter-spacing:1px;text-transform:uppercase;margin:0 0 9px}.history-note{color:var(--muted);font-size:11px;margin:0 0 9px}.history-tablebox{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#141619}.history-table-scroll{overflow-x:auto}.history-table{width:100%;border-collapse:collapse;min-width:760px;font-size:12px;font-variant-numeric:tabular-nums}.history-table th{background:#25282c;color:var(--gold2);padding:12px 10px;white-space:nowrap;border-right:1px solid #34383d}.history-table td{padding:10px;border-top:1px solid #292d31;border-right:1px solid #292d31;white-space:nowrap}.history-table tr:nth-child(even) td{background:#191c20}.history-table .score-cell,.history-table .points-cell{color:var(--gold2);font-weight:800;text-align:center}.history-table .position-cell{color:var(--gold);font-weight:800;text-align:center}.history-table .number-cell{text-align:center}.history-table .group-label td{background:#29251c!important;color:var(--gold2);font-weight:800;letter-spacing:1px}.history-table .champion-row td{background:#29251c!important}
@@ -89,8 +90,19 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:#
       <div class="live-panel"><h3 class="live-group-title">Fixture · Grupo B</h3><div class="live-match"><span>Benjamín Cruz / Lucas Mena</span><span class="score">6–3</span><span>Gabriel Ruiz / Martín Rey</span><span class="court">Cancha 7 · Finalizado</span></div><div class="live-match"><span>Diego Araya / Simón Vidal</span><span class="score">—</span><span>Ignacio Torres / Bruno Paz</span><span class="court">Cancha 8 · Pendiente</span></div></div>
       <div class="live-panel"><h3 class="live-group-title">Próximas etapas</h3><p class="admin-note">Semifinales cruzadas y finales de Oro, Plata, Bronce y Mimbre. Se habilitarán según avance el campeonato.</p></div>
     </div>
+    <div id="admin-login" class="live-panel admin-login" hidden>
+      <div class="date">ACCESO RESTRINGIDO</div>
+      <h3 style="margin:0">Modo administrador</h3>
+      <p class="admin-note" style="margin:0">Ingresa la contraseña para continuar. La validación se realiza mediante Supabase Auth.</p>
+      <form id="admin-login-form">
+        <label for="admin-password" class="admin-note">Contraseña</label>
+        <input id="admin-password" type="password" autocomplete="current-password" placeholder="Ingresa tu contraseña" required>
+        <button type="submit" id="admin-login-submit">Ingresar</button>
+      </form>
+      <p id="admin-login-status" class="admin-login-status" aria-live="polite"></p>
+    </div>
     <div id="admin-preview" class="admin-preview">
-      <div class="live-panel"><div class="date">PANEL DE ADMINISTRACIÓN</div><h3 style="margin:5px 0">Control del campeonato</h3><p class="admin-note">Esta es una maqueta visual. El inicio de sesión, la validación de permisos y el guardado real todavía no están conectados; no ingreses una contraseña aquí.</p>
+      <div class="live-panel"><div class="date">PANEL DE ADMINISTRACIÓN</div><h3 style="margin:5px 0">Control del campeonato</h3><p class="admin-note">Acceso autenticado. La edición y el guardado de partidos se habilitarán después de configurar los permisos seguros de la base de datos.</p><div class="admin-actions"><button type="button" class="admin-action" id="admin-logout-btn">Cerrar sesión</button></div>
         <div class="admin-actions"><button type="button" class="admin-action primary" disabled>+ Crear partido</button><button type="button" class="admin-action" disabled>Gestionar parejas</button><button type="button" class="admin-action" disabled>Ver historial</button></div>
       </div>
       <div class="live-panel"><h3 class="live-group-title">Editar partido · Ejemplo</h3><div class="admin-controls">
@@ -127,17 +139,77 @@ function showPage() {
   window.scrollTo(0,0);
 }
 window.addEventListener("hashchange", showPage);
+let adminAccessToken = null;
+const ADMIN_AUTH_EMAIL = "admin@padelfullspirit.cl";
+const publicPreview = document.getElementById("public-preview");
+const adminPreview = document.getElementById("admin-preview");
+const adminLogin = document.getElementById("admin-login");
+const adminLoginStatus = document.getElementById("admin-login-status");
+
+function showAdminLogin() {
+  publicPreview.style.display = "none";
+  adminPreview.classList.remove("visible");
+  adminLogin.hidden = false;
+  document.getElementById("admin-password").focus();
+}
+function showAdminPanel() {
+  publicPreview.style.display = "none";
+  adminLogin.hidden = true;
+  adminPreview.classList.add("visible");
+}
 document.getElementById("public-mode-btn").addEventListener("click",()=>{
-  document.getElementById("public-preview").style.display="grid";
-  document.getElementById("admin-preview").classList.remove("visible");
+  publicPreview.style.display="grid";
+  adminPreview.classList.remove("visible");
+  adminLogin.hidden = true;
   document.getElementById("public-mode-btn").classList.add("active");
   document.getElementById("admin-mode-btn").classList.remove("active");
 });
 document.getElementById("admin-mode-btn").addEventListener("click",()=>{
-  document.getElementById("public-preview").style.display="none";
-  document.getElementById("admin-preview").classList.add("visible");
   document.getElementById("admin-mode-btn").classList.add("active");
   document.getElementById("public-mode-btn").classList.remove("active");
+  if (adminAccessToken) showAdminPanel();
+  else showAdminLogin();
+});
+document.getElementById("admin-login-form").addEventListener("submit", async (event)=>{
+  event.preventDefault();
+  const passwordInput = document.getElementById("admin-password");
+  const submitButton = document.getElementById("admin-login-submit");
+  const password = passwordInput.value;
+  adminLoginStatus.textContent = "Verificando acceso...";
+  adminLoginStatus.className = "admin-login-status";
+  submitButton.disabled = true;
+  try {
+    const response = await fetch(SUPABASE_URL + "/auth/v1/token?grant_type=password", {
+      method: "POST",
+      headers: {"Content-Type":"application/json", apikey:SUPABASE_KEY},
+      body: JSON.stringify({email:ADMIN_AUTH_EMAIL,password})
+    });
+    const result = await response.json();
+    if (!response.ok || !result.access_token) {
+      throw new Error(response.status === 400 || response.status === 401
+        ? "Contraseña incorrecta o cuenta de administrador aún no configurada."
+        : "No se pudo validar el acceso. Inténtalo nuevamente.");
+    }
+    adminAccessToken = result.access_token;
+    passwordInput.value = "";
+    adminLoginStatus.textContent = "";
+    showAdminPanel();
+  } catch (error) {
+    adminLoginStatus.textContent = error.message || "No se pudo validar el acceso.";
+    adminLoginStatus.className = "admin-login-status error";
+    passwordInput.value = "";
+    passwordInput.focus();
+  } finally {
+    submitButton.disabled = false;
+  }
+});
+document.getElementById("admin-logout-btn").addEventListener("click",()=>{
+  adminAccessToken = null;
+  adminPreview.classList.remove("visible");
+  publicPreview.style.display = "grid";
+  adminLogin.hidden = true;
+  document.getElementById("public-mode-btn").classList.add("active");
+  document.getElementById("admin-mode-btn").classList.remove("active");
 });
 const SUPABASE_URL = "https://zrboulsuligvibvbzizp.supabase.co";
 const SUPABASE_KEY = "sb_publishable_ZQ75uL_5NpQ9ZjjPd8di6Q_5RhgES9f";
