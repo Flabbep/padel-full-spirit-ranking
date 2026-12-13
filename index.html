@@ -325,7 +325,7 @@ document.getElementById("builder-generate").addEventListener("click",()=>{
   const expected={"Cuadrangular Mundialito":4,"Hexagonal":6,"Octagonal":8,"Americano (12d)":12,"Americano (16d)":16};
   const error=document.getElementById("builder-error");
   const courts=Math.max(1,Math.min(20,Number(document.getElementById("builder-courts").value)||1));
-  const courtNumbers=document.getElementById("builder-court-numbers").value.split(/[\s,;|]+|-/).map(x=>x.trim()).filter(Boolean);
+  const courtNumbers=document.getElementById("builder-court-numbers").value.trim().replace(/\s*[-,;|]\s*/g,",").split(/[\s,]+/).map(x=>x.trim()).filter(Boolean);
   if(pairs.length<2){error.textContent="Ingresa las duplas participantes, una por línea.";return;}
   if(expected[format]&&pairs.length!==expected[format]){error.textContent="Esta modalidad requiere exactamente "+expected[format]+" duplas. Ingresaste "+pairs.length+".";return;}
   if(new Set(pairs.map(x=>x.toLocaleLowerCase())).size!==pairs.length){error.textContent="Hay duplas repetidas. Revisa la lista antes de generar.";return;}
