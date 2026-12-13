@@ -744,7 +744,7 @@ async function loadPublishedChampionships(){
   const adminTarget=document.getElementById("pfs-admin-championship-list");
   if(!target)return;
   target.replaceChildren();
-  if(adminTarget){adminTarget.hidden=!adminMode;adminTarget.replaceChildren();}
+  if(adminTarget){adminTarget.hidden=!adminMode;adminTarget.style.display=adminMode?"grid":"none";adminTarget.replaceChildren();}
   const loading=document.createElement("p");loading.className="history-meta";loading.textContent="Consultando campeonatos...";target.appendChild(loading);
   try{
     const params=new URLSearchParams({select:"id,name,format,status,tournament_data,published_at",status:"in.(live,finished)",order:"published_at.desc"});
@@ -755,6 +755,7 @@ async function loadPublishedChampionships(){
     const rows=await response.json();
     target.replaceChildren();
     if(adminTarget&&adminMode){
+      const adminHeading=document.createElement("div");adminHeading.style.gridColumn="1/-1";adminHeading.innerHTML="<div class=\"date\">PANEL DE ADMINISTRACIÓN</div><h3 style=\"margin:6px 0 2px\">Editar resultados de campeonatos</h3><p class=\"history-meta\">Ingresa o corrige los marcadores de los partidos en vivo y guarda los cambios.</p>";adminTarget.appendChild(adminHeading);
       if(!rows.length){const empty=document.createElement("p");empty.className="history-meta";empty.textContent="No hay campeonatos publicados para editar.";adminTarget.appendChild(empty);}
       rows.forEach(row=>{
         const t=JSON.parse(JSON.stringify(row.tournament_data||{}));
