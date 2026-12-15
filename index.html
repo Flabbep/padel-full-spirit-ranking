@@ -1222,19 +1222,11 @@ async function loadPublishedChampionships(){
       };
       const groupMatchesAll=matches.filter(m=>m.stage==="Fase de grupos");
       const publicGroups=[...new Set(groupMatchesAll.map(m=>m.group).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"es"));
-      const roundNumber=m=>Number((String(m.round||"").match(/ronda\s*(\d+)/i)||[])[1]||99);
+      const roundNumber=m=>Number((String(m.round||"").match(/ronda\\s*(\\d+)/i)||[])[1]||99);
+      const standingsContainer=document.createElement("div");
+      const groupFixturesContainer=document.createElement("div");
       publicGroups.forEach(groupName=>{
         const groupMatches=groupMatchesAll.filter(m=>m.group===groupName).sort((a,b)=>roundNumber(a)-roundNumber(b));
-        const section=document.createElement("div");section.className="history-group";
-        const resultsTitle=document.createElement("h4");resultsTitle.textContent="Resultados · "+groupName;
-        const resultRows=groupMatches.map(m=>[
-          m.round||"Partido",
-          m.court!=null&&m.court!==""?String(m.court):"Por asignar",
-          resolveBuilderSide(m.team1Ref,m.team1,t)||m.team1||"Por definir",
-          {text:matchComplete(m,t)?matchScoreText(m,t):"—",cls:"score-cell"},
-          resolveBuilderSide(m.team2Ref,m.team2,t)||m.team2||"Por definir"
-        ]);
-        section.append(resultsTitle,makeHistoryTable(["Ronda / cruce","Cancha","Dupla 1","Resultado","Dupla 2"],resultRows));
         const names=[...new Set(groupMatches.flatMap(m=>[m.team1,m.team2]).filter(Boolean))];
         const stats=new Map(names.map(name=>[name,{name,played:0,w:0,d:0,l:0,gf:0,gc:0,points:0}]));
         groupMatches.filter(m=>matchComplete(m,t)).forEach(m=>{
@@ -1246,21 +1238,40 @@ async function loadPublishedChampionships(){
           const result=isMundialito(t)?mwDecision(m):(x>y?1:x<y?2:0);
           if(result===1){a.w++;b.l++;a.points+=3;}else if(result===2){b.w++;a.l++;b.points+=3;}else{a.d++;b.d++;a.points++;b.points++;}
         });
-        const standingRows=[{groupLabel:"GRUPO "+groupName.replace(/^Grupo\s*/i,"").toUpperCase()}];
+        const standingRows=[{groupLabel:"GRUPO "+groupName.replace(/^Grupo\\s*/i,"").toUpperCase()}];
         [...stats.values()].sort((a,b)=>b.points-a.points||((b.gf-b.gc)-(a.gf-a.gc))||b.gf-a.gf||a.name.localeCompare(b.name,"es")).forEach((item,index)=>{
           standingRows.push([{text:(index+1)+"°",cls:"position-cell"},item.name,item.played,item.w,item.d,item.l,item.gf,item.gc,{text:(item.gf-item.gc)>0?"+"+(item.gf-item.gc):String(item.gf-item.gc),cls:"number-cell"},{text:item.points,cls:"points-cell"}]);
         });
-        const standingsTitle=document.createElement("h4");standingsTitle.textContent="Tabla de posiciones · "+groupName;standingsTitle.style.marginTop="18px";
-        section.append(standingsTitle,makeHistoryTable(["Pos.","Dupla","PJ","PG","PE","PP","Games a favor","Games en contra","Dif. games","Puntos"],standingRows));
-        card.appendChild(section);
+        const standingsSection=document.createElement("div");standingsSection.className="history-group";
+        const standingsTitle=document.createElement("h4");standingsTitle.textContent="Tabla de posiciones · "+groupName;
+        standingsSection.append(standingsTitle,makeHistoryTable(["Pos.","Dupla","PJ","PG","PE","PP","Games a favor","Games en contra","Dif. games","Puntos"],standingRows));
+        standingsContainer.appendChild(standingsSection);
+
+        const fixturesSection=document.createElement("div");fixturesSection.className="history-group";
+        const fixturesTitle=document.createElement("h4");fixturesTitle.textContent="Partidos · "+groupName;
+        const fixtureRows=groupMatches.map(m=>[
+          m.round||"Partido",
+          m.court!=null&&m.court!==""?String(m.court):"Por asignar",
+          resolveBuilderSide(m.team1Ref,m.team1,t)||m.team1||"Por definir",
+          {text:matchComplete(m,t)?matchScoreText(m,t):"—",cls:"score-cell"},
+          resolveBuilderSide(m.team2Ref,m.team2,t)||m.team2||"Por definir"
+        ]);
+        fixturesSection.append(fixturesTitle,makeHistoryTable(["Ronda / cruce","Cancha","Dupla 1","Resultado","Dupla 2"],fixtureRows));
+        groupFixturesContainer.appendChild(fixturesSection);
       });
+      if(publicGroups.length){
+        const standingsHeading=document.createElement("h4");standingsHeading.textContent="Tablas de posiciones · Fase de grupos";standingsHeading.className="knockout-title";
+        card.appendChild(standingsHeading);card.appendChild(standingsContainer);
+        const fixturesHeading=document.createElement("h4");fixturesHeading.textContent="Partidos de la fase de grupos";fixturesHeading.className="knockout-title";
+        card.appendChild(fixturesHeading);card.appendChild(groupFixturesContainer);
+      }
       const knockout=matches.filter(m=>m.stage==="Definición de puestos");
       const semifinals=knockout.filter(m=>/semifinal/i.test(String(m.round||""))).sort((a,b)=>a.id-b.id);
       if(semifinals.length){
         const section=document.createElement("div");section.className="history-group";
-        const title=document.createElement("h4");title.textContent="Semifinales";
+        const title=document.createElement("h4");title.textContent="Cruces finales · Semifinales";
         const rows=semifinals.map(m=>[
-          "Semifinales",
+          m.round||"Semifinal",
           resolveBuilderSide(m.team1Ref,m.team1,t)||m.team1||"Por definir",
           {text:matchComplete(m,t)?matchScoreText(m,t):"—",cls:"score-cell"},
           resolveBuilderSide(m.team2Ref,m.team2,t)||m.team2||"Por definir"
@@ -1268,22 +1279,24 @@ async function loadPublishedChampionships(){
         section.append(title,makeHistoryTable(["Ronda / cruce","Dupla 1","Resultado","Dupla 2"],rows));card.appendChild(section);
       }
       const finalOrder=m=>{
-        const r=String(m.round||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+        const r=String(m.round||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase();
         if(r.includes("final oro"))return 1;
         if(r.includes("final plata"))return 2;
         if(r.includes("final bronce"))return 3;
         if(r.includes("final mimbre"))return 4;
         if(r.includes("3º/4")||r.includes("3°/4")||r.includes("3/4"))return 2;
         if(r.includes("7º/8")||r.includes("7°/8")||r.includes("7/8"))return 4;
-        return 99;
+        const place=Number((r.match(/puesto\\s*(\\d+)/)||[])[1]||99);
+        return place;
       };
-      const finals=knockout.filter(m=>!/semifinal/i.test(String(m.round||""))).sort((a,b)=>finalOrder(a)-finalOrder(b));
+      const finals=knockout.filter(m=>!/semifinal/i.test(String(m.round||""))).sort((a,b)=>finalOrder(a)-finalOrder(b)||a.id-b.id);
+      const finalPlacements=[];
       if(finals.length){
         const section=document.createElement("div");section.className="history-group";
-        const title=document.createElement("h4");title.textContent="Finales · Definición de puestos del 1.º al 8.º";
-        const note=document.createElement("p");note.className="history-note";note.textContent="El ganador de cada final obtiene el primero de los dos puestos indicados y el otro equipo ocupa el puesto siguiente.";
+        const title=document.createElement("h4");title.textContent="Cruces finales · Definición de puestos";
+        const note=document.createElement("p");note.className="history-note";note.textContent="El ganador de cada cruce obtiene el primer puesto indicado y la otra dupla ocupa el puesto siguiente.";
         const rows=finals.map(m=>{
-          const r=String(m.round||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+          const r=String(m.round||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase();
           let label=m.round||"Final",firstPlace=0;
           if(r.includes("final oro")){label="Final Copa de Oro";firstPlace=1;}
           else if(r.includes("final plata")){label="Final Copa de Plata";firstPlace=3;}
@@ -1291,6 +1304,7 @@ async function loadPublishedChampionships(){
           else if(r.includes("final mimbre")){label="Final Copa de Mimbre";firstPlace=7;}
           else if(r.includes("3º/4")||r.includes("3°/4")||r.includes("3/4")){label="Final Copa de Plata";firstPlace=3;}
           else if(r.includes("7º/8")||r.includes("7°/8")||r.includes("7/8")){label="Final Copa de Mimbre";firstPlace=7;}
+          else {const match=r.match(/puesto\\s*(\\d+)/);if(match)firstPlace=Number(match[1])*2-1;}
           const one=resolveBuilderSide(m.team1Ref,m.team1,t)||m.team1||"Por definir";
           const two=resolveBuilderSide(m.team2Ref,m.team2,t)||m.team2||"Por definir";
           const score1=Number(m.score1),score2=Number(m.score2);
@@ -1299,9 +1313,22 @@ async function loadPublishedChampionships(){
           const winner=oneWins?one:twoWins?two:"Por definir";
           const loser=oneWins?two:twoWins?one:"Por definir";
           const score={text:matchComplete(m,t)?matchScoreText(m,t):"—",cls:"score-cell"};
-          return [label,{text:firstPlace?firstPlace+".º lugar":"—",cls:"position-cell"},winner,score,loser,{text:firstPlace?((firstPlace+1)+".º lugar"):"—",cls:"position-cell"}];
+          if(firstPlace){
+            finalPlacements.push({place:firstPlace,team:winner});
+            finalPlacements.push({place:firstPlace+1,team:loser});
+          }
+          return [label,{text:firstPlace?firstPlace+".º lugar":"—",cls:"position-cell"},winner,score,loser,{text:firstPlace?(firstPlace+1)+".º lugar":"—",cls:"position-cell"}];
         });
-        section.append(title,note,makeHistoryTable(["Final","Puesto","Dupla ganadora","Resultado","Otra dupla","Puesto"],rows));card.appendChild(section);
+        section.append(title,note,makeHistoryTable(["Cruce","Puesto","Dupla ganadora","Resultado","Otra dupla","Puesto"],rows));card.appendChild(section);
+      }
+      if(finalPlacements.length){
+        const finalTableSection=document.createElement("div");finalTableSection.className="history-group";
+        const finalTableTitle=document.createElement("h4");finalTableTitle.textContent="Tabla final del campeonato";
+        const finalRows=finalPlacements.sort((a,b)=>a.place-b.place).map(item=>[
+          {text:item.place+".º",cls:"position-cell"},item.team
+        ]);
+        finalTableSection.append(finalTableTitle,makeHistoryTable(["Posición final","Dupla"],finalRows));
+        card.appendChild(finalTableSection);
       }
       const adminEditor=adminCardsById.get(String(row.id));
       if(adminMode&&row.status==="live"&&adminEditor){
