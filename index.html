@@ -992,7 +992,7 @@ async function loadPublishedChampionships(){
                   const option=document.createElement("option");option.value=String(player.id);option.textContent=player.full_name;
                   select.appendChild(option);
                 });
-                const suggestedPlayerName=String(team).split(/\\s*\\/\\s*/)[index]?.trim()||"";
+                const suggestedPlayerName=String(team).split(/\s*\/\s*/)[index]?.trim()||"";
                 select.dataset.suggestedName=suggestedPlayerName;
                 const addOption=document.createElement("option");addOption.value="__add_new_player__";addOption.textContent="＋ Incorporar "+(suggestedPlayerName||("Jugador "+(index+1)))+"…";select.appendChild(addOption);
                 select.value=selected[index]||"";
