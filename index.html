@@ -921,6 +921,7 @@ async function loadPublishedChampionships(){
       const editableRows=rows.filter(row=>row.status==="live");
       if(!editableRows.length){const empty=document.createElement("p");empty.className="history-meta";empty.textContent="No hay campeonatos en curso para modificar. Los campeonatos finalizados quedan disponibles solo para consulta.";adminTarget.appendChild(empty);}
       let fourthPlayers=[];
+      let fourthPlayersLoaded=false;
       try{
         const playerParams=new URLSearchParams({select:"id,full_name",category_id:"eq.2",order:"full_name.asc"});
         const playerResponse=await fetch(SUPABASE_URL+"/rest/v1/players?"+playerParams.toString(),{
@@ -928,6 +929,7 @@ async function loadPublishedChampionships(){
         });
         if(!playerResponse.ok)throw new Error(await playerResponse.text());
         fourthPlayers=await playerResponse.json();
+        fourthPlayersLoaded=true;
       }catch(playerError){console.error("No fue posible cargar jugadores de Cuarta:",playerError);}
       editableRows.forEach(row=>{
         const t=JSON.parse(JSON.stringify(row.tournament_data||{}));
@@ -972,7 +974,7 @@ async function loadPublishedChampionships(){
           if(!isFourth){
             const categoryNote=document.createElement("p");categoryNote.className="history-meta";categoryNote.textContent="Esta primera etapa de asociación está habilitada para campeonatos de Cuarta.";
             finishBox.appendChild(categoryNote);
-          }else if(!fourthPlayers.length){
+          }else if(!fourthPlayersLoaded){
             const errorNote=document.createElement("p");errorNote.className="history-meta";errorNote.textContent="No fue posible cargar el registro oficial de jugadores de Cuarta. Actualiza la página e inténtalo nuevamente.";
             finishBox.appendChild(errorNote);
           }else{
@@ -1011,8 +1013,71 @@ async function loadPublishedChampionships(){
               });
               rowBox.appendChild(fields);finishBox.appendChild(rowBox);
             });
-            const validation=document.createElement("p");validation.className="history-meta";validation.textContent="Selecciona dos jugadores distintos por dupla. Un mismo jugador no puede repetirse.";
+            const validation=document.createElement("p");validation.className="history-meta";validation.textContent=fourthPlayers.length?"Selecciona dos jugadores distintos por dupla. Un mismo jugador no puede repetirse.":"Aún no hay jugadores registrados en Cuarta. Puedes incorporar el primero aquí.";
             finishBox.appendChild(validation);
+
+            const addPlayerToggle=document.createElement("button");addPlayerToggle.type="button";addPlayerToggle.className="builder-btn";addPlayerToggle.textContent="＋ Incorporar nuevo jugador";
+            const addPlayerBox=document.createElement("div");addPlayerBox.className="builder-panel";addPlayerBox.style.margin="10px 0";addPlayerBox.style.padding="12px";addPlayerBox.hidden=true;
+            const addPlayerTitle=document.createElement("strong");addPlayerTitle.textContent="INCORPORAR JUGADOR A CUARTA";
+            const addPlayerHelp=document.createElement("p");addPlayerHelp.className="history-meta";addPlayerHelp.textContent="Ingresa nombre y apellido. Revisaremos el registro oficial antes de crear una ficha nueva.";
+            const addPlayerName=document.createElement("input");addPlayerName.type="text";addPlayerName.placeholder="Nombre completo del jugador";addPlayerName.autocomplete="off";
+            const addPlayerSave=document.createElement("button");addPlayerSave.type="button";addPlayerSave.className="builder-btn primary";addPlayerSave.textContent="Validar e incorporar";
+            const addPlayerStatus=document.createElement("p");addPlayerStatus.className="history-meta";addPlayerStatus.setAttribute("aria-live","polite");
+            addPlayerBox.append(addPlayerTitle,addPlayerHelp,addPlayerName,addPlayerSave,addPlayerStatus);
+            finishBox.append(addPlayerToggle,addPlayerBox);
+            addPlayerToggle.addEventListener("click",()=>{addPlayerBox.hidden=!addPlayerBox.hidden; if(!addPlayerBox.hidden)addPlayerName.focus();});
+            function refreshFourthPlayerSelects(){
+              selects.forEach(select=>{
+                const current=select.value;
+                [...select.options].slice(1).forEach(option=>option.remove());
+                fourthPlayers.slice().sort((a,b)=>a.full_name.localeCompare(b.full_name,"es")).forEach(player=>{
+                  const option=document.createElement("option");option.value=String(player.id);option.textContent=player.full_name;select.appendChild(option);
+                });
+                select.value=current;
+              });
+            }
+            addPlayerSave.addEventListener("click",async()=>{
+              const fullName=addPlayerName.value.trim().replace(/\\s+/g," ");
+              if(!fullName){addPlayerStatus.textContent="Escribe el nombre completo.";return;}
+              if(!adminAccessToken){addPlayerStatus.textContent="Inicia sesión como administrador para incorporar jugadores.";return;}
+              addPlayerSave.disabled=true;addPlayerStatus.textContent="Comprobando el registro oficial de Cuarta...";
+              try{
+                const params=new URLSearchParams({select:"id,full_name",category_id:"eq.2",order:"full_name.asc"});
+                const check=await fetch(SUPABASE_URL+"/rest/v1/players?"+params.toString(),{headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+adminAccessToken}});
+                if(!check.ok)throw new Error(await check.text());
+                const currentPlayers=await check.json();
+                const normalize=value=>String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").trim().replace(/\\s+/g," ").toLocaleLowerCase("es");
+                let player=currentPlayers.find(p=>normalize(p.full_name)===normalize(fullName));
+                if(!player){
+                  const insert=await fetch(SUPABASE_URL+"/rest/v1/players",{method:"POST",headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+adminAccessToken,"Content-Type":"application/json",Prefer:"return=representation"},body:JSON.stringify({full_name:fullName,category_id:2})});
+                  const body=await insert.text();
+                  if(!insert.ok){
+                    if(insert.status===409||/duplicate|unique constraint/i.test(body)){
+                      const retry=await fetch(SUPABASE_URL+"/rest/v1/players?"+params.toString(),{headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+adminAccessToken}});
+                      if(!retry.ok)throw new Error(body);
+                      const latest=await retry.json();player=latest.find(p=>normalize(p.full_name)===normalize(fullName));
+                      if(!player)throw new Error(body);
+                    }else throw new Error(body||("Error HTTP "+insert.status));
+                  }else{
+                    const created=JSON.parse(body);player=Array.isArray(created)?created[0]:created;
+                  }
+                }
+                if(!player||player.id==null)throw new Error("No se pudo confirmar el registro del jugador.");
+                fourthPlayers=currentPlayers.filter(p=>String(p.id)!==String(player.id));
+                fourthPlayers.push(player);
+                refreshFourthPlayerSelects();
+                const alreadySelected=selects.some(select=>select.value===String(player.id));
+                if(!alreadySelected){
+                  const emptySelect=selects.find(select=>!select.value);
+                  if(emptySelect){emptySelect.value=String(player.id);emptySelect.dispatchEvent(new Event("change"));}
+                }
+                addPlayerStatus.textContent=currentPlayers.some(p=>String(p.id)===String(player.id))?"El jugador ya estaba registrado. Se reutilizó su ficha; no se creó un duplicado.":"Jugador incorporado correctamente a Cuarta.";
+                addPlayerName.value="";
+              }catch(error){addPlayerStatus.textContent="No se pudo validar/incorporar: "+(error.message||String(error));}
+              finally{addPlayerSave.disabled=false;}
+            });
+            addPlayerName.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();addPlayerSave.click();}});
+
             selects.forEach(other=>{
               other.addEventListener("change",()=>{
                 const chosen=selects.filter(x=>x!==other&&x.value).map(x=>x.value);
