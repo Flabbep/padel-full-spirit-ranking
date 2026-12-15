@@ -1175,9 +1175,23 @@ async function loadPublishedChampionships(){
         deleteWrap.appendChild(deleteButton);card.appendChild(deleteWrap);
       }
       if((t.format||"")==="Americano (12d)"){
-        const formatNote=document.createElement("p");formatNote.className="history-note";
-        formatNote.style.cssText="font-size:12px;line-height:1.65;margin:14px 0 4px";
-        formatNote.textContent="Formato del Americano – 12 duplas: Las 12 duplas se dividen en 2 grupos de 6 parejas. En la fase de grupos, cada dupla juega 4 partidos contra distintos rivales de su grupo. La tabla de posiciones se define considerando los puntos y la diferencia de games. Luego, las duplas se enfrentan según su posición en cada grupo: 1.º contra 1.º, 2.º contra 2.º, y así sucesivamente hasta el 6.º lugar. En total se disputan 30 partidos, distribuidos en 6 canchas, con una duración de 20 minutos por partido.";
+        const formatNote=document.createElement("div");formatNote.className="history-note";
+        formatNote.style.cssText="font-size:12px;line-height:1.65;margin:14px 0 8px";
+        const noteTitle=document.createElement("h4");noteTitle.textContent="Formato del Americano – 12 duplas";noteTitle.style.cssText="font-size:13px;margin:0 0 8px";
+        formatNote.appendChild(noteTitle);
+        const details=[
+          ["Participantes:","12 duplas divididas en 2 grupos de 6 parejas."],
+          ["Fase de grupos:","Cada dupla juega 4 partidos contra distintos rivales de su grupo."],
+          ["Tabla de posiciones:","Los resultados determinan el orden de cada grupo, considerando puntos y diferencia de games."],
+          ["Definición de puestos:","Las duplas se enfrentan según su posición en cada grupo: 1.º contra 1.º, 2.º contra 2.º, y así sucesivamente hasta el 6.º lugar."],
+          ["Total:","30 partidos, distribuidos en 6 canchas."],
+          ["Duración:","20 minutos por partido."]
+        ];
+        details.forEach(([label,description])=>{
+          const paragraph=document.createElement("p");paragraph.style.cssText="margin:4px 0";
+          const strong=document.createElement("strong");strong.textContent=label+" ";
+          paragraph.append(strong,document.createTextNode(description));formatNote.appendChild(paragraph);
+        });
         card.appendChild(formatNote);
       }else if((t.format||"").toLowerCase().includes("octagonal")){
         const formatNote=document.createElement("p");formatNote.className="history-note";
