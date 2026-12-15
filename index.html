@@ -969,7 +969,7 @@ async function loadPublishedChampionships(){
           finishBox.appendChild(saveMap);
           const safetyNote=document.createElement("p");safetyNote.className="history-meta";safetyNote.textContent="La finalización y la asignación de puntos se habilitarán cuando esté lista la validación oficial. Por ahora este campeonato no se cerrará desde aquí.";
           const finish=document.createElement("button");finish.type="button";finish.className="builder-btn";finish.textContent="Finalización protegida · En preparación";finish.disabled=true;
-          finishBox.append(finish,safetyNote);card.appendChild(finishBox);
+          finishBox.append(finish,safetyNote);card.insertBefore(finishBox,card.firstChild);
         }
         adminTarget.appendChild(card);
       });
