@@ -1092,11 +1092,12 @@ async function loadPublishedChampionships(){
         const resultsTitle=document.createElement("h4");resultsTitle.textContent="Resultados · "+groupName;
         const resultRows=groupMatches.map(m=>[
           m.round||"Partido",
+          m.court!=null&&m.court!==""?String(m.court):"Por asignar",
           resolveBuilderSide(m.team1Ref,m.team1,t)||m.team1||"Por definir",
           {text:matchComplete(m,t)?matchScoreText(m,t):"—",cls:"score-cell"},
           resolveBuilderSide(m.team2Ref,m.team2,t)||m.team2||"Por definir"
         ]);
-        section.append(resultsTitle,makeHistoryTable(["Ronda / cruce","Dupla 1","Resultado","Dupla 2"],resultRows));
+        section.append(resultsTitle,makeHistoryTable(["Ronda / cruce","Cancha","Dupla 1","Resultado","Dupla 2"],resultRows));
         const names=[...new Set(groupMatches.flatMap(m=>[m.team1,m.team2]).filter(Boolean))];
         const stats=new Map(names.map(name=>[name,{name,played:0,w:0,d:0,l:0,gf:0,gc:0,points:0}]));
         groupMatches.filter(m=>matchComplete(m,t)).forEach(m=>{
