@@ -992,16 +992,19 @@ async function loadPublishedChampionships(){
                   const option=document.createElement("option");option.value=String(player.id);option.textContent=player.full_name;
                   select.appendChild(option);
                 });
-                const addOption=document.createElement("option");addOption.value="__add_new_player__";addOption.textContent="＋ Incorporar jugador nuevo…";select.appendChild(addOption);
+                const suggestedPlayerName=String(team).split(/\\s*\\/\\s*/)[index]?.trim()||"";
+                select.dataset.suggestedName=suggestedPlayerName;
+                const addOption=document.createElement("option");addOption.value="__add_new_player__";addOption.textContent="＋ Incorporar "+(suggestedPlayerName||("Jugador "+(index+1)))+"…";select.appendChild(addOption);
                 select.value=selected[index]||"";
                 select.dataset.previousValue=select.value;
                 select.addEventListener("change",()=>{
                   if(select.value==="__add_new_player__"){
                     select.value=select.dataset.previousValue||"";
                     activePlayerSelect=select;
+                    addPlayerTitle.textContent="INCORPORAR "+(select.dataset.suggestedName||("JUGADOR "+(index+1))).toLocaleUpperCase("es")+" A CUARTA";
+                    addPlayerHelp.textContent="Se validará este nombre en el registro oficial antes de crear una ficha nueva.";
                     addPlayerBox.hidden=false;
                     label.after(addPlayerBox);
-                    addPlayerName.focus();
                     return;
                   }
                   select.dataset.previousValue=select.value;
@@ -1030,11 +1033,11 @@ async function loadPublishedChampionships(){
 
             const addPlayerBox=document.createElement("div");addPlayerBox.className="builder-panel";addPlayerBox.style.margin="10px 0";addPlayerBox.style.padding="12px";addPlayerBox.hidden=true;
             const addPlayerTitle=document.createElement("strong");addPlayerTitle.textContent="INCORPORAR JUGADOR A CUARTA";
-            const addPlayerHelp=document.createElement("p");addPlayerHelp.className="history-meta";addPlayerHelp.textContent="Ingresa nombre y apellido. Revisaremos el registro oficial antes de crear una ficha nueva.";
-            const addPlayerName=document.createElement("input");addPlayerName.type="text";addPlayerName.placeholder="Nombre completo del jugador";addPlayerName.autocomplete="off";
+            const addPlayerHelp=document.createElement("p");addPlayerHelp.className="history-meta";addPlayerHelp.textContent="Se validará el nombre de la pareja automáticamente.";
+            const addPlayerSuggestedName=document.createElement("p");addPlayerSuggestedName.className="history-meta";addPlayerSuggestedName.style.fontWeight="700";
             const addPlayerSave=document.createElement("button");addPlayerSave.type="button";addPlayerSave.className="builder-btn primary";addPlayerSave.textContent="Validar e incorporar";
             const addPlayerStatus=document.createElement("p");addPlayerStatus.className="history-meta";addPlayerStatus.setAttribute("aria-live","polite");
-            addPlayerBox.append(addPlayerTitle,addPlayerHelp,addPlayerName,addPlayerSave,addPlayerStatus);
+            addPlayerBox.append(addPlayerTitle,addPlayerHelp,addPlayerSuggestedName,addPlayerSave,addPlayerStatus);
             finishBox.appendChild(addPlayerBox);
             function refreshFourthPlayerSelects(){
               selects.forEach(select=>{
@@ -1043,14 +1046,15 @@ async function loadPublishedChampionships(){
                 fourthPlayers.slice().sort((a,b)=>a.full_name.localeCompare(b.full_name,"es")).forEach(player=>{
                   const option=document.createElement("option");option.value=String(player.id);option.textContent=player.full_name;select.appendChild(option);
                 });
-                const addOption=document.createElement("option");addOption.value="__add_new_player__";addOption.textContent="＋ Incorporar jugador nuevo…";select.appendChild(addOption);
+                const addOption=document.createElement("option");addOption.value="__add_new_player__";addOption.textContent="＋ Incorporar "+(select.dataset.suggestedName||"jugador nuevo")+"…";select.appendChild(addOption);
                 select.value=current;
                 select.dataset.previousValue=current;
               });
             }
             addPlayerSave.addEventListener("click",async()=>{
-              const fullName=addPlayerName.value.trim().replace(/\s+/g," ");
-              if(!fullName){addPlayerStatus.textContent="Escribe el nombre completo.";return;}
+              const fullName=String(activePlayerSelect?.dataset.suggestedName||"").trim().replace(/\s+/g," ");
+              if(!fullName){addPlayerStatus.textContent="No se pudo identificar el nombre de esta posición en la pareja. Revisa que los nombres estén separados por /.";return;}
+              addPlayerSuggestedName.textContent=fullName;
               if(!adminAccessToken){addPlayerStatus.textContent="Inicia sesión como administrador para incorporar jugadores.";return;}
               addPlayerSave.disabled=true;addPlayerStatus.textContent="Comprobando el registro oficial de Cuarta...";
               try{
@@ -1087,13 +1091,13 @@ async function loadPublishedChampionships(){
                   if(emptySelect){emptySelect.value=String(player.id);emptySelect.dispatchEvent(new Event("change"));}
                 }
                 addPlayerStatus.textContent=currentPlayers.some(p=>String(p.id)===String(player.id))?"El jugador ya estaba registrado. Se reutilizó su ficha; no se creó un duplicado.":"Jugador incorporado correctamente a Cuarta.";
-                addPlayerName.value="";
+                addPlayerSuggestedName.textContent="";
                 addPlayerBox.hidden=true;
                 activePlayerSelect=null;
               }catch(error){addPlayerStatus.textContent="No se pudo validar/incorporar: "+(error.message||String(error));}
               finally{addPlayerSave.disabled=false;}
             });
-            addPlayerName.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();addPlayerSave.click();}});
+
 
             selects.forEach(other=>{
               other.addEventListener("change",()=>{
