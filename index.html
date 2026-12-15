@@ -1037,7 +1037,7 @@ async function loadPublishedChampionships(){
               });
             }
             addPlayerSave.addEventListener("click",async()=>{
-              const fullName=addPlayerName.value.trim().replace(/\\s+/g," ");
+              const fullName=addPlayerName.value.trim().replace(/\s+/g," ");
               if(!fullName){addPlayerStatus.textContent="Escribe el nombre completo.";return;}
               if(!adminAccessToken){addPlayerStatus.textContent="Inicia sesión como administrador para incorporar jugadores.";return;}
               addPlayerSave.disabled=true;addPlayerStatus.textContent="Comprobando el registro oficial de Cuarta...";
@@ -1046,7 +1046,7 @@ async function loadPublishedChampionships(){
                 const check=await fetch(SUPABASE_URL+"/rest/v1/players?"+params.toString(),{headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+adminAccessToken}});
                 if(!check.ok)throw new Error(await check.text());
                 const currentPlayers=await check.json();
-                const normalize=value=>String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").trim().replace(/\\s+/g," ").toLocaleLowerCase("es");
+                const normalize=value=>String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().replace(/\s+/g," ").toLocaleLowerCase("es");
                 let player=currentPlayers.find(p=>normalize(p.full_name)===normalize(fullName));
                 if(!player){
                   const insert=await fetch(SUPABASE_URL+"/rest/v1/players",{method:"POST",headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+adminAccessToken,"Content-Type":"application/json",Prefer:"return=representation"},body:JSON.stringify({full_name:fullName,category_id:2})});
@@ -1203,7 +1203,7 @@ async function loadPublishedChampionships(){
         section.append(title,makeHistoryTable(["Ronda / cruce","Dupla 1","Resultado","Dupla 2"],rows));card.appendChild(section);
       }
       const finalOrder=m=>{
-        const r=String(m.round||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase();
+        const r=String(m.round||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
         if(r.includes("final oro"))return 1;
         if(r.includes("final plata"))return 2;
         if(r.includes("final bronce"))return 3;
@@ -1218,7 +1218,7 @@ async function loadPublishedChampionships(){
         const title=document.createElement("h4");title.textContent="Finales · Definición de puestos del 1.º al 8.º";
         const note=document.createElement("p");note.className="history-note";note.textContent="El ganador de cada final obtiene el primero de los dos puestos indicados y el otro equipo ocupa el puesto siguiente.";
         const rows=finals.map(m=>{
-          const r=String(m.round||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase();
+          const r=String(m.round||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
           let label=m.round||"Final",firstPlace=0;
           if(r.includes("final oro")){label="Final Copa de Oro";firstPlace=1;}
           else if(r.includes("final plata")){label="Final Copa de Plata";firstPlace=3;}
