@@ -361,40 +361,34 @@ function generateSwissNextRound(t){
   if(!canGenerateSwissRound(t))return false;
   const standings=calcBuilderStandings(t.teams,t.matches,"Sistema Suizo",t);
   const played=new Set((t.matches||[]).filter(m=>m.group==="Sistema Suizo").map(m=>[m.team1,m.team2].sort().join("::")));
-  let nodes=0;
-  const pairRemaining=(remaining)=>{
-    if(!remaining.length)return [];
-    if(++nodes>50000)return null;
-    const first=remaining[0],rest=remaining.slice(1);
-    const candidates=rest.slice().sort((a,b)=>{
-      const keyA=[first.name,a.name].sort().join("::"),keyB=[first.name,b.name].sort().join("::");
-      const repeatA=played.has(keyA)?1:0,repeatB=played.has(keyB)?1:0;
-      return repeatA-repeatB||Math.abs(first.points-a.points)-Math.abs(first.points-b.points)||Math.abs((first.for-first.against)-(a.for-a.against))-Math.abs((first.for-first.against)-(b.for-b.against))||standings.indexOf(a)-standings.indexOf(b);
-    });
-    for(const opponent of candidates){
-      const key=[first.name,opponent.name].sort().join("::");
-      if(played.has(key))continue;
-      const next=pairRemaining(rest.filter(x=>x!==opponent));
-      if(next)return [[first.name,opponent.name],...next];
+  const n=standings.length;
+  if(n%2!==0||n>16)return false;
+  const memo=new Map();
+  const solve=(mask)=>{
+    if(mask===0)return {cost:0,pairs:[]};
+    if(memo.has(mask))return memo.get(mask);
+    let first=0;while(!(mask&(1<<first)))first++;
+    const withoutFirst=mask^(1<<first);
+    let best=null;
+    for(let j=first+1;j<n;j++){
+      if(!(withoutFirst&(1<<j)))continue;
+      const key=[standings[first].name,standings[j].name].sort().join("::");
+      const repeat=played.has(key)?100000000:0;
+      const pointGap=Math.abs(standings[first].points-standings[j].points);
+      const gameGap=Math.abs((standings[first].for-standings[first].against)-(standings[j].for-standings[j].against));
+      const rankGap=Math.abs(first-j);
+      const tail=solve(withoutFirst^(1<<j));
+      if(!tail)continue;
+      const cost=repeat+pointGap*100000+gameGap*100+rankGap+tail.cost;
+      if(!best||cost<best.cost)best={cost,pairs:[[standings[first].name,standings[j].name],...tail.pairs]};
     }
-    return null;
+    memo.set(mask,best);
+    return best;
   };
-  let pairs=pairRemaining(standings);
-  if(!pairs){
-    pairs=[];const remaining=standings.slice();
-    while(remaining.length>=2){
-      const first=remaining.shift();
-      let bestIndex=0,bestCost=Infinity;
-      remaining.forEach((candidate,index)=>{
-        const repeat=played.has([first.name,candidate.name].sort().join("::"))?100000:0;
-        const cost=repeat+Math.abs(first.points-candidate.points)*100+Math.abs((first.for-first.against)-(candidate.for-candidate.against));
-        if(cost<bestCost){bestCost=cost;bestIndex=index;}
-      });
-      pairs.push([first.name,remaining.splice(bestIndex,1)[0].name]);
-    }
-  }
+  const result=solve((1<<n)-1);
+  if(!result)return false;
   let id=Math.max(0,...(t.matches||[]).map(m=>Number(m.id)||0))+1;
-  pairs.forEach((pair,index)=>t.matches.push({id:id++,stage:"Fase de grupos",group:"Sistema Suizo",round:"Ronda "+(current+1),team1:pair[0],team2:pair[1],court:t.courtNumbers[index%t.courtNumbers.length],score1:"",score2:""}));
+  result.pairs.forEach((pair,index)=>t.matches.push({id:id++,stage:"Fase de grupos",group:"Sistema Suizo",round:"Ronda "+(current+1),team1:pair[0],team2:pair[1],court:t.courtNumbers[index%t.courtNumbers.length],score1:"",score2:""}));
   return true;
 }
 function resolveBuilderSide(ref,fallback,t){
@@ -458,7 +452,7 @@ document.getElementById("builder-generate").addEventListener("click",()=>{
   const courtNumbers=document.getElementById("builder-court-numbers").value.trim().replace(/\s*[-,;|]\s*/g,",").split(/[\s,]+/).map(x=>x.trim()).filter(Boolean);
   if(pairs.length<2){error.textContent="Ingresa las duplas participantes, una por línea.";return;}
   if(expected[format]&&pairs.length!==expected[format]){error.textContent="Esta modalidad requiere exactamente "+expected[format]+" duplas. Ingresaste "+pairs.length+".";return;}
-  if(format==="Sistema Suizo"&&pairs.length%2!==0){error.textContent="El Sistema Suizo necesita un número par de duplas para que todas jueguen en cada ronda. Con 10 parejas funciona perfecto.";return;}
+  if(format==="Sistema Suizo"&&(pairs.length%2!==0||pairs.length>16)){error.textContent="El Sistema Suizo requiere un número par de duplas y admite hasta 16 parejas por campeonato.";return;}
   if(format==="Sistema Suizo"&&Number(document.getElementById("builder-rounds").value)>pairs.length-1){error.textContent="Para evitar repetir rivales, configura como máximo "+(pairs.length-1)+" rondas con esta cantidad de duplas.";return;}
   if(new Set(pairs.map(x=>x.toLocaleLowerCase())).size!==pairs.length){error.textContent="Hay duplas repetidas. Revisa la lista antes de generar.";return;}
   if(courtNumbers.length!==courts){error.textContent="Indicaste "+courts+" canchas disponibles, pero ingresaste "+courtNumbers.length+" números. Deben coincidir.";return;}
