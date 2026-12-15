@@ -910,6 +910,11 @@ async function loadPublishedChampionships(){
     const nav=document.getElementById("espacio-padel-links");
     if(nav){
       nav.replaceChildren();
+      const historicLink=document.createElement("a");
+      historicLink.href="#americanos-martes-epadel";
+      historicLink.textContent="Martes 08/12/2026";
+      historicLink.dataset.page="americanos";
+      nav.appendChild(historicLink);
       rows.filter(row=>row.status==="finished").forEach(row=>{
         const link=document.createElement("a");link.href="#pfs-championship-"+row.id;link.textContent=row.name||"Campeonato finalizado";link.dataset.page="published-championship";nav.appendChild(link);
       });
