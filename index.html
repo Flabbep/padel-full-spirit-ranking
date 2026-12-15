@@ -140,6 +140,9 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:#
       <p class="builder-muted" id="builder-format-help">Pega las duplas, una por línea. Puedes escribir los dos nombres separados por /, guion o coma.</p>
       <div class="builder-form">
         <label>Nombre del campeonato<input id="builder-name" value="" placeholder="Ej.: Americano 4ta · Martes"></label>
+        <label>Fecha del campeonato<input id="builder-date" type="date" required></label>
+        <label>Categoría<select id="builder-category" required><option value="">Selecciona categoría</option><option value="2">Cuarta</option><option value="1">Quinta</option><option value="3">Mixto C</option></select></label>
+        <label>Ranking al que suma puntos<select id="builder-ranking" required disabled><option value="">Primero selecciona categoría</option></select></label>
         <label>Canchas disponibles<input id="builder-courts" type="number" min="1" max="20" value="4"></label>
         <label>N° de canchas (ej.: 1-3-5-12)<input id="builder-court-numbers" type="text" value="1-2-3-4" placeholder="1-3-5-12" inputmode="numeric"></label>
         <label>Duración de cada partido<select id="builder-duration"><option value="20">20 minutos</option><option value="25">25 minutos</option><option value="30">30 minutos</option><option value="0">Al set / sin límite</option></select></label>
@@ -235,13 +238,25 @@ document.getElementById("championship-menu").addEventListener("click", event => 
     ? "Pega las duplas, una por línea. Se contará cuántos partidos gana cada dupla; las posiciones oficiales las definirás manualmente."
     : "Pega exactamente " + n + " duplas, una por línea. Escribe los dos nombres separados por /, guion o coma.";
 });
+const rankingOptionsByCategory={
+  "1":[{id:2,name:"Ranking General Quinta"}],
+  "2":[{id:1,name:"Cuarta Firme Epadel"},{id:4,name:"Cuarta Firme USS"}],
+  "3":[{id:3,name:"Ranking General Mixto C"}]
+};
+document.getElementById("builder-category").addEventListener("change",event=>{
+  const ranking=document.getElementById("builder-ranking");
+  const options=rankingOptionsByCategory[event.target.value]||[];
+  ranking.innerHTML=options.length?options.map(item=>'<option value="'+item.id+'">'+item.name+'</option>').join(''):'<option value="">Primero selecciona categoría</option>';
+  ranking.disabled=!options.length;
+  if(options.length===1)ranking.value=String(options[0].id);
+});
 document.getElementById("builder-back").addEventListener("click",()=>{
   document.getElementById("championship-builder").hidden = true;
   document.getElementById("championship-menu").hidden = false;
 });
 function parseBuilderPairs(raw){
   return raw.split(/\n+/).map(x=>x.trim()).filter(Boolean).map((line,i)=>{
-    const parts=line.split(/\s+(?:\/|–|—|-)\s+|\s*,\s*/).map(x=>x.trim()).filter(Boolean);
+    const parts=line.split(/\s*(?:\/|–|—|-)\s*|\s*,\s*|\t+/).map(x=>x.trim()).filter(Boolean);
     return parts.length>=2 ? parts.slice(0,2).join(" / ") : line;
   });
 }
@@ -380,7 +395,12 @@ document.getElementById("builder-generate").addEventListener("click",()=>{
   if(new Set(pairs.map(x=>x.toLocaleLowerCase())).size!==pairs.length){error.textContent="Hay duplas repetidas. Revisa la lista antes de generar.";return;}
   if(courtNumbers.length!==courts){error.textContent="Indicaste "+courts+" canchas disponibles, pero ingresaste "+courtNumbers.length+" números. Deben coincidir.";return;}
   if(courtNumbers.some(x=>!/^\d+$/.test(x)||Number(x)<1)||new Set(courtNumbers).size!==courtNumbers.length){error.textContent="Revisa los números de cancha: deben ser números positivos y no repetirse.";return;}
-  builderTournament={name:document.getElementById("builder-name").value.trim()||"Nuevo campeonato",format,teams:pairs,courts,courtNumbers:courtNumbers.map(Number),duration:Number(document.getElementById("builder-duration").value),matches:buildFixture(format,pairs,courtNumbers.map(Number))};
+  const championshipDate=document.getElementById("builder-date").value;
+  const categoryId=Number(document.getElementById("builder-category").value);
+  const rankingId=Number(document.getElementById("builder-ranking").value);
+  if(!championshipDate){error.textContent="Selecciona la fecha del campeonato.";return;}
+  if(!categoryId||!rankingId){error.textContent="Selecciona la categoría y el ranking correspondiente.";return;}
+  builderTournament={name:document.getElementById("builder-name").value.trim()||"Nuevo campeonato",format,championshipDate,categoryId,rankingId,teams:pairs,courts,courtNumbers:courtNumbers.map(Number),duration:Number(document.getElementById("builder-duration").value),matches:buildFixture(format,pairs,courtNumbers.map(Number))};
   error.textContent="";
   const publishTop=document.getElementById("builder-publish-top");if(publishTop)publishTop.disabled=false;
   renderBuilderTournament();
