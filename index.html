@@ -132,6 +132,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:#
     <button type="button" class="championship-option" data-format="Americano (12d)">Americano (12d)</button>
     <button type="button" class="championship-option" data-format="Americano (16d)">Americano (16d)</button>
     <button type="button" class="championship-option" data-format="Rey de la cancha">Rey de la cancha</button>
+    <button type="button" class="championship-option" data-format="Sistema Suizo">Sistema Suizo</button>
   </div>
 
   <div id="championship-builder" class="championship-builder" hidden>
@@ -148,6 +149,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:#
         <label>N° de canchas (ej.: 1-3-5-12)<input id="builder-court-numbers" type="text" value="1-2-3-4" placeholder="1-3-5-12" inputmode="numeric"></label>
         <label>Duración de cada partido<select id="builder-duration"><option value="20">20 minutos</option><option value="25">25 minutos</option><option value="30">30 minutos</option><option value="0">Al set / sin límite</option></select></label>
         <label>Modalidad seleccionada<input id="builder-format" readonly></label>
+        <label id="builder-rounds-label" hidden>Rondas del campeonato<input id="builder-rounds" type="number" min="1" max="9" value="5"></label>
         <label style="grid-column:1/-1">Duplas participantes<textarea id="builder-pairs" placeholder="Felipe Labbé / Nicolás Ortuzar&#10;Rodrigo Monsalve / Fabricio Arnalot&#10;Cristian Cataldo / Francisco Bertero"></textarea></label>
       </div>
       <div class="builder-actions"><button class="builder-btn" id="builder-back">Volver a modalidades</button><button class="builder-btn primary" id="builder-generate">Generar partidos y tablas</button><button class="builder-btn publish-visible" id="builder-publish-top" type="button" disabled>Publicar campeonato</button></div><p class="builder-muted" style="margin:8px 0 0">Al publicar, el campeonato quedará disponible en la sección pública de campeonatos en vivo.</p>
@@ -235,9 +237,12 @@ document.getElementById("championship-menu").addEventListener("click", event => 
   document.getElementById("builder-error").textContent = "";
   const counts = {"Cuadrangular Mundialito":4,"Hexagonal":6,"Octagonal":8,"Americano (12d)":12,"Americano (16d)":16};
   const n = counts[builderFormat];
+  document.getElementById("builder-rounds-label").hidden = builderFormat !== "Sistema Suizo";
   document.getElementById("builder-format-help").textContent = builderFormat === "Rey de la cancha"
     ? "Pega las duplas, una por línea. Se contará cuántos partidos gana cada dupla; las posiciones oficiales las definirás manualmente."
-    : "Pega exactamente " + n + " duplas, una por línea. Escribe los dos nombres separados por /, guion o coma.";
+    : builderFormat === "Sistema Suizo"
+      ? "Pega las duplas, una por línea. Se jugarán las rondas configuradas; después de cada ronda, registra los marcadores y genera la siguiente. Los cruces se ordenan por puntaje y se evitan rivales repetidos."
+      : "Pega exactamente " + n + " duplas, una por línea. Escribe los dos nombres separados por /, guion o coma.";
 });
 const rankingOptionsByCategory={
   "1":[{id:2,name:"Ranking General Quinta"}],
@@ -313,8 +318,13 @@ function buildFixture(format,teams,courtNumbers){
     });
   } else if(format==="Rey de la cancha"){
     addRounds("Rey de la cancha",teams);
+  } else if(format==="Sistema Suizo"){
+    const shuffled=teams.slice().sort(()=>Math.random()-.5);
+    for(let i=0;i<shuffled.length;i+=2){
+      matches.push({id:id++,stage:"Fase de grupos",group:"Sistema Suizo",round:"Ronda 1",team1:shuffled[i],team2:shuffled[i+1],court:courtNumbers[(i/2)%courtNumbers.length],score1:"",score2:""});
+    }
   }
-  matches.forEach((m,i)=>m.court=courtNumbers[i%courtNumbers.length]);
+  matches.forEach((m,i)=>{if(!m.court)m.court=courtNumbers[i%courtNumbers.length];});
   return matches;
 }
 function isMundialito(t){return (t?.format||"").toLowerCase().includes("cuadrangular mundialito");}
@@ -334,6 +344,58 @@ function calcBuilderStandings(teams,matches,group,tournament=builderTournament){
     if(result===1){a.w++;b.l++;a.points+=3;}else if(result===2){b.w++;a.l++;b.points+=3;}else{a.d++;b.d++;a.points++;b.points++;}
   });
   return rows.sort((a,b)=>b.points-a.points||((b.for-b.against)-(a.for-a.against))||b.for-a.for||a.name.localeCompare(b.name));
+}
+function swissRoundNumber(t){
+  return Math.max(0,...(t.matches||[]).filter(m=>m.stage==="Fase de grupos"&&m.group==="Sistema Suizo").map(m=>Number((String(m.round||"").match(/ronda\\s*(\\d+)/i)||[])[1]||0)));
+}
+function swissRoundComplete(t,round){
+  const matches=(t.matches||[]).filter(m=>m.stage==="Fase de grupos"&&m.group==="Sistema Suizo"&&Number((String(m.round||"").match(/ronda\\s*(\\d+)/i)||[])[1]||0)===round);
+  return matches.length>0&&matches.every(m=>matchComplete(m,t));
+}
+function canGenerateSwissRound(t){
+  const current=swissRoundNumber(t);
+  return current>0&&current<Number(t.maxRounds||5)&&swissRoundComplete(t,current);
+}
+function generateSwissNextRound(t){
+  const current=swissRoundNumber(t);
+  if(!canGenerateSwissRound(t))return false;
+  const standings=calcBuilderStandings(t.teams,t.matches,"Sistema Suizo",t);
+  const played=new Set((t.matches||[]).filter(m=>m.group==="Sistema Suizo").map(m=>[m.team1,m.team2].sort().join("::")));
+  let nodes=0;
+  const pairRemaining=(remaining)=>{
+    if(!remaining.length)return [];
+    if(++nodes>50000)return null;
+    const first=remaining[0],rest=remaining.slice(1);
+    const candidates=rest.slice().sort((a,b)=>{
+      const keyA=[first.name,a.name].sort().join("::"),keyB=[first.name,b.name].sort().join("::");
+      const repeatA=played.has(keyA)?1:0,repeatB=played.has(keyB)?1:0;
+      return repeatA-repeatB||Math.abs(first.points-a.points)-Math.abs(first.points-b.points)||Math.abs((first.for-first.against)-(a.for-a.against))-Math.abs((first.for-first.against)-(b.for-b.against))||standings.indexOf(a)-standings.indexOf(b);
+    });
+    for(const opponent of candidates){
+      const key=[first.name,opponent.name].sort().join("::");
+      if(played.has(key))continue;
+      const next=pairRemaining(rest.filter(x=>x!==opponent));
+      if(next)return [[first.name,opponent.name],...next];
+    }
+    return null;
+  };
+  let pairs=pairRemaining(standings);
+  if(!pairs){
+    pairs=[];const remaining=standings.slice();
+    while(remaining.length>=2){
+      const first=remaining.shift();
+      let bestIndex=0,bestCost=Infinity;
+      remaining.forEach((candidate,index)=>{
+        const repeat=played.has([first.name,candidate.name].sort().join("::"))?100000:0;
+        const cost=repeat+Math.abs(first.points-candidate.points)*100+Math.abs((first.for-first.against)-(candidate.for-candidate.against));
+        if(cost<bestCost){bestCost=cost;bestIndex=index;}
+      });
+      pairs.push([first.name,remaining.splice(bestIndex,1)[0].name]);
+    }
+  }
+  let id=Math.max(0,...(t.matches||[]).map(m=>Number(m.id)||0))+1;
+  pairs.forEach((pair,index)=>t.matches.push({id:id++,stage:"Fase de grupos",group:"Sistema Suizo",round:"Ronda "+(current+1),team1:pair[0],team2:pair[1],court:t.courtNumbers[index%t.courtNumbers.length],score1:"",score2:""}));
+  return true;
 }
 function resolveBuilderSide(ref,fallback,t){
   if(!ref)return fallback;
@@ -372,12 +434,15 @@ function renderBuilderTournament(){
     const ms=t.matches.filter(m=>m.stage===stage&&m.group===group&&m.round===round);
     fixtures+='<div class="builder-group"><h4>'+escapeBuilder(group)+' · '+escapeBuilder(round)+'</h4>'+ms.map(m=>{const one=resolveBuilderSide(m.team1Ref,m.team1,t),two=resolveBuilderSide(m.team2Ref,m.team2,t),name1=one||m.team1,name2=two||m.team2,locked=(m.team1Ref&&!one)||(m.team2Ref&&!two);if(isMundialito(t))return '<div class="builder-match mw-match"><div class="side">'+escapeBuilder(name1)+'</div><div class="mw-fields">'+[['set1a','set1b','Set 1'],['set2a','set2b','Set 2'],['tb1','tb2','Tiebreak']].map(([a,b,l])=>'<label>'+l+'<span><input type="number" min="0" data-match="'+m.id+'" data-field="'+a+'" value="'+(m[a]??'')+'" '+(locked?'disabled':'')+'><i>–</i><input type="number" min="0" data-match="'+m.id+'" data-field="'+b+'" value="'+(m[b]??'')+'" '+(locked?'disabled':'')+'></span></label>').join('')+'</div><div class="side right">'+escapeBuilder(name2)+'</div><label class="mw-limit"><input type="checkbox" data-match="'+m.id+'" data-field="timeLimitReached" '+(m.timeLimitReached?'checked':'')+' '+(locked?'disabled':'')+'> Se cumplieron 40 minutos</label><div class="meta">'+escapeBuilder(stage)+' · Cancha '+m.court+'</div></div>';return '<div class="builder-match"><div class="side">'+escapeBuilder(name1)+'</div><div><input type="number" min="0" data-match="'+m.id+'" data-side="1" value="'+m.score1+'" '+(locked?'disabled':'')+'><span> – </span><input type="number" min="0" data-match="'+m.id+'" data-side="2" value="'+m.score2+'" '+(locked?'disabled':'')+'></div><div class="side right">'+escapeBuilder(name2)+'</div><div class="meta">'+escapeBuilder(stage)+' · Cancha '+m.court+'</div></div>';}).join('')+'</div>';
   });
-  target.innerHTML='<div class="builder-panel"><div class="date">VISTA PREVIA · AÚN NO PUBLICADO</div><h3>'+escapeBuilder(t.name)+'</h3><p class="builder-muted">'+escapeBuilder(t.format)+' · '+t.teams.length+' duplas · '+t.matches.length+' partidos programados · '+t.courts+' canchas (N° '+escapeBuilder(t.courtNumbers.join(", "))+') · '+(t.duration? t.duration+" minutos":"Al set / sin límite")+'</p><span class="builder-badge">Victoria: 3 pts</span><span class="builder-badge">Empate: 1 pt</span><span class="builder-badge">Derrota: 0 pts</span><span class="builder-badge">Desempate: diferencia de games</span><div class="builder-actions"><button class="builder-btn" id="builder-edit">Editar duplas / modalidad</button><button class="builder-btn" id="builder-clear">Limpiar marcadores</button><button class="builder-btn primary" id="builder-publish">Publicar campeonato</button></div><p class="builder-muted" style="margin:10px 0 0">Puedes revisar los marcadores antes de publicar. Una vez publicado, aparecerá en la página pública.</p></div><div id="builder-tables">'+groups.map(table).join('')+'</div><div class="builder-panel"><h3>Fixture de partidos</h3><p class="builder-muted">Ingresa los games de cada dupla. Las tablas se recalculan automáticamente al cambiar un marcador.</p>'+fixtures+'</div>';
+  const swissControls=t.format==="Sistema Suizo"?'<div class="builder-actions"><button class="builder-btn primary" id="builder-next-swiss" '+(canGenerateSwissRound(t)?"":"disabled")+'>Generar siguiente ronda ('+(swissRoundNumber(t)+1)+' de '+t.maxRounds+')</button></div><p class="builder-muted">La siguiente ronda se habilita cuando todos los partidos de la ronda actual tengan marcador.</p>':"";
+  target.innerHTML='<div class="builder-panel"><div class="date">VISTA PREVIA · AÚN NO PUBLICADO</div><h3>'+escapeBuilder(t.name)+'</h3><p class="builder-muted">'+escapeBuilder(t.format)+' · '+t.teams.length+' duplas · '+t.matches.length+' partidos programados hasta ahora · '+t.courts+' canchas (N° '+escapeBuilder(t.courtNumbers.join(", "))+') · '+(t.duration? t.duration+" minutos":"Al set / sin límite")+'</p><span class="builder-badge">Victoria: 3 pts</span><span class="builder-badge">Empate: 1 pt</span><span class="builder-badge">Derrota: 0 pts</span><span class="builder-badge">Desempate: diferencia de games</span><div class="builder-actions"><button class="builder-btn" id="builder-edit">Editar duplas / modalidad</button><button class="builder-btn" id="builder-clear">Limpiar marcadores</button><button class="builder-btn primary" id="builder-publish">Publicar campeonato</button></div><p class="builder-muted" style="margin:10px 0 0">Puedes revisar los marcadores antes de publicar. Una vez publicado, aparecerá en la página pública.</p></div><div id="builder-tables">'+groups.map(table).join('')+'</div><div class="builder-panel"><h3>Fixture de partidos</h3><p class="builder-muted">Ingresa los games de cada dupla. Las tablas se recalculan automáticamente al cambiar un marcador.</p>'+fixtures+swissControls+'</div>';
   target.hidden=false;
   target.querySelectorAll("input[data-match]").forEach(input=>input.addEventListener("change",()=>{
     const match=t.matches.find(m=>m.id===Number(input.dataset.match));
     if(match){if(input.dataset.field==="timeLimitReached")match.timeLimitReached=input.checked;else if(input.dataset.field)match[input.dataset.field]=input.value;else match[input.dataset.side==="1"?"score1":"score2"]=input.value;renderBuilderTournament();}
   }));
+  const nextSwiss=document.getElementById("builder-next-swiss");
+  if(nextSwiss)nextSwiss.addEventListener("click",()=>{if(generateSwissNextRound(t))renderBuilderTournament();});
   document.getElementById("builder-edit").addEventListener("click",()=>{target.hidden=true;document.getElementById("championship-builder").scrollIntoView({behavior:"smooth"});});
   document.getElementById("builder-clear").addEventListener("click",()=>{t.matches.forEach(m=>{m.score1="";m.score2="";["set1a","set1b","set2a","set2b","tb1","tb2"].forEach(k=>m[k]="");m.timeLimitReached=false;});renderBuilderTournament();});
   const publishAction=()=>publishChampionship();
@@ -393,6 +458,8 @@ document.getElementById("builder-generate").addEventListener("click",()=>{
   const courtNumbers=document.getElementById("builder-court-numbers").value.trim().replace(/\s*[-,;|]\s*/g,",").split(/[\s,]+/).map(x=>x.trim()).filter(Boolean);
   if(pairs.length<2){error.textContent="Ingresa las duplas participantes, una por línea.";return;}
   if(expected[format]&&pairs.length!==expected[format]){error.textContent="Esta modalidad requiere exactamente "+expected[format]+" duplas. Ingresaste "+pairs.length+".";return;}
+  if(format==="Sistema Suizo"&&pairs.length%2!==0){error.textContent="El Sistema Suizo necesita un número par de duplas para que todas jueguen en cada ronda. Con 10 parejas funciona perfecto.";return;}
+  if(format==="Sistema Suizo"&&Number(document.getElementById("builder-rounds").value)>pairs.length-1){error.textContent="Para evitar repetir rivales, configura como máximo "+(pairs.length-1)+" rondas con esta cantidad de duplas.";return;}
   if(new Set(pairs.map(x=>x.toLocaleLowerCase())).size!==pairs.length){error.textContent="Hay duplas repetidas. Revisa la lista antes de generar.";return;}
   if(courtNumbers.length!==courts){error.textContent="Indicaste "+courts+" canchas disponibles, pero ingresaste "+courtNumbers.length+" números. Deben coincidir.";return;}
   if(courtNumbers.some(x=>!/^\d+$/.test(x)||Number(x)<1)||new Set(courtNumbers).size!==courtNumbers.length){error.textContent="Revisa los números de cancha: deben ser números positivos y no repetirse.";return;}
@@ -401,7 +468,7 @@ document.getElementById("builder-generate").addEventListener("click",()=>{
   const rankingId=Number(document.getElementById("builder-ranking").value);
   if(!championshipDate){error.textContent="Selecciona la fecha del campeonato.";return;}
   if(!categoryId||!rankingId){error.textContent="Selecciona la categoría y el ranking correspondiente.";return;}
-  builderTournament={name:document.getElementById("builder-name").value.trim()||"Nuevo campeonato",format,championshipDate,categoryId,rankingId,teams:pairs,courts,courtNumbers:courtNumbers.map(Number),duration:Number(document.getElementById("builder-duration").value),matches:buildFixture(format,pairs,courtNumbers.map(Number))};
+  builderTournament={name:document.getElementById("builder-name").value.trim()||"Nuevo campeonato",format,championshipDate,categoryId,rankingId,teams:pairs,courts,courtNumbers:courtNumbers.map(Number),duration:Number(document.getElementById("builder-duration").value),maxRounds:format==="Sistema Suizo"?Math.max(1,Math.min(9,Number(document.getElementById("builder-rounds").value)||5)):null,matches:buildFixture(format,pairs,courtNumbers.map(Number))};
   error.textContent="";
   const publishTop=document.getElementById("builder-publish-top");if(publishTop)publishTop.disabled=false;
   renderBuilderTournament();
@@ -888,7 +955,21 @@ async function loadPublishedChampionships(){
           list.appendChild(line);
         });
         const save=document.createElement("button");save.type="button";save.className="builder-btn primary";save.textContent="Guardar resultados";save.dataset.saveChampionship="true";save.addEventListener("click",()=>savePublishedChampionship(row));
-        card.append(label,title,help,list,save);
+        card.append(label,title,help,list);
+        if(t.format==="Sistema Suizo"){
+          const roundNow=swissRoundNumber(t);
+          const next=document.createElement("button");next.type="button";next.className="builder-btn primary";next.style.margin="10px 0";next.textContent="Generar siguiente ronda ("+(roundNow+1)+" de "+(t.maxRounds||5)+")";
+          next.disabled=!canGenerateSwissRound(t);
+          next.title=next.disabled?"Completa y registra todos los resultados de la ronda actual para habilitar el siguiente cruce.":"Genera emparejamientos según la tabla y guarda la ronda nueva.";
+          next.addEventListener("click",async()=>{
+            if(!canGenerateSwissRound(t)){window.alert("Primero ingresa los resultados de todos los partidos de la ronda actual.");return;}
+            if(!generateSwissNextRound(t))return;
+            row.tournament_data=t;next.disabled=true;next.textContent="Guardando nueva ronda...";
+            await savePublishedChampionship(row);
+          });
+          card.appendChild(next);
+        }
+        card.appendChild(save);
         if(row.status!=="finished"){
           const finishBox=document.createElement("div");finishBox.className="builder-panel";finishBox.style.marginTop="12px";
           const finishTitle=document.createElement("h4");finishTitle.textContent="IDENTIFICAR JUGADORES · RANKING INDIVIDUAL";finishTitle.style.color="var(--gold2)";finishTitle.style.margin="0 0 10px";
@@ -1001,6 +1082,10 @@ async function loadPublishedChampionships(){
         const formatNote=document.createElement("p");formatNote.className="history-note";
         formatNote.style.cssText="font-size:12px;line-height:1.65;margin:14px 0 4px";
         formatNote.textContent="Formato del torneo: Las 8 parejas se dividen en dos grupos de 4 y cada pareja disputa 3 partidos, enfrentándose a todas las de su grupo. En semifinales, el 1.º del Grupo A se enfrenta al 2.º del Grupo B y el 1.º del Grupo B al 2.º del Grupo A. El mismo sistema se aplicará para los demás puestos. En las finales, los ganadores de cada enfrentamiento disputan el partido por el puesto correspondiente y así se define la clasificación final.";
+        card.appendChild(formatNote);
+      }else if((t.format||"")==="Sistema Suizo"){
+        const formatNote=document.createElement("p");formatNote.className="history-note";formatNote.style.cssText="font-size:12px;line-height:1.65;margin:14px 0 4px";
+        formatNote.textContent="Sistema Suizo: todas las parejas disputan "+(t.maxRounds||5)+" rondas. Los cruces se generan según la tabla de posiciones, priorizando rivales con puntajes similares y evitando repetir enfrentamientos.";
         card.appendChild(formatNote);
       }
       const matches=t.matches||[];
