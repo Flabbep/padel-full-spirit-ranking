@@ -887,7 +887,9 @@ async function finalizePublishedChampionship(row,nameInput,button){
     const chosen=t.teams.flatMap(team=>Array.isArray(playerMap[team])?playerMap[team].map(String):[]);
     if(chosen.length!==16||chosen.some(x=>!x)||new Set(chosen).size!==16)throw new Error("Debes guardar 16 jugadores distintos, dos por cada dupla.");
   }catch(err){window.alert(err.message||String(err));return;}
-  if(!window.confirm("¿Finalizar “"+finalName+"”? Se publicarán los puestos y se sumarán los puntos individuales al Ranking Cuarta USS. Esta acción no se puede deshacer."))return;
+  const confirmation=window.prompt("ATENCIÓN: esta acción registra puntos reales e irreversibles en el ranking. Para continuar, escribe exactamente: SUMAR PUNTOS OFICIALES");
+  if(confirmation!=="SUMAR PUNTOS OFICIALES")return;
+  if(!window.confirm("Última confirmación: ¿el campeonato “"+finalName+"” es OFICIAL y sus resultados deben sumar al Ranking Cuarta USS?"))return;
   button.disabled=true;button.textContent="Finalizando...";
   try{
     const saveResponse=await fetch(SUPABASE_URL+"/rest/v1/pfs_championships?id=eq."+encodeURIComponent(row.id),{
@@ -1176,9 +1178,25 @@ async function loadPublishedChampionships(){
             const finalName=document.createElement("input");finalName.type="text";finalName.value=row.name||t.name||"";finalName.placeholder="Ej.: Octagonal Cuarta · fecha";
             finalName.style.width="100%";finalName.style.marginTop="6px";finalLabel.appendChild(finalName);finishBox.appendChild(finalLabel);
             const finishHelp=document.createElement("p");finishHelp.className="history-meta";finishHelp.textContent="Al finalizar, se comprobarán los 20 resultados, las 8 posiciones y los 16 jugadores. Cada jugador recibirá los puntos de su dupla en el Ranking Cuarta USS (ID 4).";finishBox.appendChild(finishHelp);
+            const simulate=document.createElement("button");simulate.type="button";simulate.className="builder-btn";simulate.textContent="Simular finalización · SIN sumar puntos";
+            simulate.addEventListener("click",()=>{
+              try{
+                const placements=deriveOctagonalPlacements(t);
+                const playerMap=t.playerMap||{};
+                const chosen=teams.flatMap(team=>Array.isArray(playerMap[team])?playerMap[team].map(String):[]);
+                if(chosen.length!==16||chosen.some(x=>!x)||new Set(chosen).size!==16)throw new Error("Faltan asociaciones: deben estar identificados 16 jugadores distintos.");
+                const pointsFor=place=>place===1?5:place===2?3:place===3?2:place<=6?1:0;
+                const lines=placements.sort((a,b)=>a.placement-b.placement).map(item=>{
+                  const ids=playerMap[item.team]||[];
+                  const names=ids.map(id=>fourthPlayers.find(p=>String(p.id)===String(id))?.full_name||("ID "+id)).join(" y ");
+                  return item.placement+".º · "+item.team+" · "+names+" · "+pointsFor(item.placement)+" puntos por jugador";
+                });
+                window.alert("SIMULACIÓN COMPLETADA · NO SE GUARDÓ NADA\n\n"+lines.join("\n")+"\n\nEl ranking y el estado del campeonato permanecen sin cambios.");
+              }catch(err){window.alert("No se pudo simular: "+(err.message||String(err)));}
+            });
             const finish=document.createElement("button");finish.type="button";finish.className="builder-btn primary";finish.textContent="Finalizar campeonato y sumar puntos";
             finish.addEventListener("click",()=>finalizePublishedChampionship(row,finalName,finish));
-            finishBox.appendChild(finish);
+            finishBox.append(simulate,finish);
           }else{
             const safetyNote=document.createElement("p");safetyNote.className="history-meta";safetyNote.textContent="La finalización automática de puntos está habilitada en esta etapa únicamente para Octagonales de Cuarta.";
             const finish=document.createElement("button");finish.type="button";finish.className="builder-btn";finish.textContent="Finalización protegida · No disponible";finish.disabled=true;
