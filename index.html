@@ -874,6 +874,42 @@ function deriveOctagonalPlacements(t){
   return placements;
 }
 
+function deriveAmericano12Placements(t){
+  const matches=Array.isArray(t.matches)?t.matches:[];
+  const teams=Array.isArray(t.teams)?t.teams:[];
+  if(t.format!=="Americano (12d)"||teams.length!==12||matches.length!==30)throw new Error("Esta finalización requiere un Americano de 12 duplas y 30 partidos.");
+  const groupMatches=matches.filter(m=>m.stage==="Fase de grupos");
+  const finals=matches.filter(m=>m.stage==="Definición de puestos");
+  if(groupMatches.length!==24||finals.length!==6)throw new Error("El Americano debe tener 24 partidos de grupos y 6 partidos de definición.");
+  if(matches.some(m=>!matchComplete(m,t)))throw new Error("Faltan resultados. Completa y guarda los 30 partidos antes de finalizar.");
+  const groups=["Grupo A","Grupo B"],standings={};
+  for(const group of groups){
+    const games=groupMatches.filter(m=>m.group===group);
+    const groupTeams=[...new Set(games.flatMap(m=>[m.team1,m.team2]))];
+    if(groupTeams.length!==6||games.length!==12)throw new Error(group+" debe contener 6 duplas y 12 partidos.");
+    standings[group]=calcBuilderStandings(groupTeams,groupMatches,group,t);
+    if(standings[group].length!==6||standings[group].some(x=>x.played!==4))throw new Error("Todas las duplas de "+group+" deben completar sus 4 partidos.");
+  }
+  const placements=[];
+  for(let place=1;place<=6;place++){
+    const round="Puesto "+place;
+    const found=finals.filter(m=>m.round===round);
+    if(found.length!==1)throw new Error("No se encontró de forma única el cruce "+round+".");
+    const m=found[0];
+    if(!m.team1Ref||m.team1Ref.group!=="Grupo A"||Number(m.team1Ref.place)!==place||!m.team2Ref||m.team2Ref.group!=="Grupo B"||Number(m.team2Ref.place)!==place)throw new Error("El cruce "+round+" no corresponde a las posiciones esperadas de Grupo A y Grupo B.");
+    const first=resolveBuilderSide(m.team1Ref,m.team1,t);
+    const second=resolveBuilderSide(m.team2Ref,m.team2,t);
+    if(!first||!second||first===second||!teams.includes(first)||!teams.includes(second))throw new Error("No se pudieron identificar las dos duplas del cruce "+round+".");
+    const a=Number(m.score1),b=Number(m.score2);
+    if(a===b)throw new Error("El cruce "+round+" no puede terminar empatado.");
+    const winner=a>b?first:second,loser=a>b?second:first;
+    placements.push({team:winner,placement:place*2-1});
+    placements.push({team:loser,placement:place*2});
+  }
+  if(placements.length!==12||new Set(placements.map(x=>x.team)).size!==12||new Set(placements.map(x=>x.placement)).size!==12)throw new Error("La clasificación final no es válida: cada dupla debe ocupar un puesto único.");
+  return placements;
+}
+
 function normalizePlayerName(value){
   return String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().replace(/\s+/g," ").toLocaleLowerCase("es");
 }
