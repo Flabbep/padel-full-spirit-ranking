@@ -1174,7 +1174,12 @@ async function loadPublishedChampionships(){
         deleteButton.addEventListener("click",()=>deletePublishedChampionship(row,deleteButton));
         deleteWrap.appendChild(deleteButton);card.appendChild(deleteWrap);
       }
-      if((t.format||"").toLowerCase().includes("octagonal")){
+      if((t.format||"")==="Americano (12d)"){
+        const formatNote=document.createElement("p");formatNote.className="history-note";
+        formatNote.style.cssText="font-size:12px;line-height:1.65;margin:14px 0 4px";
+        formatNote.textContent="Formato del Americano – 12 duplas: Las 12 duplas se dividen en 2 grupos de 6 parejas. En la fase de grupos, cada dupla juega 4 partidos contra distintos rivales de su grupo. La tabla de posiciones se define considerando los puntos y la diferencia de games. Luego, las duplas se enfrentan según su posición en cada grupo: 1.º contra 1.º, 2.º contra 2.º, y así sucesivamente hasta el 6.º lugar. En total se disputan 30 partidos, distribuidos en 6 canchas, con una duración de 20 minutos por partido.";
+        card.appendChild(formatNote);
+      }else if((t.format||"").toLowerCase().includes("octagonal")){
         const formatNote=document.createElement("p");formatNote.className="history-note";
         formatNote.style.cssText="font-size:12px;line-height:1.65;margin:14px 0 4px";
         formatNote.textContent="Formato del torneo: Las 8 parejas se dividen en dos grupos de 4 y cada pareja disputa 3 partidos, enfrentándose a todas las de su grupo. En semifinales, el 1.º del Grupo A se enfrenta al 2.º del Grupo B y el 1.º del Grupo B al 2.º del Grupo A. El mismo sistema se aplicará para los demás puestos. En las finales, los ganadores de cada enfrentamiento disputan el partido por el puesto correspondiente y así se define la clasificación final.";
