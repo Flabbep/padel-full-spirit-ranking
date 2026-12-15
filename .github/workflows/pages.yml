@@ -1,5 +1,6 @@
 name: Deploy Full Spirit to GitHub Pages
 # Retry with a new push or workflow run; do not rerun a completed run (artifact names are reused).
+# A fresh run creates exactly one github-pages artifact for deploy-pages.
 
 on:
   push:
