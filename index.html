@@ -1223,8 +1223,7 @@ async function loadPublishedChampionships(){
       const groupMatchesAll=matches.filter(m=>m.stage==="Fase de grupos");
       const publicGroups=[...new Set(groupMatchesAll.map(m=>m.group).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"es"));
       const roundNumber=m=>Number((String(m.round||"").match(/ronda\s*(\d+)/i)||[])[1]||99);
-      const standingsContainer=document.createElement("div");
-      const groupFixturesContainer=document.createElement("div");
+      const groupSectionsContainer=document.createElement("div");
       publicGroups.forEach(groupName=>{
         const groupMatches=groupMatchesAll.filter(m=>m.group===groupName).sort((a,b)=>roundNumber(a)-roundNumber(b));
         const names=[...new Set(groupMatches.flatMap(m=>[m.team1,m.team2]).filter(Boolean))];
@@ -1245,7 +1244,7 @@ async function loadPublishedChampionships(){
         const standingsSection=document.createElement("div");standingsSection.className="history-group";
         const standingsTitle=document.createElement("h4");standingsTitle.textContent="Tabla de posiciones · "+groupName;
         standingsSection.append(standingsTitle,makeHistoryTable(["Pos.","Dupla","PJ","PG","PE","PP","Games a favor","Games en contra","Dif. games","Puntos"],standingRows));
-        standingsContainer.appendChild(standingsSection);
+        groupSectionsContainer.appendChild(standingsSection);
 
         const fixturesSection=document.createElement("div");fixturesSection.className="history-group";
         const fixturesTitle=document.createElement("h4");fixturesTitle.textContent="Partidos · "+groupName;
@@ -1257,13 +1256,11 @@ async function loadPublishedChampionships(){
           resolveBuilderSide(m.team2Ref,m.team2,t)||m.team2||"Por definir"
         ]);
         fixturesSection.append(fixturesTitle,makeHistoryTable(["Ronda / cruce","Cancha","Dupla 1","Resultado","Dupla 2"],fixtureRows));
-        groupFixturesContainer.appendChild(fixturesSection);
+        groupSectionsContainer.appendChild(fixturesSection);
       });
       if(publicGroups.length){
-        const standingsHeading=document.createElement("h4");standingsHeading.textContent="Tablas de posiciones · Fase de grupos";standingsHeading.className="knockout-title";
-        card.appendChild(standingsHeading);card.appendChild(standingsContainer);
-        const fixturesHeading=document.createElement("h4");fixturesHeading.textContent="Partidos de la fase de grupos";fixturesHeading.className="knockout-title";
-        card.appendChild(fixturesHeading);card.appendChild(groupFixturesContainer);
+        const groupsHeading=document.createElement("h4");groupsHeading.textContent="Fase de grupos";groupsHeading.className="knockout-title";
+        card.appendChild(groupsHeading);card.appendChild(groupSectionsContainer);
       }
       const knockout=matches.filter(m=>m.stage==="Definición de puestos");
       const semifinals=knockout.filter(m=>/semifinal/i.test(String(m.round||""))).sort((a,b)=>a.id-b.id);
