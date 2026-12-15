@@ -875,10 +875,10 @@ function deriveOctagonalPlacements(t){
 }
 
 function normalizePlayerName(value){
-  return String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").trim().replace(/\\s+/g," ").toLocaleLowerCase("es");
+  return String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().replace(/\s+/g," ").toLocaleLowerCase("es");
 }
 function splitTeamPlayers(team){
-  const names=String(team||"").split(/\\s*\\/\\s*/).map(x=>x.trim()).filter(Boolean);
+  const names=String(team||"").split(/\s*\/\s*/).map(x=>x.trim()).filter(Boolean);
   if(names.length!==2||names.some(x=>!x))throw new Error("No se pudieron separar los dos nombres de la dupla: "+team+". Revisa que estén escritos como Jugador 1 / Jugador 2.");
   return names;
 }
