@@ -346,10 +346,10 @@ function calcBuilderStandings(teams,matches,group,tournament=builderTournament){
   return rows.sort((a,b)=>b.points-a.points||((b.for-b.against)-(a.for-a.against))||b.for-a.for||a.name.localeCompare(b.name));
 }
 function swissRoundNumber(t){
-  return Math.max(0,...(t.matches||[]).filter(m=>m.stage==="Fase de grupos"&&m.group==="Sistema Suizo").map(m=>Number((String(m.round||"").match(/ronda\\s*(\\d+)/i)||[])[1]||0)));
+  return Math.max(0,...(t.matches||[]).filter(m=>m.stage==="Fase de grupos"&&m.group==="Sistema Suizo").map(m=>Number((String(m.round||"").match(/ronda\s*(\d+)/i)||[])[1]||0)));
 }
 function swissRoundComplete(t,round){
-  const matches=(t.matches||[]).filter(m=>m.stage==="Fase de grupos"&&m.group==="Sistema Suizo"&&Number((String(m.round||"").match(/ronda\\s*(\\d+)/i)||[])[1]||0)===round);
+  const matches=(t.matches||[]).filter(m=>m.stage==="Fase de grupos"&&m.group==="Sistema Suizo"&&Number((String(m.round||"").match(/ronda\s*(\d+)/i)||[])[1]||0)===round);
   return matches.length>0&&matches.every(m=>matchComplete(m,t));
 }
 function canGenerateSwissRound(t){
