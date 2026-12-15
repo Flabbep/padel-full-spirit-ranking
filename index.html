@@ -978,6 +978,7 @@ async function loadPublishedChampionships(){
             const errorNote=document.createElement("p");errorNote.className="history-meta";errorNote.textContent="No fue posible cargar el registro oficial de jugadores de Cuarta. Actualiza la página e inténtalo nuevamente.";
             finishBox.appendChild(errorNote);
           }else{
+            let activePlayerSelect=null;
             teams.forEach(team=>{
               const rowBox=document.createElement("div");rowBox.className="builder-panel";rowBox.style.margin="10px 0";rowBox.style.padding="12px";
               const teamTitle=document.createElement("strong");teamTitle.textContent=team;rowBox.appendChild(teamTitle);
@@ -991,8 +992,19 @@ async function loadPublishedChampionships(){
                   const option=document.createElement("option");option.value=String(player.id);option.textContent=player.full_name;
                   select.appendChild(option);
                 });
+                const addOption=document.createElement("option");addOption.value="__add_new_player__";addOption.textContent="＋ Incorporar jugador nuevo…";select.appendChild(addOption);
                 select.value=selected[index]||"";
+                select.dataset.previousValue=select.value;
                 select.addEventListener("change",()=>{
+                  if(select.value==="__add_new_player__"){
+                    select.value=select.dataset.previousValue||"";
+                    activePlayerSelect=select;
+                    addPlayerBox.hidden=false;
+                    label.after(addPlayerBox);
+                    addPlayerName.focus();
+                    return;
+                  }
+                  select.dataset.previousValue=select.value;
                   const current=Array.isArray(t.playerMap&&t.playerMap[team])?t.playerMap[team].slice():["",""];
                   current[index]=select.value;
                   t.playerMap=t.playerMap||{};
@@ -1006,7 +1018,7 @@ async function loadPublishedChampionships(){
                   });
                   const chosen=selects.filter(x=>x.value).map(x=>x.value);
                   const duplicate=chosen.length!==new Set(chosen).size;
-                  validation.textContent=duplicate?"Un jugador no puede quedar asociado a más de una dupla.":(teams.every(name=>Array.isArray(t.playerMap[name])&&t.playerMap[name].length===2&&t.playerMap[name].every(Boolean))?"Las 8 duplas tienen sus jugadores seleccionados. Recuerda guardar los cambios.":"Faltan jugadores por asociar.");
+                  validation.textContent=duplicate?"Un jugador no puede quedar asociado a más de una dupla.":(teams.every(name=>Array.isArray(t.playerMap[name])&&t.playerMap[name].length===2&&t.playerMap[name].every(Boolean))?"Las "+teams.length+" duplas tienen sus jugadores seleccionados. Recuerda guardar los cambios.":"Faltan jugadores por asociar.");
                   validation.style.color=duplicate?"#e7a09d":"var(--muted)";
                 });
                 selects.push(select);label.appendChild(select);fields.appendChild(label);
@@ -1016,7 +1028,6 @@ async function loadPublishedChampionships(){
             const validation=document.createElement("p");validation.className="history-meta";validation.textContent=fourthPlayers.length?"Selecciona dos jugadores distintos por dupla. Un mismo jugador no puede repetirse.":"Aún no hay jugadores registrados en Cuarta. Puedes incorporar el primero aquí.";
             finishBox.appendChild(validation);
 
-            const addPlayerToggle=document.createElement("button");addPlayerToggle.type="button";addPlayerToggle.className="builder-btn";addPlayerToggle.textContent="＋ Incorporar nuevo jugador";
             const addPlayerBox=document.createElement("div");addPlayerBox.className="builder-panel";addPlayerBox.style.margin="10px 0";addPlayerBox.style.padding="12px";addPlayerBox.hidden=true;
             const addPlayerTitle=document.createElement("strong");addPlayerTitle.textContent="INCORPORAR JUGADOR A CUARTA";
             const addPlayerHelp=document.createElement("p");addPlayerHelp.className="history-meta";addPlayerHelp.textContent="Ingresa nombre y apellido. Revisaremos el registro oficial antes de crear una ficha nueva.";
@@ -1024,8 +1035,7 @@ async function loadPublishedChampionships(){
             const addPlayerSave=document.createElement("button");addPlayerSave.type="button";addPlayerSave.className="builder-btn primary";addPlayerSave.textContent="Validar e incorporar";
             const addPlayerStatus=document.createElement("p");addPlayerStatus.className="history-meta";addPlayerStatus.setAttribute("aria-live","polite");
             addPlayerBox.append(addPlayerTitle,addPlayerHelp,addPlayerName,addPlayerSave,addPlayerStatus);
-            finishBox.append(addPlayerToggle,addPlayerBox);
-            addPlayerToggle.addEventListener("click",()=>{addPlayerBox.hidden=!addPlayerBox.hidden; if(!addPlayerBox.hidden)addPlayerName.focus();});
+            finishBox.appendChild(addPlayerBox);
             function refreshFourthPlayerSelects(){
               selects.forEach(select=>{
                 const current=select.value;
@@ -1033,7 +1043,9 @@ async function loadPublishedChampionships(){
                 fourthPlayers.slice().sort((a,b)=>a.full_name.localeCompare(b.full_name,"es")).forEach(player=>{
                   const option=document.createElement("option");option.value=String(player.id);option.textContent=player.full_name;select.appendChild(option);
                 });
+                const addOption=document.createElement("option");addOption.value="__add_new_player__";addOption.textContent="＋ Incorporar jugador nuevo…";select.appendChild(addOption);
                 select.value=current;
+                select.dataset.previousValue=current;
               });
             }
             addPlayerSave.addEventListener("click",async()=>{
@@ -1066,13 +1078,18 @@ async function loadPublishedChampionships(){
                 fourthPlayers=currentPlayers.filter(p=>String(p.id)!==String(player.id));
                 fourthPlayers.push(player);
                 refreshFourthPlayerSelects();
-                const alreadySelected=selects.some(select=>select.value===String(player.id));
-                if(!alreadySelected){
+                const alreadySelected=selects.some(select=>select!==activePlayerSelect&&select.value===String(player.id));
+                if(activePlayerSelect&&!alreadySelected){
+                  activePlayerSelect.value=String(player.id);
+                  activePlayerSelect.dispatchEvent(new Event("change"));
+                }else if(!alreadySelected){
                   const emptySelect=selects.find(select=>!select.value);
                   if(emptySelect){emptySelect.value=String(player.id);emptySelect.dispatchEvent(new Event("change"));}
                 }
                 addPlayerStatus.textContent=currentPlayers.some(p=>String(p.id)===String(player.id))?"El jugador ya estaba registrado. Se reutilizó su ficha; no se creó un duplicado.":"Jugador incorporado correctamente a Cuarta.";
                 addPlayerName.value="";
+                addPlayerBox.hidden=true;
+                activePlayerSelect=null;
               }catch(error){addPlayerStatus.textContent="No se pudo validar/incorporar: "+(error.message||String(error));}
               finally{addPlayerSave.disabled=false;}
             });
