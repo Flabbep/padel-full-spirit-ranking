@@ -1004,7 +1004,7 @@ async function loadPublishedChampionships(){
         const save=document.createElement("button");save.type="button";save.className="builder-btn primary";save.textContent="Guardar resultados";save.dataset.saveChampionship="true";save.addEventListener("click",()=>savePublishedChampionship(row));
         card.append(label,title,help,list);
         card.appendChild(save);
-        if(row.status!=="finished"){
+        if(row.status!=="finished" && (String(t.categoryId||"")==="2" || row.id==="6e5c3c0f-6641-444e-9b29-8d13352e9c2a") && t.format==="Octagonal"){
           const finishBox=document.createElement("div");finishBox.className="builder-panel";finishBox.style.marginTop="12px";
           const finishTitle=document.createElement("h4");finishTitle.textContent="IDENTIFICAR JUGADORES · RANKING INDIVIDUAL";finishTitle.style.color="var(--gold2)";finishTitle.style.margin="0 0 10px";
           const intro=document.createElement("p");intro.className="history-meta";intro.textContent="Asocia a cada dupla con dos jugadores del registro oficial de Cuarta. Cada jugador recibirá sus puntos individualmente; la pareja no tendrá un puntaje propio.";
@@ -1174,7 +1174,7 @@ async function loadPublishedChampionships(){
             }catch(err){saveMap.disabled=false;saveMap.textContent=oldText;window.alert("No se pudieron guardar las asociaciones: "+(err.message||String(err)));}
           });
           finishBox.appendChild(saveMap);
-          if(isFourth&&!previewOnly&&t.format==="Octagonal"){
+          if(isFourth&&t.format==="Octagonal"){
             const finalLabel=document.createElement("label");finalLabel.textContent="Nombre oficial del campeonato";
             const finalName=document.createElement("input");finalName.type="text";finalName.value=row.name||t.name||"";finalName.placeholder="Ej.: Octagonal Cuarta · fecha";
             finalName.style.width="100%";finalName.style.marginTop="6px";finalLabel.appendChild(finalName);finishBox.appendChild(finalLabel);
@@ -1195,13 +1195,12 @@ async function loadPublishedChampionships(){
                 window.alert("SIMULACIÓN COMPLETADA · NO SE GUARDÓ NADA\n\n"+lines.join("\n")+"\n\nEl ranking y el estado del campeonato permanecen sin cambios.");
               }catch(err){window.alert("No se pudo simular: "+(err.message||String(err)));}
             });
-            const finish=document.createElement("button");finish.type="button";finish.className="builder-btn primary";finish.textContent="Finalizar campeonato y sumar puntos";
-            finish.addEventListener("click",()=>finalizePublishedChampionship(row,finalName,finish));
-            finishBox.append(simulate,finish);
-          }else{
-            const safetyNote=document.createElement("p");safetyNote.className="history-meta";safetyNote.textContent="La finalización automática de puntos está habilitada en esta etapa únicamente para Octagonales de Cuarta.";
-            const finish=document.createElement("button");finish.type="button";finish.className="builder-btn";finish.textContent="Finalización protegida · No disponible";finish.disabled=true;
-            finishBox.append(finish,safetyNote);
+            finishBox.appendChild(simulate);
+            if(!previewOnly){
+              const finish=document.createElement("button");finish.type="button";finish.className="builder-btn primary";finish.textContent="Finalizar campeonato y sumar puntos";
+              finish.addEventListener("click",()=>finalizePublishedChampionship(row,finalName,finish));
+              finishBox.appendChild(finish);
+            }
           }
           card.insertBefore(finishBox,card.firstChild);
         }
