@@ -944,7 +944,7 @@ async function loadPublishedChampionships(){
   const adminTarget=document.getElementById("pfs-admin-championship-list");
   if(!target)return;
   target.replaceChildren();
-  if(adminTarget){adminTarget.hidden=!adminMode;adminTarget.style.display=adminMode?"grid":"none";adminTarget.replaceChildren();}
+  if(adminTarget){adminTarget.hidden=true;adminTarget.style.display="none";adminTarget.replaceChildren();}
   const loading=document.createElement("p");loading.className="history-meta";loading.textContent="Consultando campeonatos...";target.appendChild(loading);
   try{
     const params=new URLSearchParams({select:"id,name,format,status,tournament_data,published_at",status:"in.(live,finished)",order:"published_at.desc"});
@@ -961,6 +961,7 @@ async function loadPublishedChampionships(){
       });
     }
     target.replaceChildren();
+    const adminCardsById=new Map();
     if(adminTarget&&adminMode){
       const adminHeading=document.createElement("div");adminHeading.style.gridColumn="1/-1";adminHeading.innerHTML="<div class=\"date\">PANEL DE ADMINISTRACIÓN</div><h3 style=\"margin:6px 0 2px\">Editar campeonatos publicados</h3><p class=\"history-meta\">Actualiza los marcadores de los campeonatos en curso y guarda los cambios.</p>";adminTarget.appendChild(adminHeading);
       if(!rows.length){const empty=document.createElement("p");empty.className="history-meta";empty.textContent="No hay campeonatos publicados para editar.";adminTarget.appendChild(empty);}
@@ -980,7 +981,7 @@ async function loadPublishedChampionships(){
       editableRows.forEach(row=>{
         const t=JSON.parse(JSON.stringify(row.tournament_data||{}));
         row.tournament_data=t;
-        const card=document.createElement("article");card.className="event";card.style.gridColumn="1/-1";card.dataset.championshipId=String(row.id);
+        const card=document.createElement("article");card.className="builder-panel";card.style.marginTop="18px";card.dataset.championshipId=String(row.id);
         const label=document.createElement("div");label.className="date";label.textContent="EDICIÓN DE RESULTADOS · EN CURSO";
         const title=document.createElement("h3");title.textContent=row.name||t.name||"Campeonato";
         const help=document.createElement("p");help.className="history-meta";help.textContent="Modifica los games de cada partido y luego pulsa Guardar resultados.";
@@ -1204,7 +1205,7 @@ async function loadPublishedChampionships(){
           }
           card.insertBefore(finishBox,card.firstChild);
         }
-        adminTarget.appendChild(card);
+        adminCardsById.set(String(row.id),card);
       });
     }
     if(!rows.length){const empty=document.createElement("p");empty.className="history-meta";empty.textContent="Todavía no hay campeonatos publicados.";target.appendChild(empty);return;}
@@ -1331,6 +1332,12 @@ async function loadPublishedChampionships(){
           return [label,{text:firstPlace?firstPlace+".º lugar":"—",cls:"position-cell"},winner,score,loser,{text:firstPlace?((firstPlace+1)+".º lugar"):"—",cls:"position-cell"}];
         });
         section.append(title,note,makeHistoryTable(["Final","Puesto","Dupla ganadora","Resultado","Otra dupla","Puesto"],rows));card.appendChild(section);
+      }
+      const adminEditor=adminCardsById.get(String(row.id));
+      if(adminMode&&row.status==="live"&&adminEditor){
+        const editorHeading=document.createElement("div");editorHeading.className="date";editorHeading.textContent="HERRAMIENTAS DE ADMINISTRACIÓN · "+(row.format||t.format||"CAMPEONATO").toUpperCase();
+        adminEditor.insertBefore(editorHeading,adminEditor.firstChild);
+        card.appendChild(adminEditor);
       }
       target.appendChild(card);
     });
