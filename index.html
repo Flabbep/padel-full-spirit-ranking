@@ -1137,14 +1137,14 @@ async function loadPublishedChampionships(){
           const finalLabel=document.createElement("label");finalLabel.textContent="Nombre oficial del campeonato";
           const finalName=document.createElement("input");finalName.type="text";finalName.value=row.name||t.name||"";finalName.placeholder="Ej.: Campeonato Cuarta · fecha";
           finalName.style.width="100%";finalName.style.marginTop="6px";finalLabel.appendChild(finalName);finishBox.appendChild(finalLabel);
-          const finishHelp=document.createElement("p");finishHelp.className="history-meta";finishHelp.textContent=t.format==="Americano (12d)"?"Se comprobarán los 30 resultados, las 12 duplas y los 24 jugadores. Puntos: 1.º 5 · 2.º 3 · 3.º 2 · 4.º al 8.º 1 · 9.º al 12.º 0.":"Se comprobarán los 20 resultados y las 8 posiciones. Los 16 jugadores se identificarán por los nombres escritos en cada dupla. Puntos: 1.º 5 · 2.º 3 · 3.º 2 · 4.º al 8.º 1.";finishBox.appendChild(finishHelp);
+          const finishHelp=document.createElement("p");finishHelp.className="history-meta";finishHelp.textContent=t.format==="Americano (12d)"?"Se comprobarán los 30 resultados, las 12 duplas y los 24 jugadores. Puntos: 1.º 5 · 2.º 3 · 3.º 2 · 4.º al 8.º 1 · 9.º al 12.º 0.":"Se comprobarán los 20 resultados y las 8 posiciones. Los 16 jugadores se identificarán por los nombres escritos en cada dupla. Puntos: 1.º 5 · 2.º 3 · 3.º 2 · 4.º al 6.º 1 · 7.º y 8.º 0.";finishBox.appendChild(finishHelp);
           const simulate=document.createElement("button");simulate.type="button";simulate.className="builder-btn";simulate.textContent="Simular finalización · SIN sumar puntos";
           simulate.addEventListener("click",()=>{
             try{
               const placements=t.format==="Americano (12d)"?deriveAmericano12Placements(t):deriveOctagonalPlacements(t);
               const lines=placements.sort((a,b)=>a.placement-b.placement).map(item=>{
                 const names=splitTeamPlayers(item.team);
-                const points=item.placement===1?5:item.placement===2?3:item.placement===3?2:item.placement<=8?1:0;
+                const points=item.placement===1?5:item.placement===2?3:item.placement===3?2:(t.format==="Americano (12d)"?item.placement<=8:item.placement<=6)?1:0;
                 return item.placement+".º · "+item.team+" · "+names.join(" y ")+" · "+points+" puntos por jugador";
               });
               window.alert("SIMULACIÓN COMPLETADA · NO SE GUARDÓ NADA\\n\\n"+lines.join("\\n")+"\\n\\nLa simulación no crea jugadores ni modifica el ranking o el campeonato.");
