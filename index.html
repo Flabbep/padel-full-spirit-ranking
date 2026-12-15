@@ -894,10 +894,15 @@ async function loadPublishedChampionships(){
           const finishTitle=document.createElement("h4");finishTitle.textContent="IDENTIFICAR JUGADORES · RANKING INDIVIDUAL";finishTitle.style.color="var(--gold2)";finishTitle.style.margin="0 0 10px";
           const intro=document.createElement("p");intro.className="history-meta";intro.textContent="Asocia a cada dupla con dos jugadores del registro oficial de Cuarta. Cada jugador recibirá sus puntos individualmente; la pareja no tendrá un puntaje propio.";
           finishBox.append(finishTitle,intro);
-          const isFourth=String(t.categoryId||"")==="2";
+          const previewOnly=row.id==="6e5c3c0f-6641-444e-9b29-8d13352e9c2a";
+          const isFourth=String(t.categoryId||"")==="2"||previewOnly;
           const mapping=t.playerMap&&typeof t.playerMap==="object"?t.playerMap:{};
           const selects=[];
           const teams=Array.isArray(t.teams)?t.teams:[];
+          if(previewOnly){
+            const previewNote=document.createElement("p");previewNote.className="history-meta";previewNote.textContent="Modo de prueba: puedes revisar los 16 selectores, pero no se guardarán asociaciones ni se modificarán datos.";
+            finishBox.appendChild(previewNote);
+          }
           if(!isFourth){
             const categoryNote=document.createElement("p");categoryNote.className="history-meta";categoryNote.textContent="Esta primera etapa de asociación está habilitada para campeonatos de Cuarta.";
             finishBox.appendChild(categoryNote);
@@ -951,7 +956,10 @@ async function loadPublishedChampionships(){
               });
             });
           }
-          const saveMap=document.createElement("button");saveMap.type="button";saveMap.className="builder-btn primary";saveMap.textContent="Guardar jugadores asociados";saveMap.addEventListener("click",async()=>{
+          const saveMap=document.createElement("button");saveMap.type="button";saveMap.className="builder-btn primary";saveMap.textContent=previewOnly?"Prueba · guardado deshabilitado":"Guardar jugadores asociados";
+          if(previewOnly)saveMap.disabled=true;
+          saveMap.addEventListener("click",async()=>{
+            if(previewOnly){window.alert("Este campeonato es solo de prueba. No se guardarán asociaciones.");return;}
             if(!isFourth||!fourthPlayers.length){window.alert("No se pudo cargar el registro oficial de Cuarta.");return;}
             const chosen=selects.map(x=>x.value);
             if(teams.length!==8||chosen.length!==16||chosen.some(x=>!x)||new Set(chosen).size!==16){window.alert("Debes seleccionar 16 jugadores distintos, dos por cada una de las 8 duplas.");return;}
