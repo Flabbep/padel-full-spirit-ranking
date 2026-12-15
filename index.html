@@ -928,22 +928,69 @@ async function resolveOctagonalPlayerMap(t){
   t.playerMap=playerMap;
   return players;
 }
+async function resolveAmericano12PlayerMap(t){
+  const params=new URLSearchParams({select:"id,full_name",category_id:"eq.2",order:"full_name.asc"});
+  const headers={apikey:SUPABASE_KEY,Authorization:"Bearer "+adminAccessToken};
+  const response=await fetch(SUPABASE_URL+"/rest/v1/players?"+params.toString(),{headers});
+  if(!response.ok)throw new Error("No se pudo consultar el registro de Cuarta: "+await response.text());
+  let players=await response.json();
+  const playerMap={},usedIds=new Set();
+  for(const team of t.teams){
+    const names=splitTeamPlayers(team),ids=[];
+    for(const fullName of names){
+      const matches=players.filter(p=>normalizePlayerName(p.full_name)===normalizePlayerName(fullName));
+      if(matches.length>1)throw new Error('Hay más de una ficha con el nombre "'+fullName+'" en Cuarta. Debes corregir los duplicados antes de finalizar.');
+      let player=matches[0];
+      if(!player){
+        const create=await fetch(SUPABASE_URL+"/rest/v1/players",{
+          method:"POST",
+          headers:{...headers,"Content-Type":"application/json",Prefer:"return=representation"},
+          body:JSON.stringify({full_name:fullName,category_id:2})
+        });
+        const body=await create.text();
+        if(!create.ok){
+          if(create.status===409||/duplicate|unique constraint/i.test(body)){
+            const retry=await fetch(SUPABASE_URL+"/rest/v1/players?"+params.toString(),{headers});
+            if(!retry.ok)throw new Error("No se pudo verificar el registro de "+fullName+": "+await retry.text());
+            players=await retry.json();
+            const found=players.filter(p=>normalizePlayerName(p.full_name)===normalizePlayerName(fullName));
+            if(found.length!==1)throw new Error("No se pudo resolver de forma segura la ficha de "+fullName+".");
+            player=found[0];
+          }else throw new Error("No se pudo crear la ficha de "+fullName+": "+body);
+        }else{
+          const created=JSON.parse(body);
+          player=Array.isArray(created)?created[0]:created;
+          if(!player||player.id==null)throw new Error("Supabase no confirmó la creación de "+fullName+".");
+          players.push(player);
+        }
+      }
+      const id=String(player.id);
+      if(usedIds.has(id))throw new Error('El jugador "'+fullName+'" aparece en más de una posición del campeonato. Revisa los nombres de las duplas.');
+      usedIds.add(id);ids.push(id);
+    }
+    playerMap[team]=ids;
+  }
+  if(usedIds.size!==24)throw new Error("El Americano de 12 debe tener 24 jugadores individuales distintos.");
+  t.playerMap=playerMap;
+  return players;
+}
 async function finalizePublishedChampionship(row,nameInput,button){
   const finalName=nameInput.value.trim();
   if(!finalName){window.alert("Escribe el nombre con el que se publicará el campeonato.");nameInput.focus();return;}
   if(!adminMode||!adminAccessToken){window.alert("Inicia sesión como administrador para finalizar el campeonato.");return;}
   const t=row.tournament_data||{};
+  const isAmericano=t.format==="Americano (12d)";
   let placements;
   try{
     if(String(t.categoryId||"")!=="2")throw new Error("Esta etapa solo está habilitada para campeonatos de Cuarta.");
-    placements=deriveOctagonalPlacements(t);
+    placements=isAmericano?deriveAmericano12Placements(t):deriveOctagonalPlacements(t);
   }catch(err){window.alert(err.message||String(err));return;}
   const confirmation=window.prompt("ATENCIÓN: esta acción registra puntos reales e irreversibles en el ranking. Para continuar, escribe exactamente: SUMAR PUNTOS OFICIALES");
   if(confirmation!=="SUMAR PUNTOS OFICIALES")return;
   if(!window.confirm("Última confirmación: ¿el campeonato “"+finalName+"” es OFICIAL y sus resultados deben sumar al Ranking Cuarta USS?"))return;
   button.disabled=true;button.textContent="Identificando jugadores...";
   try{
-    await resolveOctagonalPlayerMap(t);
+    if(isAmericano)await resolveAmericano12PlayerMap(t);else await resolveOctagonalPlayerMap(t);
     const saveResponse=await fetch(SUPABASE_URL+"/rest/v1/pfs_championships?id=eq."+encodeURIComponent(row.id),{
       method:"PATCH",
       headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+adminAccessToken,"Content-Type":"application/json",Prefer:"return=minimal"},
@@ -952,7 +999,7 @@ async function finalizePublishedChampionship(row,nameInput,button){
     const saveBody=await saveResponse.text();
     if(!saveResponse.ok)throw new Error(saveBody||("No se pudieron guardar los resultados (HTTP "+saveResponse.status+")."));
     button.textContent="Finalizando...";
-    const response=await fetch(SUPABASE_URL+"/rest/v1/rpc/pfs_finalize_octagonal",{
+    const response=await fetch(SUPABASE_URL+"/rest/v1/rpc/"+(isAmericano?"pfs_finalize_americano12":"pfs_finalize_octagonal"),{
       method:"POST",
       headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+adminAccessToken,"Content-Type":"application/json"},
       body:JSON.stringify({p_championship_id:row.id,p_final_name:finalName,p_publication_section:"campeonatos",p_placements:placements})
@@ -1046,19 +1093,19 @@ async function loadPublishedChampionships(){
         const save=document.createElement("button");save.type="button";save.className="builder-btn primary";save.textContent="Guardar resultados";save.dataset.saveChampionship="true";save.addEventListener("click",()=>savePublishedChampionship(row));
         card.append(label,title,help,list);
         card.appendChild(save);
-        if(row.status!=="finished" && String(t.categoryId||"")==="2" && t.format==="Octagonal"){
+        if(row.status!=="finished" && String(t.categoryId||"")==="2" && (t.format==="Octagonal"||t.format==="Americano (12d)")){
           const finishBox=document.createElement("div");finishBox.className="builder-panel";finishBox.style.marginTop="12px";
           const finishTitle=document.createElement("h4");finishTitle.textContent="FINALIZACIÓN · RANKING INDIVIDUAL";finishTitle.style.color="var(--gold2)";finishTitle.style.margin="0 0 10px";
           const intro=document.createElement("p");intro.className="history-meta";intro.textContent="Al finalizar, el sistema buscará automáticamente a cada jugador en Cuarta. Si no existe, creará su ficha y lo asociará a esta dupla antes de asignar los puntos individuales.";
           finishBox.append(finishTitle,intro);
           const finalLabel=document.createElement("label");finalLabel.textContent="Nombre oficial del campeonato";
-          const finalName=document.createElement("input");finalName.type="text";finalName.value=row.name||t.name||"";finalName.placeholder="Ej.: Octagonal Cuarta · fecha";
+          const finalName=document.createElement("input");finalName.type="text";finalName.value=row.name||t.name||"";finalName.placeholder="Ej.: Campeonato Cuarta · fecha";
           finalName.style.width="100%";finalName.style.marginTop="6px";finalLabel.appendChild(finalName);finishBox.appendChild(finalLabel);
-          const finishHelp=document.createElement("p");finishHelp.className="history-meta";finishHelp.textContent="Se comprobarán los 20 resultados y las 8 posiciones. Los 16 jugadores se identificarán por los nombres escritos en cada dupla. Puntos: 1.º 5 · 2.º 3 · 3.º 2 · 4.º al 6.º 1 · 7.º y 8.º 0.";finishBox.appendChild(finishHelp);
+          const finishHelp=document.createElement("p");finishHelp.className="history-meta";finishHelp.textContent=t.format==="Americano (12d)"?"Se comprobarán los 30 resultados, las 12 duplas y los 24 jugadores. Puntos: 1.º 5 · 2.º 3 · 3.º 2 · 4.º al 6.º 1 · 7.º al 12.º 0.":"Se comprobarán los 20 resultados y las 8 posiciones. Los 16 jugadores se identificarán por los nombres escritos en cada dupla. Puntos: 1.º 5 · 2.º 3 · 3.º 2 · 4.º al 6.º 1 · 7.º y 8.º 0.";finishBox.appendChild(finishHelp);
           const simulate=document.createElement("button");simulate.type="button";simulate.className="builder-btn";simulate.textContent="Simular finalización · SIN sumar puntos";
           simulate.addEventListener("click",()=>{
             try{
-              const placements=deriveOctagonalPlacements(t);
+              const placements=t.format==="Americano (12d)"?deriveAmericano12Placements(t):deriveOctagonalPlacements(t);
               const lines=placements.sort((a,b)=>a.placement-b.placement).map(item=>{
                 const names=splitTeamPlayers(item.team);
                 const points=item.placement===1?5:item.placement===2?3:item.placement===3?2:item.placement<=6?1:0;
