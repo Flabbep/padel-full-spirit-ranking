@@ -854,6 +854,15 @@ async function loadPublishedChampionships(){
       if(!rows.length){const empty=document.createElement("p");empty.className="history-meta";empty.textContent="No hay campeonatos publicados para editar.";adminTarget.appendChild(empty);}
       const editableRows=rows.filter(row=>row.status==="live");
       if(!editableRows.length){const empty=document.createElement("p");empty.className="history-meta";empty.textContent="No hay campeonatos en curso para modificar. Los campeonatos finalizados quedan disponibles solo para consulta.";adminTarget.appendChild(empty);}
+      let fourthPlayers=[];
+      try{
+        const playerParams=new URLSearchParams({select:"id,full_name",category_id:"eq.2",order:"full_name.asc"});
+        const playerResponse=await fetch(SUPABASE_URL+"/rest/v1/players?"+playerParams.toString(),{
+          headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+(adminAccessToken||SUPABASE_KEY)}
+        });
+        if(!playerResponse.ok)throw new Error(await playerResponse.text());
+        fourthPlayers=await playerResponse.json();
+      }catch(playerError){console.error("No fue posible cargar jugadores de Cuarta:",playerError);}
       editableRows.forEach(row=>{
         const t=JSON.parse(JSON.stringify(row.tournament_data||{}));
         row.tournament_data=t;
@@ -881,16 +890,85 @@ async function loadPublishedChampionships(){
         card.append(label,title,help,list,save);
         if(row.status!=="finished"){
           const finishBox=document.createElement("div");finishBox.className="builder-panel";finishBox.style.marginTop="12px";
-          const finishTitle=document.createElement("h4");finishTitle.textContent="FINALIZAR Y PUBLICAR CAMPEONATO";finishTitle.style.color="var(--gold2)";finishTitle.style.margin="0 0 10px";
-          const finishFields=document.createElement("div");finishFields.className="builder-form";
-          const nameLabel=document.createElement("label");nameLabel.textContent="Nombre que verán los partners";
-          const nameInput=document.createElement("input");nameInput.type="text";nameInput.value=row.name||t.name||"";nameInput.placeholder="Ej.: Americano 4ta · Martes 15 de diciembre";nameInput.maxLength=100;nameLabel.appendChild(nameInput);
-          const placeLabel=document.createElement("label");placeLabel.textContent="Publicar en";
-          const placeSelect=document.createElement("select");const placeOption=document.createElement("option");placeOption.value="Espacio Pádel";placeOption.textContent="Espacio Pádel";placeSelect.appendChild(placeOption);placeLabel.appendChild(placeSelect);
-          finishFields.append(nameLabel,placeLabel);
-          const finish=document.createElement("button");finish.type="button";finish.className="builder-btn primary";finish.textContent="Finalizar campeonato";finish.addEventListener("click",()=>finalizePublishedChampionship(row,nameInput,placeSelect,finish));
-          const note=document.createElement("p");note.className="history-meta";note.textContent="Al finalizar, el campeonato quedará cerrado y aparecerá en el menú público Espacio Pádel.";
-          finishBox.append(finishTitle,finishFields,finish,note);card.appendChild(finishBox);
+          const finishTitle=document.createElement("h4");finishTitle.textContent="IDENTIFICAR JUGADORES · RANKING INDIVIDUAL";finishTitle.style.color="var(--gold2)";finishTitle.style.margin="0 0 10px";
+          const intro=document.createElement("p");intro.className="history-meta";intro.textContent="Asocia a cada dupla con dos jugadores del registro oficial de Cuarta. Cada jugador recibirá sus puntos individualmente; la pareja no tendrá un puntaje propio.";
+          finishBox.append(finishTitle,intro);
+          const isFourth=String(t.categoryId||"")==="2";
+          const mapping=t.playerMap&&typeof t.playerMap==="object"?t.playerMap:{};
+          const selects=[];
+          const teams=Array.isArray(t.teams)?t.teams:[];
+          if(!isFourth){
+            const categoryNote=document.createElement("p");categoryNote.className="history-meta";categoryNote.textContent="Esta primera etapa de asociación está habilitada para campeonatos de Cuarta.";
+            finishBox.appendChild(categoryNote);
+          }else if(!fourthPlayers.length){
+            const errorNote=document.createElement("p");errorNote.className="history-meta";errorNote.textContent="No fue posible cargar el registro oficial de jugadores de Cuarta. Actualiza la página e inténtalo nuevamente.";
+            finishBox.appendChild(errorNote);
+          }else{
+            teams.forEach(team=>{
+              const rowBox=document.createElement("div");rowBox.className="builder-panel";rowBox.style.margin="10px 0";rowBox.style.padding="12px";
+              const teamTitle=document.createElement("strong");teamTitle.textContent=team;rowBox.appendChild(teamTitle);
+              const fields=document.createElement("div");fields.className="builder-form";fields.style.marginTop="8px";
+              const selected=Array.isArray(mapping[team])?mapping[team].map(String):[];
+              [0,1].forEach(index=>{
+                const label=document.createElement("label");label.textContent="Jugador "+(index+1);
+                const select=document.createElement("select");select.dataset.team=team;select.dataset.playerSlot=String(index);
+                const empty=document.createElement("option");empty.value="";empty.textContent="Seleccionar jugador oficial";select.appendChild(empty);
+                fourthPlayers.forEach(player=>{
+                  const option=document.createElement("option");option.value=String(player.id);option.textContent=player.full_name;
+                  select.appendChild(option);
+                });
+                select.value=selected[index]||"";
+                select.addEventListener("change",()=>{
+                  const current=Array.isArray(t.playerMap&&t.playerMap[team])?t.playerMap[team].slice():["",""];
+                  current[index]=select.value;
+                  t.playerMap=t.playerMap||{};
+                  t.playerMap[team]=current;
+                  selects.forEach(other=>{
+                    const chosen=selects.filter(x=>x!==other&&x.value).map(x=>x.value);
+                    [...other.options].forEach(option=>{
+                      if(!option.value)return;
+                      option.disabled=chosen.includes(option.value)&&other.value!==option.value;
+                    });
+                  });
+                  const chosen=selects.filter(x=>x.value).map(x=>x.value);
+                  const duplicate=chosen.length!==new Set(chosen).size;
+                  validation.textContent=duplicate?"Un jugador no puede quedar asociado a más de una dupla.":(teams.every(name=>Array.isArray(t.playerMap[name])&&t.playerMap[name].length===2&&t.playerMap[name].every(Boolean))?"Las 8 duplas tienen sus jugadores seleccionados. Recuerda guardar los cambios.":"Faltan jugadores por asociar.");
+                  validation.style.color=duplicate?"#e7a09d":"var(--muted)";
+                });
+                selects.push(select);label.appendChild(select);fields.appendChild(label);
+              });
+              rowBox.appendChild(fields);finishBox.appendChild(rowBox);
+            });
+            const validation=document.createElement("p");validation.className="history-meta";validation.textContent="Selecciona dos jugadores distintos por dupla. Un mismo jugador no puede repetirse.";
+            finishBox.appendChild(validation);
+            selects.forEach(other=>{
+              other.addEventListener("change",()=>{
+                const chosen=selects.filter(x=>x!==other&&x.value).map(x=>x.value);
+                [...other.options].forEach(option=>{
+                  if(option.value)option.disabled=chosen.includes(option.value)&&other.value!==option.value;
+                });
+              });
+            });
+          }
+          const saveMap=document.createElement("button");saveMap.type="button";saveMap.className="builder-btn primary";saveMap.textContent="Guardar jugadores asociados";saveMap.addEventListener("click",async()=>{
+            if(!isFourth||!fourthPlayers.length){window.alert("No se pudo cargar el registro oficial de Cuarta.");return;}
+            const chosen=selects.map(x=>x.value);
+            if(teams.length!==8||chosen.length!==16||chosen.some(x=>!x)||new Set(chosen).size!==16){window.alert("Debes seleccionar 16 jugadores distintos, dos por cada una de las 8 duplas.");return;}
+            const oldText=saveMap.textContent;saveMap.disabled=true;saveMap.textContent="Guardando...";
+            try{
+              row.tournament_data=t;
+              const response=await fetch(SUPABASE_URL+"/rest/v1/pfs_championships?id=eq."+encodeURIComponent(row.id),{
+                method:"PATCH",headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+adminAccessToken,"Content-Type":"application/json",Prefer:"return=minimal"},
+                body:JSON.stringify({tournament_data:t})
+              });
+              const body=await response.text();if(!response.ok)throw new Error(body||("Error HTTP "+response.status));
+              saveMap.textContent="Jugadores guardados";window.alert("Asociación guardada. Los puntos todavía no se han asignado ni el campeonato se ha finalizado.");
+            }catch(err){saveMap.disabled=false;saveMap.textContent=oldText;window.alert("No se pudieron guardar las asociaciones: "+(err.message||String(err)));}
+          });
+          finishBox.appendChild(saveMap);
+          const safetyNote=document.createElement("p");safetyNote.className="history-meta";safetyNote.textContent="La finalización y la asignación de puntos se habilitarán cuando esté lista la validación oficial. Por ahora este campeonato no se cerrará desde aquí.";
+          const finish=document.createElement("button");finish.type="button";finish.className="builder-btn";finish.textContent="Finalización protegida · En preparación";finish.disabled=true;
+          finishBox.append(finish,safetyNote);card.appendChild(finishBox);
         }
         adminTarget.appendChild(card);
       });
