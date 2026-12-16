@@ -86,6 +86,21 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:#
 .admin-auth-actions{display:flex;gap:9px;justify-content:flex-end;flex-wrap:wrap}
 .admin-auth-status{min-height:18px;color:#ff9b9b;font-size:12px}
 
+
+/* Guía de puntuación: bloque independiente bajo el encabezado del ranking */
+#ranking-scoring-guide{margin:22px 0 26px;padding:22px;background:linear-gradient(145deg,#1b1d20,#121416);border:1px solid var(--line);border-radius:14px}
+#ranking-scoring-guide h3{margin:0 0 8px;color:var(--gold2);font-size:20px}
+#ranking-scoring-guide h4{margin:20px 0 9px;color:var(--gold2);font-size:14px}
+#ranking-scoring-guide p,#ranking-scoring-guide li{color:var(--muted);font-size:13px;line-height:1.65}
+#ranking-scoring-guide p{margin:0}
+#ranking-scoring-guide ul{margin:8px 0 0;padding-left:20px}
+#ranking-scoring-guide .scoring-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:9px;margin-top:10px}
+#ranking-scoring-guide table{min-width:620px;width:100%;border-collapse:collapse;font-size:12px}
+#ranking-scoring-guide th{background:#25282c;color:var(--gold2);padding:11px 12px;text-align:left}
+#ranking-scoring-guide td{padding:11px 12px;border-top:1px solid var(--line);color:var(--white)}
+#ranking-scoring-guide .scoring-footer{margin-top:18px;padding-top:14px;border-top:1px solid var(--line);color:var(--gold2);font-weight:700}
+@media(max-width:650px){#ranking-scoring-guide{padding:16px;margin:18px 0 22px}#ranking-scoring-guide h3{font-size:18px}}
+
 </style>
 </head>
 <body>
@@ -117,6 +132,32 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:#
 <section class="hero"><div class="eyebrow">Compite · Suma · Asciende</div><h1>El ranking se gana<br><span>en la cancha.</span></h1><p>Sigue tu posición y revisa los resultados de Padel Full Spirit.</p></section>
 <div class="stats"><div class="stat"><strong id="playerCount">12</strong><small>Jugadores en ranking</small></div><div class="stat"><strong>03</strong><small>Categorías activas</small></div><div class="stat"><strong>2026</strong><small>Temporada</small></div></div>
 <section id="ranking-section"><div class="section-head"><div><h2>Ranking individual</h2><p>Los puntos se acumulan por jugador según cada competición.</p></div><div class="ranking-admin-actions"><button class="admin-entry public-mode" type="button" id="mode-toggle" aria-pressed="false">MODO PÚBLICO</button><button class="admin-entry admin-mode" type="button" id="admin-create-entry" hidden>CREAR CAMPEONATO</button></div></div>
+
+<section id="ranking-scoring-guide" aria-labelledby="ranking-scoring-title">
+<h3 id="ranking-scoring-title">Sistema de puntuación y acumulación</h3>
+<p>Padel Full Spirit cuenta con un ranking individual. Cada jugador suma puntos según el resultado obtenido en los campeonatos oficiales.</p>
+<h4>1. Puntos según el campeonato</h4>
+<div class="scoring-table-wrap"><table><thead><tr><th>Posición final</th><th>Americano 8 parejas</th><th>Americano 12 parejas</th><th>Americano 16 parejas</th></tr></thead><tbody>
+<tr><td>1.º lugar</td><td>5 puntos</td><td>5 puntos</td><td>5 puntos</td></tr>
+<tr><td>2.º lugar</td><td>3 puntos</td><td>3 puntos</td><td>3 puntos</td></tr>
+<tr><td>3.º lugar</td><td>2 puntos</td><td>2 puntos</td><td>2 puntos</td></tr>
+<tr><td>Posiciones siguientes con puntaje</td><td>1 punto (4.º al 6.º)</td><td>1 punto (4.º al 8.º)</td><td>1 punto (4.º al 12.º)</td></tr>
+<tr><td>Resto de posiciones</td><td>0 puntos</td><td>0 puntos</td><td>0 puntos</td></tr>
+</tbody></table></div>
+<h4>2. ¿Cómo se acumulan los puntos?</h4>
+<ul>
+<li>Cada integrante de la pareja recibe individualmente los puntos correspondientes a la posición obtenida.</li>
+<li>Los puntos de cada campeonato se suman al puntaje acumulado de cada jugador.</li>
+<li>El ranking se actualiza con los resultados de los campeonatos oficiales.</li>
+<li>La posición de cada jugador en el ranking depende de su total de puntos acumulados.</li>
+<li>En caso de empate, se mantiene el criterio de desempate definido por el sistema.</li>
+</ul>
+<h4>3. Campeonatos que entregan puntos oficiales</h4>
+<p>Solamente los siguientes formatos suman puntos al ranking:</p>
+<ul><li>Americano – 8 parejas.</li><li>Americano – 12 parejas.</li><li>Americano – 16 parejas.</li></ul>
+<p style="margin-top:10px">Los demás formatos no entregan puntos oficiales al ranking.</p>
+<div class="scoring-footer">Padel Full Spirit – Compite, suma y escala en el ranking.</div>
+</section>
 
 <div class="tabs" id="tabs"><button class="tab active" data-cat="Todas">Todas</button><button class="tab" data-cat="Cuarta">Cuarta</button><button class="tab" data-cat="Quinta">Quinta</button><button class="tab" data-cat="Mixto C">Mixto C</button></div>
 <div class="controls"><input id="search" type="search" placeholder="Buscar jugador..."><select id="sort"><option value="desc">Mayor puntaje</option><option value="asc">Menor puntaje</option><option value="name">Nombre A–Z</option></select></div>
