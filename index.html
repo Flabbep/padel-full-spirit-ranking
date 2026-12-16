@@ -1515,8 +1515,6 @@ async function loadPublishedChampionships(){
       liveCards.forEach(card=>liveTarget.appendChild(card));
       if(!liveCards.length){const empty=document.createElement("p");empty.className="history-meta";empty.textContent="No hay campeonatos en curso en este momento.";liveTarget.appendChild(empty);}
     }
-    const selectedMatch=location.hash.match(/^#pfs-championship-(.+)$/);
-    const selectedId=selectedMatch?selectedMatch[1]:null;
     const championshipCards=[...target.children].filter(el=>el.dataset&&el.dataset.championshipStatus);
     if(selectedId){
       championshipCards.forEach(card=>{card.hidden=card.id!=="pfs-championship-"+selectedId;});
