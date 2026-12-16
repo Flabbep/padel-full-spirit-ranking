@@ -235,7 +235,7 @@ function updateModeUI() {
   if(createLink) createLink.hidden=!adminMode;
 }
 function normalizeVenue(value){
-  const v=String(value||"").trim().toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"");
+  const v=String(value||"").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
   if(v==="uss")return "USS";
   if(v==="espacio padel"||v==="espacio-padel"||v==="epadelsantiago")return "Espacio Padel";
   return "";
@@ -1466,7 +1466,7 @@ async function loadPublishedChampionships(){
       target.appendChild(card);
     });
     const liveTarget=document.getElementById("pfs-live-championship-list");
-    if(liveTarget){
+    if(liveTarget&&!venueRoute&&!location.hash.startsWith("#pfs-championship-")){
       liveTarget.replaceChildren();
       const liveCards=[...target.querySelectorAll('[data-championship-status="live"]')];
       liveCards.forEach(card=>liveTarget.appendChild(card));
