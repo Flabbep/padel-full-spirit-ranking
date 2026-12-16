@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+ <path id="topArc" d="M 66,256 A 190,190 0 0,1 446,256"/>
+ <path id="bottomArc" d="M 70,270 A 186,186 0 0,0 442,270"/>
+</defs>
+<circle cx="256" cy="256" r="246" fill="#f8f7f1" stroke="#c7a85c" stroke-width="9"/>
+<circle cx="256" cy="256" r="226" fill="#08233d" stroke="#d4b76d" stroke-width="5"/>
+<circle cx="256" cy="256" r="158" fill="#fffefa" stroke="#d4b76d" stroke-width="5"/>
+<text fill="#fff" font-family="Georgia,serif" font-size="43" font-weight="bold" letter-spacing="5"><textPath href="#topArc" startOffset="50%" text-anchor="middle">CLUB DEPORTIVO</textPath></text>
+<text fill="#fff" font-family="Georgia,serif" font-size="29" font-weight="bold" letter-spacing="3"><textPath href="#bottomArc" startOffset="50%" text-anchor="middle">UNIVERSIDAD SAN SEBASTIÁN</textPath></text>
+<text x="256" y="294" fill="#08233d" font-family="Georgia,serif" font-size="142" font-weight="bold" text-anchor="middle" letter-spacing="-8">USS</text>
+<g fill="#c9a85d">
+ <path d="M105 335 Q65 298 96 268 Q80 306 120 319Z M103 302 Q68 270 91 240 Q83 276 119 289Z M105 269 Q75 238 98 209 Q91 245 123 257Z M115 235 Q88 204 111 178 Q104 212 132 225Z M132 204 Q111 174 139 151 Q125 185 150 194Z M153 178 Q140 148 170 130 Q151 162 172 169Z" />
+ <path d="M407 335 Q447 298 416 268 Q432 306 392 319Z M409 302 Q444 270 421 240 Q429 276 393 289Z M407 269 Q437 238 414 209 Q421 245 389 257Z M397 235 Q424 204 401 178 Q408 212 380 225Z M380 204 Q401 174 373 151 Q387 185 362 194Z M359 178 Q372 148 342 130 Q361 162 340 169Z"/>
+</g>
+<g fill="#08233d">
+ <path d="M187 375l17-10 4-20 10 17 20 3-15 12 2 20-17-11-18 7z"/>
+ <path d="M246 393l17-10 4-20 10 17 20 3-15 12 2 20-17-11-18 7z"/>
+ <path d="M305 375l17-10 4-20 10 17 20 3-15 12 2 20-17-11-18 7z"/>
+</g>
+</svg>
