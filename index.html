@@ -520,6 +520,11 @@ const RANKINGS = {
   "1": { id: 2, name: "Ranking General Quinta", category: "Quinta" },
   "3": { id: 3, name: "Ranking General Mixto C", category: "Mixto C" }
 };
+function getChampionshipCategoryName(t) {
+  const categoryId=String(t&&t.categoryId||"");
+  const names={"1":"Quinta","2":"Cuarta","3":"Mixto C"};
+  return names[categoryId]||"Categoría no definida";
+}
 function getChampionshipRanking(t) {
   const categoryId=String(t&&t.categoryId||"");
   const rankingId=Number(t&&t.rankingId);
@@ -1141,7 +1146,7 @@ async function loadPublishedChampionships(){
         const t=JSON.parse(JSON.stringify(row.tournament_data||{}));
         row.tournament_data=t;
         const card=document.createElement("article");card.className="builder-panel";card.style.marginTop="18px";card.dataset.championshipId=String(row.id);
-        const label=document.createElement("div");label.className="date";label.textContent="EDICIÓN DE RESULTADOS · EN CURSO";
+        const label=document.createElement("div");label.className="date";label.textContent="EDICIÓN DE RESULTADOS · "+getChampionshipCategoryName(t).toUpperCase()+" · EN CURSO";
         const title=document.createElement("h3");title.textContent=row.name||t.name||"Campeonato";
         const help=document.createElement("p");help.className="history-meta";help.textContent="Modifica los games de cada partido y luego pulsa Guardar resultados. En las finales del Americano de 12 duplas puedes elegir la cancha 1, 2, 3, 4, 7 u 8.";
         const list=document.createElement("div");list.className="builder-panel";list.style.marginTop="12px";
@@ -1163,10 +1168,10 @@ async function loadPublishedChampionships(){
         const save=document.createElement("button");save.type="button";save.className="builder-btn primary";save.textContent="Guardar resultados";save.dataset.saveChampionship="true";save.addEventListener("click",()=>savePublishedChampionship(row));
         card.append(label,title,help,list);
         card.appendChild(save);
-        if(row.status!=="finished" && String(t.categoryId||"")==="2" && (t.format==="Octagonal"||t.format==="Americano (12d)")){
+        if(row.status!=="finished" && ["1","2","3"].includes(String(t.categoryId||"")) && (t.format==="Octagonal"||t.format==="Americano (12d)")){
           const finishBox=document.createElement("div");finishBox.className="builder-panel";finishBox.style.marginTop="12px";
           const finishTitle=document.createElement("h4");finishTitle.textContent="FINALIZACIÓN · RANKING INDIVIDUAL";finishTitle.style.color="var(--gold2)";finishTitle.style.margin="0 0 10px";
-          const intro=document.createElement("p");intro.className="history-meta";intro.textContent="Al finalizar, el sistema buscará automáticamente a cada jugador en Cuarta. Si no existe, creará su ficha y lo asociará a esta dupla antes de asignar los puntos individuales.";
+          const intro=document.createElement("p");intro.className="history-meta";intro.textContent="Categoría: "+getChampionshipCategoryName(t)+". Al finalizar, el sistema buscará automáticamente a cada jugador de forma global. Si no existe, creará su ficha y lo asociará a este campeonato antes de asignar los puntos al ranking seleccionado.";
           finishBox.append(finishTitle,intro);
           const finalLabel=document.createElement("label");finalLabel.textContent="Nombre oficial del campeonato";
           const finalName=document.createElement("input");finalName.type="text";finalName.value=row.name||t.name||"";finalName.placeholder="Ej.: Campeonato Cuarta · fecha";
@@ -1199,7 +1204,7 @@ async function loadPublishedChampionships(){
       const card=document.createElement("article");card.className="event";card.style.gridColumn="1/-1";card.id="pfs-championship-"+row.id;card.dataset.championshipStatus=row.status;
       const status=document.createElement("div");status.className="date";status.textContent=row.status==="finished"?"CAMPEONATO FINALIZADO":"CAMPEONATO EN VIVO";
       const title=document.createElement("h3");title.textContent=row.name||t.name||"Campeonato";
-      const meta=document.createElement("p");meta.textContent=(row.format||t.format||"")+" · "+((t.teams||[]).length)+" duplas · "+((t.matches||[]).length)+" partidos · Canchas "+((t.courtNumbers||[]).join(", ")||"por confirmar");
+      const meta=document.createElement("p");meta.textContent=getChampionshipCategoryName(t)+" · "+(row.format||t.format||"")+" · "+((t.teams||[]).length)+" duplas · "+((t.matches||[]).length)+" partidos · Canchas "+((t.courtNumbers||[]).join(", ")||"por confirmar");
       card.append(status,title,meta);
       if(adminMode){
         const deleteWrap=document.createElement("div");deleteWrap.style.cssText="display:flex;justify-content:flex-end;margin:10px 0 14px";
