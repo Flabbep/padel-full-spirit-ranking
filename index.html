@@ -1222,6 +1222,11 @@ async function loadPublishedChampionships(){
         return dateB.localeCompare(dateA)||String(b.published_at||"").localeCompare(String(a.published_at||""));
       });
     }
+    // En la ficha individual, cargar exclusivamente el campeonato solicitado.
+    const selectedId=(location.hash.match(/^#pfs-championship-(.+)$/)||[])[1]||null;
+    if(selectedId){
+      rows=rows.filter(row=>String(row.id)===selectedId);
+    }
     target.replaceChildren();
     const adminCardsById=new Map();
     if(adminTarget&&adminMode){
