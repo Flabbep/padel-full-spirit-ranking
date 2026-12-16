@@ -1216,6 +1216,11 @@ async function loadPublishedChampionships(){
         const data=row.tournament_data||{};
         return normalizeVenue(data.venue)===venueRoute.venue && String(data.categoryId||"")===String(venueRoute.categoryId);
       });
+      rows.sort((a,b)=>{
+        const dateA=String((a.tournament_data||{}).championshipDate||"");
+        const dateB=String((b.tournament_data||{}).championshipDate||"");
+        return dateB.localeCompare(dateA)||String(b.published_at||"").localeCompare(String(a.published_at||""));
+      });
     }
     target.replaceChildren();
     const adminCardsById=new Map();
@@ -1316,6 +1321,12 @@ async function loadPublishedChampionships(){
         deleteButton.style.cssText="border-color:#a94442;color:#e7a09d";
         deleteButton.addEventListener("click",()=>deletePublishedChampionship(row,deleteButton));
         deleteWrap.appendChild(deleteButton);card.appendChild(deleteWrap);
+      }
+      // En la vista de sede/categoría solo se muestran tarjetas-resumen.
+      // La ficha completa se construye únicamente al abrir un campeonato concreto.
+      if(venueRoute&&!isSelectedChampionship){
+        target.appendChild(card);
+        return;
       }
       if((t.format||"")==="Americano (12d)"){
         const formatNote=document.createElement("div");formatNote.className="history-note";
