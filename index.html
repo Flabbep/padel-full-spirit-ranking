@@ -197,7 +197,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:#
 </section>
 
 <section id="americanos-page" hidden>
-<div class="section-head"><div><div class="eyebrow" id="public-championships-eyebrow">Campeonatos · Espacio Padel</div><h2 id="public-championships-title">Espacio Padel <img id="venue-brand-logo" class="venue-brand-logo" src="./assets/epadelsantiago.png" alt="Logo Espacio Padel" hidden></h2><p id="public-championships-subtitle">Campeonatos, fixtures, tablas de posiciones y resultados oficiales.</p></div></div>
+<div class="section-head"><div><div class="eyebrow" id="public-championships-eyebrow">Campeonatos · Espacio Padel</div><h2 id="public-championships-title"><span id="public-championships-title-text">Espacio Padel</span> <img id="venue-brand-logo" class="venue-brand-logo" src="./assets/epadelsantiago.png" alt="Logo Espacio Padel" hidden></h2><p id="public-championships-subtitle">Campeonatos, fixtures, tablas de posiciones y resultados oficiales.</p></div></div>
 <div class="history-list" id="history"><p class="history-meta">Cargando resultados del octagonal...</p></div>
 <section id="pfs-public-championships" style="margin-top:30px">
   <div class="section-head"><div><h2>Campeonatos publicados</h2><p>Consulta los campeonatos y sus resultados.</p></div><button class="builder-btn" id="pfs-refresh-championships" type="button">Actualizar</button></div>
@@ -294,7 +294,7 @@ function showPage() {
     const venueLabel=venueRoute.venue;
     const categoryLabel=getChampionshipCategoryName({categoryId:venueRoute.categoryId});
     document.getElementById("public-championships-eyebrow").textContent="Campeonatos · "+venueLabel+" · "+categoryLabel;
-    document.getElementById("public-championships-title").textContent=venueLabel+" · "+categoryLabel;
+    document.getElementById("public-championships-title-text").textContent=venueLabel+" · "+categoryLabel;
     const venueLogo=document.getElementById("venue-brand-logo");if(venueLogo)venueLogo.hidden=venueRoute.venue!=="Espacio Padel";
     document.getElementById("public-championships-subtitle").textContent="Campeonatos publicados en "+venueLabel+" para "+categoryLabel+". Revisa fixtures, tablas y resultados.";
   }
