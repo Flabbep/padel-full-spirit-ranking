@@ -375,13 +375,14 @@ function buildFixture(format,teams,courtNumbers,maxRounds){
   return matches;
 }
 function isMundialito(t){return (t?.format||"").toLowerCase().includes("cuadrangular mundialito");}
-function mwNumericScore(m,key){return m[key]!==""&&m[key]!=null&&Number.isFinite(Number(m[key]))&&Number(m[key])>=0;}
+function mwNumericScore(m,key){return m[key]!==""&&m[key]!=null&&Number.isInteger(Number(m[key]))&&Number(m[key])>=0;}
+function mwSetComplete(a,b){return (a===5&&b<=4)||(b===5&&a<=4);}
 function mwComplete(m){
   if(!["set1a","set1b","set2a","set2b"].every(k=>mwNumericScore(m,k)))return false;
   const a=Number(m.set1a),b=Number(m.set1b),c=Number(m.set2a),d=Number(m.set2b);
-  if(a===b)return false;
-  if(m.timeLimitReached)return true;
-  if(c===d)return false;
+  if(!mwSetComplete(a,b))return false;
+  if(m.timeLimitReached)return c<=5&&d<=5;
+  if(!mwSetComplete(c,d))return false;
   const s1=a>b?1:2,s2=c>d?1:2;
   if(s1===s2)return true;
   return mwNumericScore(m,"tb1")&&mwNumericScore(m,"tb2")&&Number(m.tb1)!==Number(m.tb2);
