@@ -249,16 +249,13 @@ function renderVenueNavigation(){
   const nav=document.getElementById("venue-nav");
   if(!nav)return;
   nav.replaceChildren();
-  const categories=[{id:3,name:"Mixto C"},{id:1,name:"Quinta categoría"},{id:2,name:"Cuarta categoría"}];
+  const categories=[{id:3,name:"Mixto C"},{id:1,name:"5ta Categoría"},{id:2,name:"4ta Categoría"}];
   [{slug:"uss",name:"USS"},{slug:"espacio-padel",name:"Espacio Padel"}].forEach(venue=>{
     const details=document.createElement("details");
     const summary=document.createElement("summary");summary.textContent=venue.name;details.appendChild(summary);
     const sub=document.createElement("div");sub.className="subnav";
     categories.forEach(category=>{
       const link=document.createElement("a");link.href="#pfs-venue-"+venue.slug+"-"+category.id;link.textContent=category.name;sub.appendChild(link);
-      if(venue.slug==="espacio-padel"&&category.id===2){
-        const legacy=document.createElement("a");legacy.href="#americanos-martes-epadel";legacy.dataset.page="americanos";legacy.textContent="Octagonal 4ta · Martes 08/12/2026";sub.appendChild(legacy);
-      }
     });
     details.appendChild(sub);nav.appendChild(details);
   });
@@ -585,7 +582,7 @@ const RANKINGS = {
 };
 function getChampionshipCategoryName(t) {
   const categoryId=String(t&&t.categoryId||"");
-  const names={"1":"Quinta","2":"Cuarta","3":"Mixto C"};
+  const names={"1":"5ta Categoría","2":"4ta Categoría","3":"Mixto C"};
   return names[categoryId]||"Categoría no definida";
 }
 function getChampionshipRanking(t) {
