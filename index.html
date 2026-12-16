@@ -111,20 +111,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:#
   <a href="#crear-campeonato" data-page="crear" id="create-nav-link" hidden>Crear campeonato</a>
   <details open>
     <summary>Campeonatos</summary>
-    <div class="subnav">
-      <details open>
-        <summary>Americanos 4ta</summary>
-        <div class="subnav">
-          <details>
-            <summary>Espacio Pádel</summary>
-            <div class="subnav">
-              <a href="#americanos-martes-epadel" data-page="americanos">Martes 08/12/2026</a>
-              <div id="espacio-padel-links"></div>
-            </div>
-          </details>
-        </div>
-      </details>
-    </div>
+    <div class="subnav" id="venue-nav"></div>
   </details>
 </nav>
 <div class="wrap">
@@ -187,6 +174,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:#
       <div class="builder-form">
         <label>Nombre del campeonato<input id="builder-name" value="" placeholder="Ej.: Americano 4ta · Martes"></label>
         <label>Fecha del campeonato<input id="builder-date" type="date" required></label>
+        <label>Sede del campeonato<select id="builder-venue" required><option value="">Selecciona sede</option><option value="USS">USS</option><option value="Espacio Padel">Espacio Padel</option></select></label>
         <label>Categoría<select id="builder-category" required><option value="">Selecciona categoría</option><option value="2">Cuarta</option><option value="1">Quinta</option><option value="3">Mixto C</option></select></label>
         <label>Ranking al que suma puntos<select id="builder-ranking" required disabled><option value="">Primero selecciona categoría</option></select></label>
         <label>Canchas disponibles<input id="builder-courts" type="number" min="1" max="20" value="4"></label>
@@ -209,7 +197,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:#
 </section>
 
 <section id="americanos-page" hidden>
-<div class="section-head"><div><div class="eyebrow">Campeonatos · Americanos 4ta · Espacio Pádel</div><h2>Espacio Pádel</h2><p>Campeonatos finalizados, fixtures, tablas de posiciones y resultados oficiales.</p></div></div>
+<div class="section-head"><div><div class="eyebrow" id="public-championships-eyebrow">Campeonatos · Espacio Padel</div><h2 id="public-championships-title">Espacio Padel</h2><p id="public-championships-subtitle">Campeonatos, fixtures, tablas de posiciones y resultados oficiales.</p></div></div>
 <div class="history-list" id="history"><p class="history-meta">Cargando resultados del octagonal...</p></div>
 <section id="pfs-public-championships" style="margin-top:30px">
   <div class="section-head"><div><h2>Campeonatos publicados</h2><p>Consulta los campeonatos y sus resultados.</p></div><button class="builder-btn" id="pfs-refresh-championships" type="button">Actualizar</button></div>
@@ -246,15 +234,54 @@ function updateModeUI() {
   }
   if(createLink) createLink.hidden=!adminMode;
 }
+function normalizeVenue(value){
+  const v=String(value||"").trim().toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"");
+  if(v==="uss")return "USS";
+  if(v==="espacio padel"||v==="espacio-padel"||v==="epadelsantiago")return "Espacio Padel";
+  return "";
+}
+function getVenueRoute(){
+  const match=location.hash.match(/^#pfs-venue-(uss|espacio-padel)-(1|2|3)$/);
+  if(!match)return null;
+  return {venue:match[1]==="uss"?"USS":"Espacio Padel",categoryId:Number(match[2])};
+}
+function renderVenueNavigation(){
+  const nav=document.getElementById("venue-nav");
+  if(!nav)return;
+  nav.replaceChildren();
+  const categories=[{id:3,name:"Mixto C"},{id:1,name:"Quinta categoría"},{id:2,name:"Cuarta categoría"}];
+  [{slug:"uss",name:"USS"},{slug:"espacio-padel",name:"Espacio Padel"}].forEach(venue=>{
+    const details=document.createElement("details");
+    const summary=document.createElement("summary");summary.textContent=venue.name;details.appendChild(summary);
+    const sub=document.createElement("div");sub.className="subnav";
+    categories.forEach(category=>{
+      const link=document.createElement("a");link.href="#pfs-venue-"+venue.slug+"-"+category.id;link.textContent=category.name;sub.appendChild(link);
+      if(venue.slug==="espacio-padel"&&category.id===2){
+        const legacy=document.createElement("a");legacy.href="#americanos-martes-epadel";legacy.dataset.page="americanos";legacy.textContent="Octagonal 4ta · Martes 08/12/2026";sub.appendChild(legacy);
+      }
+    });
+    details.appendChild(sub);nav.appendChild(details);
+  });
+}
 function showPage() {
   if(location.hash === "#crear-campeonato" && !adminMode){
     history.replaceState(null,"",location.pathname+location.search+"#ranking-section");
   }
   const isPublishedChampionship = location.hash.startsWith("#pfs-championship-");
-  const isAmericano = location.hash === "#americanos-martes-epadel" || isPublishedChampionship;
+  const venueRoute = getVenueRoute();
+  const isAmericano = location.hash === "#americanos-martes-epadel" || isPublishedChampionship || !!venueRoute;
   const isLivePage = location.hash === "#campeonatos-en-curso";
   const isCreateChampionship = location.hash === "#crear-campeonato" && adminMode;
   document.getElementById("americanos-page").hidden = !isAmericano;
+  const legacyHistory=document.getElementById("history");
+  if(legacyHistory)legacyHistory.hidden=!!venueRoute;
+  if(venueRoute){
+    const venueLabel=venueRoute.venue;
+    const categoryLabel=getChampionshipCategoryName({categoryId:venueRoute.categoryId});
+    document.getElementById("public-championships-eyebrow").textContent="Campeonatos · "+venueLabel+" · "+categoryLabel;
+    document.getElementById("public-championships-title").textContent=venueLabel+" · "+categoryLabel;
+    document.getElementById("public-championships-subtitle").textContent="Campeonatos publicados en "+venueLabel+" para "+categoryLabel+". Revisa fixtures, tablas y resultados.";
+  }else if(legacyHistory){legacyHistory.hidden=false;}
   document.getElementById("campeonatos-en-curso-page").hidden = !isLivePage;
   document.getElementById("create-championship-page").hidden = !isCreateChampionship;
   document.getElementById("ranking-section").hidden = isAmericano || isLivePage || isCreateChampionship;
@@ -508,7 +535,7 @@ function renderBuilderTournament(){
     fixtures+='<div class="builder-group"><h4>'+escapeBuilder(group)+' · '+escapeBuilder(round)+'</h4>'+ms.map(m=>{const one=resolveBuilderSide(m.team1Ref,m.team1,t),two=resolveBuilderSide(m.team2Ref,m.team2,t),name1=one||m.team1,name2=two||m.team2,locked=(m.team1Ref&&!one)||(m.team2Ref&&!two);if(isMundialito(t))return '<div class="builder-match mw-match"><div class="side">'+escapeBuilder(name1)+'</div><div class="mw-fields">'+[['set1a','set1b','Set 1'],['set2a','set2b','Set 2'],['tb1','tb2','Tiebreak (si termina antes de 40 min)']].map(([a,b,l])=>'<label>'+l+'<span><input type="number" min="0" data-match="'+m.id+'" data-field="'+a+'" value="'+(m[a]??'')+'" '+(locked?'disabled':'')+'><i>–</i><input type="number" min="0" data-match="'+m.id+'" data-field="'+b+'" value="'+(m[b]??'')+'" '+(locked?'disabled':'')+'></span></label>').join('')+'</div><div class="side right">'+escapeBuilder(name2)+'</div><label class="mw-limit"><input type="checkbox" data-match="'+m.id+'" data-field="timeLimitReached" '+(m.timeLimitReached?'checked':'')+' '+(locked?'disabled':'')+'> Se cumplieron 40 minutos</label><div class="meta">'+escapeBuilder(stage)+' · Cancha '+m.court+'</div></div>';return '<div class="builder-match"><div class="side">'+escapeBuilder(name1)+'</div><div><input type="number" min="0" data-match="'+m.id+'" data-side="1" value="'+m.score1+'" '+(locked?'disabled':'')+'><span> – </span><input type="number" min="0" data-match="'+m.id+'" data-side="2" value="'+m.score2+'" '+(locked?'disabled':'')+'></div><div class="side right">'+escapeBuilder(name2)+'</div><div class="meta">'+escapeBuilder(stage)+' · Cancha '+m.court+'</div></div>';}).join('')+'</div>';
   });
   const swissControls=t.format==="Sistema Suizo"?'<p class="builder-muted">Objetivo: '+Number(t.matchesPerTeam||t.maxRounds||5)+' partidos por dupla. Solo se genera una ronda a la vez.</p><button class="builder-btn primary" id="builder-swiss-next" type="button" '+(canGenerateSwissRound(t)?"":"disabled")+'>Generar siguiente ronda</button>':"";
-  target.innerHTML='<div class="builder-panel"><div class="date">VISTA PREVIA · AÚN NO PUBLICADO</div><h3>'+escapeBuilder(t.name)+'</h3><p class="builder-muted">'+escapeBuilder(t.format)+' · '+t.teams.length+' duplas · '+t.matches.length+' partidos programados hasta ahora · '+t.courts+' canchas (N° '+escapeBuilder(t.courtNumbers.join(", "))+') · '+(t.duration? t.duration+" minutos":"Al set / sin límite")+'</p><span class="builder-badge">Victoria: 3 pts</span><span class="builder-badge">Empate: 1 pt</span><span class="builder-badge">Derrota: 0 pts</span><span class="builder-badge">Desempate: diferencia de games</span><div class="builder-actions"><button class="builder-btn" id="builder-edit">Editar duplas / modalidad</button><button class="builder-btn" id="builder-clear">Limpiar marcadores</button><button class="builder-btn primary" id="builder-publish">Publicar campeonato</button></div><p class="builder-muted" style="margin:10px 0 0">Puedes revisar los marcadores antes de publicar. Una vez publicado, aparecerá en la página pública.</p></div><div id="builder-tables">'+groups.map(table).join('')+'</div><div class="builder-panel"><h3>Fixture de partidos</h3><p class="builder-muted">Ingresa los games de cada dupla. Las tablas se recalculan automáticamente al cambiar un marcador.</p>'+fixtures+swissControls+'</div>';
+  target.innerHTML='<div class="builder-panel"><div class="date">VISTA PREVIA · AÚN NO PUBLICADO</div><h3>'+escapeBuilder(t.name)+'</h3><p class="builder-muted">'+"Sede: "+escapeBuilder(t.venue||"Sin sede asignada")+' · '+escapeBuilder(t.format)+' · '+t.teams.length+' duplas · '+t.matches.length+' partidos programados hasta ahora · '+t.courts+' canchas (N° '+escapeBuilder(t.courtNumbers.join(", "))+') · '+(t.duration? t.duration+" minutos":"Al set / sin límite")+'</p><span class="builder-badge">Victoria: 3 pts</span><span class="builder-badge">Empate: 1 pt</span><span class="builder-badge">Derrota: 0 pts</span><span class="builder-badge">Desempate: diferencia de games</span><div class="builder-actions"><button class="builder-btn" id="builder-edit">Editar duplas / modalidad</button><button class="builder-btn" id="builder-clear">Limpiar marcadores</button><button class="builder-btn primary" id="builder-publish">Publicar campeonato</button></div><p class="builder-muted" style="margin:10px 0 0">Puedes revisar los marcadores antes de publicar. Una vez publicado, aparecerá en la página pública.</p></div><div id="builder-tables">'+groups.map(table).join('')+'</div><div class="builder-panel"><h3>Fixture de partidos</h3><p class="builder-muted">Ingresa los games de cada dupla. Las tablas se recalculan automáticamente al cambiar un marcador.</p>'+fixtures+swissControls+'</div>';
   target.hidden=false;
   target.querySelectorAll("input[data-match]").forEach(input=>input.addEventListener("change",()=>{
     const match=t.matches.find(m=>m.id===Number(input.dataset.match));
@@ -539,9 +566,11 @@ document.getElementById("builder-generate").addEventListener("click",()=>{
   const championshipDate=document.getElementById("builder-date").value;
   const categoryId=Number(document.getElementById("builder-category").value);
   const rankingId=Number(document.getElementById("builder-ranking").value);
+  const venue=document.getElementById("builder-venue").value;
   if(!championshipDate){error.textContent="Selecciona la fecha del campeonato.";return;}
+  if(!["USS","Espacio Padel"].includes(venue)){error.textContent="Selecciona la sede donde se realizará el campeonato.";return;}
   if(!categoryId||!rankingId){error.textContent="Selecciona la categoría y el ranking correspondiente.";return;}
-  builderTournament={name:document.getElementById("builder-name").value.trim()||"Nuevo campeonato",format,championshipDate,categoryId,rankingId,teams:pairs,courts,courtNumbers:courtNumbers.map(Number),duration:Number(document.getElementById("builder-duration").value),maxRounds:format==="Sistema Suizo"?matchesPerTeam:null,matchesPerTeam:format==="Sistema Suizo"?matchesPerTeam:null,matches:buildFixture(format,pairs,courtNumbers.map(Number),format==="Sistema Suizo"?matchesPerTeam:null)};
+  builderTournament={name:document.getElementById("builder-name").value.trim()||"Nuevo campeonato",format,championshipDate,venue,categoryId,rankingId,teams:pairs,courts,courtNumbers:courtNumbers.map(Number),duration:Number(document.getElementById("builder-duration").value),maxRounds:format==="Sistema Suizo"?matchesPerTeam:null,matchesPerTeam:format==="Sistema Suizo"?matchesPerTeam:null,matches:buildFixture(format,pairs,courtNumbers.map(Number),format==="Sistema Suizo"?matchesPerTeam:null)};
   error.textContent="";
   const publishTop=document.getElementById("builder-publish-top");if(publishTop)publishTop.disabled=false;
   renderBuilderTournament();
@@ -1182,12 +1211,13 @@ async function loadPublishedChampionships(){
       headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+(adminMode&&adminAccessToken?adminAccessToken:SUPABASE_KEY)}
     });
     if(!response.ok)throw new Error(await response.text());
-    const rows=await response.json();
-    const nav=document.getElementById("espacio-padel-links");
-    if(nav){
-      nav.replaceChildren();
-      rows.filter(row=>row.status==="finished").forEach(row=>{
-        const link=document.createElement("a");link.href="#pfs-championship-"+row.id;link.textContent=row.name||"Campeonato finalizado";link.dataset.page="published-championship";nav.appendChild(link);
+    let rows=await response.json();
+    renderVenueNavigation(rows);
+    const venueRoute=getVenueRoute();
+    if(venueRoute){
+      rows=rows.filter(row=>{
+        const data=row.tournament_data||{};
+        return normalizeVenue(data.venue)===venueRoute.venue && String(data.categoryId||"")===String(venueRoute.categoryId);
       });
     }
     target.replaceChildren();
@@ -1259,13 +1289,13 @@ async function loadPublishedChampionships(){
         adminCardsById.set(String(row.id),card);
       });
     }
-    if(!rows.length){const empty=document.createElement("p");empty.className="history-meta";empty.textContent="Todavía no hay campeonatos publicados.";target.appendChild(empty);return;}
+    if(!rows.length){const empty=document.createElement("p");empty.className="history-meta";empty.textContent=venueRoute?"Todavía no hay campeonatos publicados para esta sede y categoría.":"Todavía no hay campeonatos publicados.";target.appendChild(empty);return;}
     rows.forEach(row=>{
       const t=row.tournament_data||{};
       const card=document.createElement("article");card.className="event";card.style.gridColumn="1/-1";card.id="pfs-championship-"+row.id;card.dataset.championshipStatus=row.status;
       const status=document.createElement("div");status.className="date";status.textContent=row.status==="finished"?"CAMPEONATO FINALIZADO":"CAMPEONATO EN VIVO";
       const title=document.createElement("h3");title.textContent=row.name||t.name||"Campeonato";
-      const meta=document.createElement("p");meta.textContent=getChampionshipCategoryName(t)+" · "+(row.format||t.format||"")+" · "+((t.teams||[]).length)+" duplas · "+((t.matches||[]).length)+" partidos · Canchas "+((t.courtNumbers||[]).join(", ")||"por confirmar");
+      const meta=document.createElement("p");meta.textContent=(t.venue||"Sede pendiente")+" · "+getChampionshipCategoryName(t)+" · "+(row.format||t.format||"")+" · "+((t.teams||[]).length)+" duplas · "+((t.matches||[]).length)+" partidos · Canchas "+((t.courtNumbers||[]).join(", ")||"por confirmar");
       card.append(status,title,meta);
       if(adminMode){
         const deleteWrap=document.createElement("div");deleteWrap.style.cssText="display:flex;justify-content:flex-end;margin:10px 0 14px";
