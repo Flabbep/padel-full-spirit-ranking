@@ -18,7 +18,7 @@
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:22px 0 34px}.stat{background:linear-gradient(145deg,#1b1d20,#121416);border:1px solid var(--line);border-radius:14px;padding:17px}.stat strong{font-size:25px;color:var(--gold2);display:block}.stat small{color:var(--muted);text-transform:uppercase;letter-spacing:1.4px;font-size:10px}
 .section-head{display:flex;justify-content:space-between;align-items:end;gap:16px;margin:24px 0 14px}.section-head h2{font-size:21px;margin:0}.section-head p{margin:3px 0 0;color:var(--muted);font-size:12px}
 .controls{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}.controls input,.controls select{background:var(--panel);border:1px solid var(--line);color:var(--white);border-radius:9px;padding:11px 13px;font:inherit;min-height:42px}.controls input{flex:1;min-width:190px}.tabs{display:flex;gap:8px;flex-wrap:wrap}.tab{border:1px solid var(--line);background:transparent;color:var(--muted);padding:8px 15px;border-radius:30px;cursor:pointer}.tab.active{background:var(--gold);color:#151515;border-color:var(--gold);font-weight:700}
-.tablebox{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#141619}.table-scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:560px}th{text-align:left;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:1.2px;font-weight:600;background:#1c1f22;padding:13px 16px}td{padding:14px 16px;border-top:1px solid #292d31}tr:first-child td{border-top:0}.rank{color:var(--gold);font-weight:800;width:45px}.player{font-weight:650}.sub{display:block;color:var(--muted);font-size:11px;font-weight:400}.points{font-weight:800;color:var(--gold2);font-variant-numeric:tabular-nums}.movement{color:#9fcea7;font-size:12px}.empty{text-align:center;color:var(--muted);padding:28px}
+.tablebox{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#141619}.table-scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:560px}th{text-align:left;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:1.2px;font-weight:600;background:#1c1f22;padding:13px 16px}td{padding:14px 16px;border-top:1px solid #292d31}tr:first-child td{border-top:0}.rank{color:var(--gold);font-weight:800;width:45px}.player{font-weight:650}.sub{display:block;color:var(--muted);font-size:11px;font-weight:400}.points{font-weight:800;color:var(--gold2);font-variant-numeric:tabular-nums}.movement{color:#9fcea7;font-size:12px}.movement-down{color:#ff9292;font-size:12px}.movement-new{color:var(--gold2);font-size:11px;font-weight:800}.empty{text-align:center;color:var(--muted);padding:28px}
 .events{display:grid;grid-template-columns:repeat(2,1fr);gap:13px}.event{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:18px}.event .date{color:var(--gold);font-size:10px;letter-spacing:1.6px;text-transform:uppercase}.event h3{margin:7px 0 4px;font-size:17px}.event p{color:var(--muted);font-size:12px;margin:0}.tag{display:inline-block;margin-top:13px;border:1px solid #5c4c2d;color:var(--gold2);border-radius:20px;padding:4px 9px;font-size:10px}
 footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:#777d84;font-size:11px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 
@@ -579,15 +579,42 @@ async function loadRanking() {
       throw new Error("Supabase respondió " + response.status + ": " + detail);
     }
     const data = await response.json();
-    players = data.map(p => ({
-      id: p.player_id,
-      name: p.jugador,
-      cat: p.categoria,
-      pts: Number(p.puntos || 0),
-      tournaments: Number(p.torneos_jugados || 0),
-      position: Number(p.posicion || 0),
-      move: "—"
-    }));
+    let movementByPlayer = new Map();
+    try {
+      const movementResponse = await fetch(SUPABASE_URL + "/rest/v1/rpc/pfs_get_ranking_movement", {
+        method: "POST",
+        headers: {
+          apikey: SUPABASE_KEY,
+          Authorization: "Bearer " + SUPABASE_KEY,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ p_ranking: RANKING_NAME })
+      });
+      if (!movementResponse.ok) throw new Error(await movementResponse.text());
+      const movementRows = await movementResponse.json();
+      movementByPlayer = new Map(movementRows.map(row => [row.player_id, row]));
+    } catch (movementError) {
+      console.warn("No fue posible consultar la variación del ranking:", movementError);
+    }
+    players = data.map(p => {
+      const movement = movementByPlayer.get(p.player_id);
+      const amount = movement ? Number(movement.movement || 0) : 0;
+      const move = movement && movement.is_new
+        ? "NUEVO"
+        : amount > 0 ? "▲ +" + amount
+        : amount < 0 ? "▼ " + amount
+        : "—";
+      return {
+        id: p.player_id,
+        name: p.jugador,
+        cat: p.categoria,
+        pts: Number(p.puntos || 0),
+        tournaments: Number(p.torneos_jugados || 0),
+        position: Number(p.posicion || 0),
+        move,
+        moveClass: movement && movement.is_new ? "movement-new" : amount < 0 ? "movement-down" : "movement"
+      };
+    });
     document.getElementById("playerCount").textContent = players.length;
     statusEl.textContent = players.length
       ? "Datos oficiales conectados · " + RANKING_NAME
@@ -631,7 +658,7 @@ function render() {
       {text:p.name + " · " + p.tournaments + " torneos", cls:"player"},
       {text:p.cat, cls:""},
       {text:String(p.pts), cls:"points"},
-      {text:p.move, cls:"movement"}
+      {text:p.move, cls:p.moveClass || "movement"}
     ];
     values.forEach((v,i) => {
       const td = document.createElement("td");
@@ -1085,8 +1112,23 @@ async function finalizePublishedChampionship(row,nameInput,button){
     let result={};try{result=body?JSON.parse(body):{};}catch(_){}
     if(!response.ok)throw new Error(result.message||result.details||body||("Error HTTP "+response.status));
     if(!result.success)throw new Error(result.message||"Supabase no confirmó la finalización.");
+    let snapshotWarning = "";
+    if(!result.already_finalized){
+      try{
+        const snapshotResponse=await fetch(SUPABASE_URL+"/rest/v1/rpc/pfs_update_ranking_snapshot",{
+          method:"POST",
+          headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+adminAccessToken,"Content-Type":"application/json"},
+          body:JSON.stringify({p_ranking:RANKING_NAME})
+        });
+        if(!snapshotResponse.ok)throw new Error(await snapshotResponse.text());
+      }catch(snapshotError){
+        console.error("No se pudo guardar la fotografía del ranking:",snapshotError);
+        snapshotWarning="\n\nAtención: el campeonato se finalizó y los puntos se asignaron, pero no se pudo guardar la variación del ranking. "+(snapshotError.message||"");
+      }
+    }
     await loadPublishedChampionships();
-    window.alert(result.already_finalized?"Este campeonato ya estaba finalizado; no se volvieron a sumar puntos.":"Campeonato finalizado. Los jugadores nuevos quedaron registrados en Cuarta y los puntos individuales ya están asignados.");
+    await loadRanking();
+    window.alert((result.already_finalized?"Este campeonato ya estaba finalizado; no se volvieron a sumar puntos.":"Campeonato finalizado. Los jugadores nuevos quedaron registrados en Cuarta y los puntos individuales ya están asignados.")+snapshotWarning);
   }catch(err){
     button.disabled=false;button.textContent="Finalizar campeonato y sumar puntos";
     window.alert("No se pudo finalizar el campeonato: "+(err.message||String(err)));
