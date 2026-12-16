@@ -1,6 +1,4 @@
 name: Deploy Full Spirit to GitHub Pages
-# Retry with a new push or workflow run; do not rerun a completed run (artifact names are reused).
-# A fresh run creates exactly one github-pages artifact for deploy-pages.
 
 on:
   push:
@@ -31,9 +29,6 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: "."
-          name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
-        with:
-          artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
