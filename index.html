@@ -271,7 +271,7 @@ function showPage() {
   const isCreateChampionship = location.hash === "#crear-campeonato" && adminMode;
   document.getElementById("americanos-page").hidden = !isAmericano;
   const legacyHistory=document.getElementById("history");
-  if(legacyHistory)legacyHistory.hidden=!!venueRoute;
+  if(legacyHistory){legacyHistory.hidden=!!venueRoute;legacyHistory.style.display=venueRoute?"none":"grid";}
   if(venueRoute){
     const venueLabel=venueRoute.venue;
     const categoryLabel=getChampionshipCategoryName({categoryId:venueRoute.categoryId});
