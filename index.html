@@ -285,14 +285,18 @@ function showPage() {
   const isCreateChampionship = location.hash === "#crear-campeonato" && adminMode;
   document.getElementById("americanos-page").hidden = !isAmericano;
   const legacyHistory=document.getElementById("history");
-  if(legacyHistory){legacyHistory.hidden=!!venueRoute;legacyHistory.style.display=venueRoute?"none":"grid";}
+  if(legacyHistory){
+    const hideLegacyHistory=!!venueRoute||isPublishedChampionship;
+    legacyHistory.hidden=hideLegacyHistory;
+    legacyHistory.style.display=hideLegacyHistory?"none":"grid";
+  }
   if(venueRoute){
     const venueLabel=venueRoute.venue;
     const categoryLabel=getChampionshipCategoryName({categoryId:venueRoute.categoryId});
     document.getElementById("public-championships-eyebrow").textContent="Campeonatos · "+venueLabel+" · "+categoryLabel;
     document.getElementById("public-championships-title").textContent=venueLabel+" · "+categoryLabel;
     document.getElementById("public-championships-subtitle").textContent="Campeonatos publicados en "+venueLabel+" para "+categoryLabel+". Revisa fixtures, tablas y resultados.";
-  }else if(legacyHistory){legacyHistory.hidden=false;}
+  }
   document.getElementById("campeonatos-en-curso-page").hidden = !isLivePage;
   document.getElementById("create-championship-page").hidden = !isCreateChampionship;
   document.getElementById("ranking-section").hidden = isAmericano || isLivePage || isCreateChampionship;
