@@ -295,7 +295,7 @@ function showPage() {
     const categoryLabel=getChampionshipCategoryName({categoryId:venueRoute.categoryId});
     document.getElementById("public-championships-eyebrow").textContent="Campeonatos · "+venueLabel+" · "+categoryLabel;
     document.getElementById("public-championships-title-text").textContent=venueLabel+" · "+categoryLabel;
-    const venueLogo=document.getElementById("venue-brand-logo");if(venueLogo)venueLogo.hidden=venueRoute.venue!=="Espacio Padel";
+    const venueLogo=document.getElementById("venue-brand-logo");if(venueLogo){const isUSS=venueRoute.venue==="USS";venueLogo.src=isUSS?"./assets/uss-club-deportivo.svg":"./assets/epadelsantiago.png";venueLogo.alt=isUSS?"Logo Club Deportivo USS":"Logo Espacio Padel";venueLogo.hidden=!(isUSS||venueRoute.venue==="Espacio Padel");}
     document.getElementById("public-championships-subtitle").textContent="Campeonatos publicados en "+venueLabel+" para "+categoryLabel+". Revisa fixtures, tablas y resultados.";
   }
   document.getElementById("campeonatos-en-curso-page").hidden = !isLivePage;
