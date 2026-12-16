@@ -1521,7 +1521,7 @@ async function loadPublishedChampionships(){
 document.getElementById("pfs-refresh-championships").addEventListener("click",loadPublishedChampionships);
 document.getElementById("pfs-refresh-live").addEventListener("click",loadPublishedChampionships);
 
-renderVenueNavigation();
+try{renderVenueNavigation();}catch(error){console.error("No fue posible dibujar el menú de campeonatos:",error);}
 loadRanking();
 loadHistory();
 loadPublishedChampionships();
