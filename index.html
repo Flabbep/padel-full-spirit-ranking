@@ -254,7 +254,7 @@ document.getElementById("championship-menu").addEventListener("click", event => 
 });
 const rankingOptionsByCategory={
   "1":[{id:2,name:"Ranking General Quinta"}],
-  "2":[{id:1,name:"Cuarta Firme Epadel"},{id:4,name:"Cuarta Firme USS"}],
+  "2":[{id:1,name:"Ranking General Cuarta"}],
   "3":[{id:3,name:"Ranking General Mixto C"}]
 };
 document.getElementById("builder-category").addEventListener("change",event=>{
@@ -474,7 +474,7 @@ document.getElementById("builder-generate").addEventListener("click",()=>{
 
 const SUPABASE_URL = "https://zrboulsuligvibvbzizp.supabase.co";
 const SUPABASE_KEY = "sb_publishable_ZQ75uL_5NpQ9ZjjPd8di6Q_5RhgES9f";
-const RANKING_NAME = "Cuarta Firme Epadel";
+const RANKING_NAME = "Ranking General Cuarta";
 const ADMIN_EMAIL = "admin@padelfullspirit.cl";
 const modeToggle=document.getElementById("mode-toggle");
 const authModal=document.getElementById("admin-auth-modal");
@@ -1021,9 +1021,9 @@ async function finalizePublishedChampionship(row,nameInput,button){
     if(String(t.categoryId||"")!=="2")throw new Error("Esta etapa solo está habilitada para campeonatos de Cuarta.");
     placements=isAmericano?deriveAmericano12Placements(t):deriveOctagonalPlacements(t);
   }catch(err){window.alert(err.message||String(err));return;}
-  const confirmation=window.prompt("ATENCIÓN: esta acción registra puntos reales e irreversibles en el ranking. Para continuar, escribe exactamente: SUMAR PUNTOS OFICIALES");
-  if(confirmation!=="SUMAR PUNTOS OFICIALES")return;
-  if(!window.confirm("Última confirmación: ¿el campeonato “"+finalName+"” es OFICIAL y sus resultados deben sumar al Ranking Cuarta USS?"))return;
+  const confirmation=window.prompt("ATENCIÓN: esta acción registra puntos reales e irreversibles en el ranking. Para continuar, escribe exactamente: SUMAR RANKING OFICIALES");
+  if(confirmation!=="SUMAR RANKING OFICIALES")return;
+  if(!window.confirm("Última confirmación: ¿el campeonato “"+finalName+"” es OFICIAL y sus resultados deben sumar al Ranking General Cuarta?"))return;
   button.disabled=true;button.textContent="Identificando jugadores...";
   try{
     if(isAmericano)await resolveAmericano12PlayerMap(t);else await resolveOctagonalPlayerMap(t);
