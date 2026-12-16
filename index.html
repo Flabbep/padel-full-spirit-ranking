@@ -1291,9 +1291,25 @@ async function loadPublishedChampionships(){
       const t=row.tournament_data||{};
       const card=document.createElement("article");card.className="event";card.style.gridColumn="1/-1";card.id="pfs-championship-"+row.id;card.dataset.championshipStatus=row.status;
       const status=document.createElement("div");status.className="date";status.textContent=row.status==="finished"?"CAMPEONATO FINALIZADO":"CAMPEONATO EN VIVO";
-      const title=document.createElement("h3");title.textContent=row.name||t.name||"Campeonato";
+      const championshipName=row.name||t.name||"Campeonato";
+      const selectedChampionshipId=(location.hash.match(/^#pfs-championship-(.+)$/)||[])[1]||null;
+      const isSelectedChampionship=selectedChampionshipId===String(row.id);
+      const title=document.createElement("h3");
+      if(isSelectedChampionship){title.textContent=championshipName;}
+      else{
+        const detailLink=document.createElement("a");detailLink.href="#pfs-championship-"+row.id;detailLink.textContent=championshipName;
+        detailLink.style.cssText="color:inherit;text-decoration:none";
+        title.appendChild(detailLink);
+      }
       const meta=document.createElement("p");meta.textContent=(t.venue||"Sede pendiente")+" · "+getChampionshipCategoryName(t)+" · "+(row.format||t.format||"")+" · "+((t.teams||[]).length)+" duplas · "+((t.matches||[]).length)+" partidos · Canchas "+((t.courtNumbers||[]).join(", ")||"por confirmar");
       card.append(status,title,meta);
+      if(isSelectedChampionship){
+        const venueSlug=normalizeVenue(t.venue)==="USS"?"uss":"espacio-padel";
+        const backLink=document.createElement("a");backLink.href="#pfs-venue-"+venueSlug+"-"+String(t.categoryId||"2");
+        backLink.textContent="← Volver a "+(t.venue||"sede")+" · "+getChampionshipCategoryName(t);
+        backLink.className="builder-btn";backLink.style.cssText="display:inline-block;margin:8px 0 14px;text-decoration:none";
+        card.appendChild(backLink);
+      }
       if(adminMode){
         const deleteWrap=document.createElement("div");deleteWrap.style.cssText="display:flex;justify-content:flex-end;margin:10px 0 14px";
         const deleteButton=document.createElement("button");deleteButton.type="button";deleteButton.className="builder-btn";deleteButton.textContent="Eliminar campeonato";
@@ -1471,10 +1487,10 @@ async function loadPublishedChampionships(){
     }
     const selectedMatch=location.hash.match(/^#pfs-championship-(.+)$/);
     const selectedId=selectedMatch?selectedMatch[1]:null;
-    const finishedCards=[...target.children].filter(el=>el.dataset&&el.dataset.championshipStatus==="finished");
+    const championshipCards=[...target.children].filter(el=>el.dataset&&el.dataset.championshipStatus);
     if(selectedId){
-      finishedCards.forEach(card=>{card.hidden=card.id!=="pfs-championship-"+selectedId;});
-      if(!finishedCards.some(card=>card.id==="pfs-championship-"+selectedId)){
+      championshipCards.forEach(card=>{card.hidden=card.id!=="pfs-championship-"+selectedId;});
+      if(!championshipCards.some(card=>card.id==="pfs-championship-"+selectedId)){
         const empty=document.createElement("p");empty.className="history-meta";empty.textContent="No se encontró ese campeonato finalizado.";target.appendChild(empty);
       }
     }
