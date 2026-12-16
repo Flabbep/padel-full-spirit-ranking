@@ -515,7 +515,18 @@ document.getElementById("builder-generate").addEventListener("click",()=>{
 
 const SUPABASE_URL = "https://zrboulsuligvibvbzizp.supabase.co";
 const SUPABASE_KEY = "sb_publishable_ZQ75uL_5NpQ9ZjjPd8di6Q_5RhgES9f";
-const RANKING_NAME = "Ranking General Cuarta";
+const RANKINGS = {
+  "2": { id: 1, name: "Ranking General Cuarta", category: "Cuarta" },
+  "1": { id: 2, name: "Ranking General Quinta", category: "Quinta" },
+  "3": { id: 3, name: "Ranking General Mixto C", category: "Mixto C" }
+};
+function getChampionshipRanking(t) {
+  const categoryId=String(t&&t.categoryId||"");
+  const rankingId=Number(t&&t.rankingId);
+  const ranking=RANKINGS[categoryId];
+  if(!ranking||ranking.id!==rankingId) throw new Error("La categoría y el ranking del campeonato no coinciden con uno de los tres rankings oficiales.");
+  return ranking;
+}
 const ADMIN_EMAIL = "admin@padelfullspirit.cl";
 const modeToggle=document.getElementById("mode-toggle");
 const authModal=document.getElementById("admin-auth-modal");
@@ -561,74 +572,38 @@ statusEl.style.cssText = "color:var(--muted);font-size:12px;margin:10px 0";
 document.querySelector(".tablebox").before(statusEl);
 
 async function loadRanking() {
-  statusEl.textContent = "Conectando con el ranking oficial...";
-  const params = new URLSearchParams({
-    select: "ranking_id,ranking,player_id,jugador,categoria,puntos,torneos_jugados,posicion",
-    ranking: "eq." + RANKING_NAME,
-    order: "posicion.asc"
-  });
+  statusEl.textContent = "Conectando con los tres rankings oficiales...";
+  const headers={apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY};
   try {
-    const response = await fetch(SUPABASE_URL + "/rest/v1/general_ranking?" + params.toString(), {
-      headers: {
-        apikey: SUPABASE_KEY,
-        Authorization: "Bearer " + SUPABASE_KEY
-      }
-    });
-    if (!response.ok) {
-      const detail = await response.text();
-      throw new Error("Supabase respondió " + response.status + ": " + detail);
-    }
-    const data = await response.json();
-    let movementByPlayer = new Map();
-    try {
-      const movementResponse = await fetch(SUPABASE_URL + "/rest/v1/rpc/pfs_get_ranking_movement", {
-        method: "POST",
-        headers: {
-          apikey: SUPABASE_KEY,
-          Authorization: "Bearer " + SUPABASE_KEY,
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({ p_ranking: RANKING_NAME })
+    const rankingEntries=await Promise.all(Object.values(RANKINGS).map(async ranking=>{
+      const params=new URLSearchParams({select:"ranking_id,ranking,player_id,jugador,categoria,puntos,torneos_jugados,posicion",ranking_id:"eq."+ranking.id,order:"posicion.asc"});
+      const response=await fetch(SUPABASE_URL+"/rest/v1/general_ranking?"+params.toString(),{headers});
+      if(!response.ok)throw new Error("No se pudo cargar "+ranking.name+": "+await response.text());
+      const data=await response.json();
+      let movementByPlayer=new Map();
+      try{
+        const movementResponse=await fetch(SUPABASE_URL+"/rest/v1/rpc/pfs_get_ranking_movement",{method:"POST",headers:{...headers,"Content-Type":"application/json"},body:JSON.stringify({p_ranking:ranking.name})});
+        if(!movementResponse.ok)throw new Error(await movementResponse.text());
+        const movementRows=await movementResponse.json();
+        movementByPlayer=new Map(movementRows.map(row=>[row.player_id,row]));
+      }catch(movementError){console.warn("No fue posible consultar la variación de "+ranking.name+":",movementError);}
+      return data.map(p=>{
+        const movement=movementByPlayer.get(p.player_id),amount=movement?Number(movement.movement||0):0;
+        const move=movement&&movement.is_new?"NUEVO":amount>0?"▲ +"+amount:amount<0?"▼ "+amount:"—";
+        return {id:p.player_id,name:p.jugador,cat:ranking.category,pts:Number(p.puntos||0),tournaments:Number(p.torneos_jugados||0),position:Number(p.posicion||0),move,moveClass:movement&&movement.is_new?"movement-new":amount<0?"movement-down":"movement",rankingId:ranking.id,rankingName:ranking.name};
       });
-      if (!movementResponse.ok) throw new Error(await movementResponse.text());
-      const movementRows = await movementResponse.json();
-      movementByPlayer = new Map(movementRows.map(row => [row.player_id, row]));
-    } catch (movementError) {
-      console.warn("No fue posible consultar la variación del ranking:", movementError);
-    }
-    players = data.map(p => {
-      const movement = movementByPlayer.get(p.player_id);
-      const amount = movement ? Number(movement.movement || 0) : 0;
-      const move = movement && movement.is_new
-        ? "NUEVO"
-        : amount > 0 ? "▲ +" + amount
-        : amount < 0 ? "▼ " + amount
-        : "—";
-      return {
-        id: p.player_id,
-        name: p.jugador,
-        cat: p.categoria,
-        pts: Number(p.puntos || 0),
-        tournaments: Number(p.torneos_jugados || 0),
-        position: Number(p.posicion || 0),
-        move,
-        moveClass: movement && movement.is_new ? "movement-new" : amount < 0 ? "movement-down" : "movement"
-      };
-    });
-    document.getElementById("playerCount").textContent = players.length;
-    statusEl.textContent = players.length
-      ? "Datos oficiales conectados · " + RANKING_NAME
-      : "La conexión funciona, pero este ranking todavía no tiene jugadores cargados.";
+    }));
+    players=rankingEntries.flat();
+    document.getElementById("playerCount").textContent=players.length;
+    statusEl.textContent=players.length?"Tres rankings oficiales conectados · Cuarta, Quinta y Mixto C":"La conexión funciona, pero todavía no hay jugadores cargados en los rankings oficiales.";
     render();
-  } catch (error) {
-    console.error("Error al cargar ranking:", error);
-    statusEl.textContent = "Error al consultar Supabase: " + (error && error.message ? error.message : "error desconocido") + ".";
-    tbody.innerHTML = '<tr><td colspan="5" class="empty">No fue posible cargar los datos oficiales. Revisa el mensaje anterior.</td></tr>';
-    tbody.innerHTML = '<tr><td colspan="5" class="empty">No fue posible cargar los datos oficiales.</td></tr>';
-    document.getElementById("playerCount").textContent = "—";
+  }catch(error){
+    console.error("Error al cargar rankings:",error);
+    statusEl.textContent="Error al consultar Supabase: "+(error&&error.message?error.message:"error desconocido")+".";
+    tbody.innerHTML='<tr><td colspan="5" class="empty">No fue posible cargar los rankings oficiales. Revisa el mensaje anterior.</td></tr>';
+    document.getElementById("playerCount").textContent="—";
   }
 }
-
 function render() {
   const q = document.getElementById("search").value.trim().toLowerCase();
   const sort = document.getElementById("sort").value;
@@ -987,23 +962,23 @@ function splitTeamPlayers(team){
   return names;
 }
 async function resolveOctagonalPlayerMap(t){
-  const params=new URLSearchParams({select:"id,full_name",category_id:"eq.2",order:"full_name.asc"});
+  const params=new URLSearchParams({select:"id,full_name",order:"full_name.asc"});
   const headers={apikey:SUPABASE_KEY,Authorization:"Bearer "+adminAccessToken};
   const response=await fetch(SUPABASE_URL+"/rest/v1/players?"+params.toString(),{headers});
-  if(!response.ok)throw new Error("No se pudo consultar el registro de Cuarta: "+await response.text());
+  if(!response.ok)throw new Error("No se pudo consultar el registro global de jugadores: "+await response.text());
   let players=await response.json();
   const playerMap={},usedIds=new Set();
   for(const team of t.teams){
     const names=splitTeamPlayers(team),ids=[];
     for(const fullName of names){
       const matches=players.filter(p=>normalizePlayerName(p.full_name)===normalizePlayerName(fullName));
-      if(matches.length>1)throw new Error('Hay más de una ficha con el nombre "'+fullName+'" en Cuarta. Debes corregir los duplicados antes de finalizar.');
+      if(matches.length>1)throw new Error('Hay más de una ficha con el nombre "'+fullName+'" en el registro global. Debes resolver los duplicados antes de finalizar.');
       let player=matches[0];
       if(!player){
         const create=await fetch(SUPABASE_URL+"/rest/v1/players",{
           method:"POST",
           headers:{...headers,"Content-Type":"application/json",Prefer:"return=representation"},
-          body:JSON.stringify({full_name:fullName,category_id:2})
+          body:JSON.stringify({full_name:fullName,category_id:Number(t.categoryId)})
         });
         const body=await create.text();
         if(!create.ok){
@@ -1033,23 +1008,23 @@ async function resolveOctagonalPlayerMap(t){
   return players;
 }
 async function resolveAmericano12PlayerMap(t){
-  const params=new URLSearchParams({select:"id,full_name",category_id:"eq.2",order:"full_name.asc"});
+  const params=new URLSearchParams({select:"id,full_name",order:"full_name.asc"});
   const headers={apikey:SUPABASE_KEY,Authorization:"Bearer "+adminAccessToken};
   const response=await fetch(SUPABASE_URL+"/rest/v1/players?"+params.toString(),{headers});
-  if(!response.ok)throw new Error("No se pudo consultar el registro de Cuarta: "+await response.text());
+  if(!response.ok)throw new Error("No se pudo consultar el registro global de jugadores: "+await response.text());
   let players=await response.json();
   const playerMap={},usedIds=new Set();
   for(const team of t.teams){
     const names=splitTeamPlayers(team),ids=[];
     for(const fullName of names){
       const matches=players.filter(p=>normalizePlayerName(p.full_name)===normalizePlayerName(fullName));
-      if(matches.length>1)throw new Error('Hay más de una ficha con el nombre "'+fullName+'" en Cuarta. Debes corregir los duplicados antes de finalizar.');
+      if(matches.length>1)throw new Error('Hay más de una ficha con el nombre "'+fullName+'" en el registro global. Debes resolver los duplicados antes de finalizar.');
       let player=matches[0];
       if(!player){
         const create=await fetch(SUPABASE_URL+"/rest/v1/players",{
           method:"POST",
           headers:{...headers,"Content-Type":"application/json",Prefer:"return=representation"},
-          body:JSON.stringify({full_name:fullName,category_id:2})
+          body:JSON.stringify({full_name:fullName,category_id:Number(t.categoryId)})
         });
         const body=await create.text();
         if(!create.ok){
@@ -1082,59 +1057,35 @@ async function finalizePublishedChampionship(row,nameInput,button){
   const finalName=nameInput.value.trim();
   if(!finalName){window.alert("Escribe el nombre con el que se publicará el campeonato.");nameInput.focus();return;}
   if(!adminMode||!adminAccessToken){window.alert("Inicia sesión como administrador para finalizar el campeonato.");return;}
-  const t=row.tournament_data||{};
-  const isAmericano=t.format==="Americano (12d)";
-  let placements;
-  try{
-    if(String(t.categoryId||"")!=="2")throw new Error("Esta etapa solo está habilitada para campeonatos de Cuarta.");
-    placements=isAmericano?deriveAmericano12Placements(t):deriveOctagonalPlacements(t);
-  }catch(err){window.alert(err.message||String(err));return;}
-  const confirmation=window.prompt("ATENCIÓN: esta acción registra puntos reales e irreversibles en el ranking. Para continuar, escribe exactamente: SUMAR RANKING OFICIALES");
+  const t=row.tournament_data||{},isAmericano=t.format==="Americano (12d)";
+  let ranking,placements;
+  try{ranking=getChampionshipRanking(t);placements=isAmericano?deriveAmericano12Placements(t):deriveOctagonalPlacements(t);}
+  catch(err){window.alert(err.message||String(err));return;}
+  const confirmation=window.prompt("ATENCIÓN: esta acción registra puntos reales e irreversibles en "+ranking.name+". Para continuar, escribe exactamente: SUMAR RANKING OFICIALES");
   if(confirmation!=="SUMAR RANKING OFICIALES")return;
-  if(!window.confirm("Última confirmación: ¿el campeonato “"+finalName+"” es OFICIAL y sus resultados deben sumar al Ranking General Cuarta?"))return;
+  if(!window.confirm("Última confirmación: ¿el campeonato “"+finalName+"” es OFICIAL y sus resultados deben sumar al "+ranking.name+"?"))return;
   button.disabled=true;button.textContent="Identificando jugadores...";
   try{
     if(isAmericano)await resolveAmericano12PlayerMap(t);else await resolveOctagonalPlayerMap(t);
-    const saveResponse=await fetch(SUPABASE_URL+"/rest/v1/pfs_championships?id=eq."+encodeURIComponent(row.id),{
-      method:"PATCH",
-      headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+adminAccessToken,"Content-Type":"application/json",Prefer:"return=minimal"},
-      body:JSON.stringify({tournament_data:t})
-    });
+    const saveResponse=await fetch(SUPABASE_URL+"/rest/v1/pfs_championships?id=eq."+encodeURIComponent(row.id),{method:"PATCH",headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+adminAccessToken,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({tournament_data:t})});
     const saveBody=await saveResponse.text();
     if(!saveResponse.ok)throw new Error(saveBody||("No se pudieron guardar los resultados (HTTP "+saveResponse.status+")."));
     button.textContent="Finalizando...";
-    const response=await fetch(SUPABASE_URL+"/rest/v1/rpc/"+(isAmericano?"pfs_finalize_americano12":"pfs_finalize_octagonal"),{
-      method:"POST",
-      headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+adminAccessToken,"Content-Type":"application/json"},
-      body:JSON.stringify({p_championship_id:row.id,p_final_name:finalName,p_publication_section:"campeonatos",p_placements:placements})
-    });
-    const body=await response.text();
-    let result={};try{result=body?JSON.parse(body):{};}catch(_){}
+    const response=await fetch(SUPABASE_URL+"/rest/v1/rpc/"+(isAmericano?"pfs_finalize_americano12":"pfs_finalize_octagonal"),{method:"POST",headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+adminAccessToken,"Content-Type":"application/json"},body:JSON.stringify({p_championship_id:row.id,p_final_name:finalName,p_publication_section:"campeonatos",p_placements:placements})});
+    const body=await response.text();let result={};try{result=body?JSON.parse(body):{};}catch(_){}
     if(!response.ok)throw new Error(result.message||result.details||body||("Error HTTP "+response.status));
     if(!result.success)throw new Error(result.message||"Supabase no confirmó la finalización.");
-    let snapshotWarning = "";
+    let snapshotWarning="";
     if(!result.already_finalized){
       try{
-        const snapshotResponse=await fetch(SUPABASE_URL+"/rest/v1/rpc/pfs_update_ranking_snapshot",{
-          method:"POST",
-          headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+adminAccessToken,"Content-Type":"application/json"},
-          body:JSON.stringify({p_ranking:RANKING_NAME})
-        });
+        const snapshotResponse=await fetch(SUPABASE_URL+"/rest/v1/rpc/pfs_update_ranking_snapshot",{method:"POST",headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+adminAccessToken,"Content-Type":"application/json"},body:JSON.stringify({p_ranking:ranking.name})});
         if(!snapshotResponse.ok)throw new Error(await snapshotResponse.text());
-      }catch(snapshotError){
-        console.error("No se pudo guardar la fotografía del ranking:",snapshotError);
-        snapshotWarning="\n\nAtención: el campeonato se finalizó y los puntos se asignaron, pero no se pudo guardar la variación del ranking. "+(snapshotError.message||"");
-      }
+      }catch(snapshotError){console.error("No se pudo guardar la fotografía del ranking:",snapshotError);snapshotWarning="\n\nAtención: el campeonato se finalizó y los puntos se asignaron, pero no se pudo guardar la variación del ranking. "+(snapshotError.message||"");}
     }
-    await loadPublishedChampionships();
-    await loadRanking();
-    window.alert((result.already_finalized?"Este campeonato ya estaba finalizado; no se volvieron a sumar puntos.":"Campeonato finalizado. Los jugadores nuevos quedaron registrados en Cuarta y los puntos individuales ya están asignados.")+snapshotWarning);
-  }catch(err){
-    button.disabled=false;button.textContent="Finalizar campeonato y sumar puntos";
-    window.alert("No se pudo finalizar el campeonato: "+(err.message||String(err)));
-  }
+    await loadPublishedChampionships();await loadRanking();
+    window.alert((result.already_finalized?"Este campeonato ya estaba finalizado; no se volvieron a sumar puntos.":"Campeonato finalizado. Los jugadores quedaron registrados globalmente y los puntos individuales se asignaron al "+ranking.name+".")+snapshotWarning);
+  }catch(err){button.disabled=false;button.textContent="Finalizar campeonato y sumar puntos";window.alert("No se pudo finalizar el campeonato: "+(err.message||String(err)));}
 }
-
 async function deletePublishedChampionship(row,button){
   if(!adminMode||!adminAccessToken){window.alert("Inicia sesión como administrador para eliminar campeonatos.");return;}
   const name=row.name||"este campeonato";
