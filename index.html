@@ -1209,7 +1209,11 @@ async function deletePublishedChampionship(row,button){
   }
 }
 
+let publishedChampionshipLoadVersion=0;
 async function loadPublishedChampionships(){
+  const thisLoad=++publishedChampionshipLoadVersion;
+  const requestedHash=location.hash;
+  const requestedSelectedId=(requestedHash.match(/^#pfs-championship-([0-9a-f-]+)$/i)||[])[1]||null;
   const target=document.getElementById("pfs-public-championship-list");
   const adminTarget=document.getElementById("pfs-admin-championship-list");
   if(!target)return;
@@ -1223,8 +1227,10 @@ async function loadPublishedChampionships(){
     });
     if(!response.ok)throw new Error(await response.text());
     let rows=await response.json();
+    if(thisLoad!==publishedChampionshipLoadVersion)return;
     renderVenueNavigation(rows);
-    const venueRoute=getVenueRoute();
+    const venueMatch=requestedHash.match(/^#pfs-venue-(uss|espacio-padel)-(1|2|3)$/);
+    const venueRoute=venueMatch?{venue:venueMatch[1]==="uss"?"USS":"Espacio Padel",categoryId:Number(venueMatch[2])}:null;
     if(venueRoute){
       rows=rows.filter(row=>{
         const data=row.tournament_data||{};
@@ -1237,7 +1243,7 @@ async function loadPublishedChampionships(){
       });
     }
     // En la ficha individual, cargar exclusivamente el campeonato solicitado.
-    const selectedId=(location.hash.match(/^#pfs-championship-(.+)$/)||[])[1]||null;
+    const selectedId=requestedSelectedId;
     if(selectedId){
       rows=rows.filter(row=>String(row.id)===selectedId);
     }
@@ -1316,7 +1322,7 @@ async function loadPublishedChampionships(){
       const card=document.createElement("article");card.className="event";card.style.gridColumn="1/-1";card.id="pfs-championship-"+row.id;card.dataset.championshipStatus=row.status;
       const status=document.createElement("div");status.className="date";status.textContent=row.status==="finished"?"CAMPEONATO FINALIZADO":"CAMPEONATO EN VIVO";
       const championshipName=row.name||t.name||"Campeonato";
-      const selectedChampionshipId=(location.hash.match(/^#pfs-championship-(.+)$/)||[])[1]||null;
+      const selectedChampionshipId=requestedSelectedId;
       const isSelectedChampionship=selectedChampionshipId===String(row.id);
       const title=document.createElement("h3");
       if(isSelectedChampionship){title.textContent=championshipName;}
@@ -1522,8 +1528,8 @@ async function loadPublishedChampionships(){
         const empty=document.createElement("p");empty.className="history-meta";empty.textContent="No se encontró ese campeonato finalizado.";target.appendChild(empty);
       }
     }
-    if(location.hash.startsWith("#pfs-championship-")){
-      requestAnimationFrame(()=>document.getElementById(location.hash.slice(1))?.scrollIntoView({behavior:"smooth",block:"start"}));
+    if(requestedSelectedId && requestedHash===location.hash){
+      requestAnimationFrame(()=>document.getElementById("pfs-championship-"+requestedSelectedId)?.scrollIntoView({behavior:"smooth",block:"start"}));
     }
   }catch(err){
     target.replaceChildren();const msg=document.createElement("p");msg.className="history-meta";msg.textContent="No fue posible cargar campeonatos: "+(err.message||String(err));target.appendChild(msg);
