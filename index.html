@@ -217,6 +217,20 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:#
   </form>
 </div>
 <script>
+/* Diagnóstico visible: si ocurre un error de JavaScript, mostrarlo sin bloquear el resto de la página. */
+(function(){
+  function report(message){
+    let box=document.getElementById("pfs-runtime-error");
+    if(!box){
+      box=document.createElement("div");box.id="pfs-runtime-error";
+      box.style.cssText="position:fixed;left:12px;right:12px;bottom:12px;z-index:99999;background:#351b1b;color:#fff;border:1px solid #c64b4b;border-radius:10px;padding:12px;font:13px/1.45 system-ui;white-space:pre-wrap;max-height:35vh;overflow:auto";
+      document.body.appendChild(box);
+    }
+    box.textContent="Error al iniciar Padel Full Spirit: "+message;
+  }
+  window.addEventListener("error",function(event){report(event.message||"Error de JavaScript");});
+  window.addEventListener("unhandledrejection",function(event){report(event.reason&&event.reason.message?event.reason.message:String(event.reason||"Error de carga"));});
+})();
 let adminMode = false;
 let adminAccessToken = null;
 let pfsAdminUserId = null;
@@ -1521,10 +1535,11 @@ async function loadPublishedChampionships(){
 document.getElementById("pfs-refresh-championships").addEventListener("click",loadPublishedChampionships);
 document.getElementById("pfs-refresh-live").addEventListener("click",loadPublishedChampionships);
 
+/* Mostrar primero la sección solicitada; las consultas de datos se ejecutan después. */
+try{showPage();}catch(error){console.error("No fue posible mostrar la sección:",error);}
 try{renderVenueNavigation();}catch(error){console.error("No fue posible dibujar el menú de campeonatos:",error);}
 loadRanking();
 loadHistory();
 loadPublishedChampionships();
-showPage();
 </script>
 </body></html>
