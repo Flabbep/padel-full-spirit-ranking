@@ -1318,7 +1318,9 @@ async function loadPublishedChampionships(){
         const title=document.createElement("h3");title.textContent=row.name||t.name||"Campeonato";
         const help=document.createElement("p");help.className="history-meta";help.textContent="Modifica los games de cada partido y luego pulsa Guardar resultados. En las finales del Americano de 12 duplas puedes elegir la cancha 1, 2, 3, 4, 7 u 8.";
         const list=document.createElement("div");list.className="builder-panel";list.style.marginTop="12px";
+        let previousStage="";
         (t.matches||[]).forEach(m=>{
+          if(t.format==="Mundialito Octagonal"&&m.stage!==previousStage){previousStage=m.stage;const stageHeading=document.createElement("h4");stageHeading.className="knockout-title";stageHeading.textContent=m.stage==="Cuartos de final"?"PRIMERA RONDA · SORTEO INICIAL":m.stage.toUpperCase();list.appendChild(stageHeading);}
           const one=resolveBuilderSide(m.team1Ref,m.team1,t)||m.team1||"Por definir",two=resolveBuilderSide(m.team2Ref,m.team2,t)||m.team2||"Por definir";
           const line=document.createElement("div");line.className="builder-match";line.dataset.matchId=String(m.id);
           const a=document.createElement("div");a.className="side";a.textContent=one;
