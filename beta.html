@@ -248,7 +248,7 @@ footer{border-color:var(--line);color:#818b84}
         <label>Ranking al que suma puntos<select id="builder-ranking" required disabled><option value="">Primero selecciona categoría</option></select></label>
         <label>Canchas disponibles<input id="builder-courts" type="number" min="1" max="20" value="4"></label>
         <label>N° de canchas (ej.: 1-3-5-12)<input id="builder-court-numbers" type="text" value="1-2-3-4" placeholder="1-3-5-12" inputmode="numeric"></label>
-        <label>Duración de cada partido<select id="builder-duration"><option value="20">20 minutos</option><option value="25">25 minutos</option><option value="30">30 minutos</option><option value="0">Al set / sin límite</option></select></label>
+        <label>Duración de cada partido<select id="builder-duration"><option value="20">20 minutos</option><option value="25">25 minutos</option><option value="30">30 minutos</option><option value="40">40 minutos</option><option value="0">Al set / sin límite</option></select></label>
         <label>Modalidad seleccionada<input id="builder-format" readonly></label>
         <label id="builder-rounds-label" hidden>Partidos por dupla<input id="builder-rounds" type="number" min="1" max="15" value="5"></label>
         <label style="grid-column:1/-1">Duplas participantes<textarea id="builder-pairs" placeholder="Felipe Labbé / Nicolás Ortuzar&#10;Rodrigo Monsalve / Fabricio Arnalot&#10;Cristian Cataldo / Francisco Bertero"></textarea></label>
@@ -391,6 +391,13 @@ document.getElementById("championship-menu").addEventListener("click", event => 
   builderFormat = option.dataset.format;
   sessionStorage.setItem("pfs_selected_championship_format", builderFormat);
   document.getElementById("builder-format").value = builderFormat;
+  const durationControl=document.getElementById("builder-duration");
+  durationControl.disabled=builderFormat==="Mundialito Octagonal";
+  if(builderFormat==="Mundialito Octagonal"){
+    document.getElementById("builder-courts").value="4";
+    document.getElementById("builder-court-numbers").value="1-2-3-4";
+    durationControl.value="40";
+  }
   document.getElementById("builder-format-title").textContent = builderFormat;
   document.getElementById("championship-menu").hidden = true;
   document.getElementById("championship-builder").hidden = false;
@@ -543,7 +550,7 @@ function matchComplete(m,t){return isMundialito(t)?mwComplete(m):m.score1!==""&&
 function matchScoreText(m,t){
   if(!isMundialito(t))return String(m.score1)+" – "+String(m.score2);
   const base="Set 1 "+(m.set1a??"—")+"-"+(m.set1b??"—")+" · Set 2 "+(m.set2a??"—")+"-"+(m.set2b??"—");
-  return m.timeLimitReached?base+" · 40 min (sin tiebreak)":base+" · TB "+(m.tb1??"—")+"-"+(m.tb2??"—");
+  return m.timeLimitReached?base+(m.manualDecisionRequired&&Number(m.set1a)+Number(m.set2a)===Number(m.set1b)+Number(m.set2b)?" · 40 min · ganador definido manualmente":" · 40 min"):base+" · TB "+(m.tb1??"—")+"-"+(m.tb2??"—");
 }
 function calcBuilderStandings(teams,matches,group,tournament=builderTournament){
   const rows=teams.map(name=>({name,played:0,w:0,d:0,l:0,for:0,against:0,points:0}));
