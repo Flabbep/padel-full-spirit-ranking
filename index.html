@@ -117,7 +117,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:#
 <div class="wrap">
 <header class="top"><div class="brand"><img class="brand-logo" alt="Aquiles FS Padel" src="./assets/aquiles-fs-padel.jpg" loading="eager" decoding="async"><div><b>PADEL FULL SPIRIT</b><small>RANKING OFICIAL</small></div></div><div class="pill">Temporada 2026</div></header>
 <section class="hero"><div class="eyebrow">Compite · Suma · Asciende</div><h1>El ranking se gana<br><span>en la cancha.</span></h1><p>Sigue tu posición y revisa los resultados de Padel Full Spirit.</p></section>
-<div class="stats"><div class="stat"><strong id="playerCount">12</strong><small>Jugadores en ranking</small></div><div class="stat"><strong>02</strong><small>Categorías activas</small></div><div class="stat"><strong>2026</strong><small>Temporada</small></div></div>
+<div class="stats"><div class="stat"><strong id="playerCount">12</strong><small>Jugadores en ranking</small></div><div class="stat"><strong>03</strong><small>Categorías activas</small></div><div class="stat"><strong>2026</strong><small>Temporada</small></div></div>
 <section id="ranking-section"><div class="section-head"><div><h2>Ranking individual</h2><p>Los puntos se acumulan por jugador según cada competición.</p></div><div class="ranking-admin-actions"><button class="admin-entry public-mode" type="button" id="mode-toggle" aria-pressed="false">MODO PÚBLICO</button><button class="admin-entry admin-mode" type="button" id="admin-create-entry" hidden>CREAR CAMPEONATO</button></div></div>
 
 <section id="ranking-scoring-guide" aria-labelledby="ranking-scoring-title">
@@ -177,7 +177,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:#
         <label>Nombre del campeonato<input id="builder-name" value="" placeholder="Ej.: Americano 4ta · Martes"></label>
         <label>Fecha del campeonato<input id="builder-date" type="date" required></label>
         <label>Sede del campeonato<select id="builder-venue" required><option value="">Selecciona sede</option><option value="USS">USS</option><option value="Espacio Padel">Espacio Padel</option></select></label>
-        <label>Categoría<select id="builder-category" required><option value="">Selecciona categoría</option><option value="2">Cuarta</option><option value="1">Quinta</option></select></label>
+        <label>Categoría<select id="builder-category" required><option value="">Selecciona categoría</option><option value="2">Cuarta</option><option value="1">Quinta</option><option value="3">Mixto C</option></select></label>
         <label>Ranking al que suma puntos<select id="builder-ranking" required disabled><option value="">Primero selecciona categoría</option></select></label>
         <label>Canchas disponibles<input id="builder-courts" type="number" min="1" max="20" value="4"></label>
         <label>N° de canchas (ej.: 1-3-5-12)<input id="builder-court-numbers" type="text" value="1-2-3-4" placeholder="1-3-5-12" inputmode="numeric"></label>
@@ -265,7 +265,7 @@ function renderVenueNavigation(){
   const nav=document.getElementById("venue-nav");
   if(!nav)return;
   nav.replaceChildren();
-  const categories=[{id:1,name:"5ta Categoría"},{id:2,name:"4ta Categoría"}];
+  const categories=[{id:3,name:"Mixto C"},{id:1,name:"5ta Categoría"},{id:2,name:"4ta Categoría"}];
   [{slug:"uss",name:"USS"},{slug:"espacio-padel",name:"Espacio Padel"}].forEach(venue=>{
     const details=document.createElement("details");
     const summary=document.createElement("summary");summary.textContent=venue.name;details.appendChild(summary);
