@@ -146,7 +146,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:#
 <div class="scoring-footer">Padel Full Spirit – Compite, suma y escala en el ranking.</div>
 </section>
 
-<div class="tabs" id="tabs"><button class="tab active" data-cat="Todas">Todas</button><button class="tab" data-cat="Cuarta">Cuarta</button><button class="tab" data-cat="Quinta">Quinta</button><button class="tab" data-cat="Mixto C">Mixto C</button></div>
+<div class="tabs" id="tabs"><button class="tab active" data-cat="Todas">Todas</button><button class="tab" data-cat="Cuarta">Cuarta</button><button class="tab" data-cat="Quinta">Quinta</button></div>
 <div class="controls"><input id="search" type="search" placeholder="Buscar jugador..."><select id="sort"><option value="desc">Mayor puntaje</option><option value="asc">Menor puntaje</option><option value="name">Nombre A–Z</option></select></div>
 <div class="tablebox"><div class="table-scroll"><table><thead><tr><th>Pos.</th><th>Jugador</th><th>Categoría</th><th>Puntos</th><th>Variación</th></tr></thead><tbody id="ranking"></tbody></table></div></div>
 </section>
@@ -702,10 +702,10 @@ statusEl.style.cssText = "color:var(--muted);font-size:12px;margin:10px 0";
 document.querySelector(".tablebox").before(statusEl);
 
 async function loadRanking() {
-  statusEl.textContent = "Conectando con los tres rankings oficiales...";
+  statusEl.textContent = "Conectando con los rankings oficiales de Cuarta y Quinta...";
   const headers={apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY};
   try {
-    const rankingEntries=await Promise.all(Object.values(RANKINGS).map(async ranking=>{
+    const rankingEntries=await Promise.all(Object.values(RANKINGS).filter(ranking=>ranking.id!==3).map(async ranking=>{
       const params=new URLSearchParams({select:"ranking_id,ranking,player_id,jugador,categoria,puntos,torneos_jugados,posicion",ranking_id:"eq."+ranking.id,order:"posicion.asc"});
       const response=await fetch(SUPABASE_URL+"/rest/v1/general_ranking?"+params.toString(),{headers});
       if(!response.ok)throw new Error("No se pudo cargar "+ranking.name+": "+await response.text());
@@ -725,7 +725,7 @@ async function loadRanking() {
     }));
     players=rankingEntries.flat();
     document.getElementById("playerCount").textContent=players.length;
-    statusEl.textContent=players.length?"Tres rankings oficiales conectados · Cuarta, Quinta y Mixto C":"La conexión funciona, pero todavía no hay jugadores cargados en los rankings oficiales.";
+    statusEl.textContent=players.length?"Dos rankings oficiales conectados · Cuarta y Quinta":"La conexión funciona, pero todavía no hay jugadores cargados en los rankings oficiales.";
     render();
   }catch(error){
     console.error("Error al cargar rankings:",error);
