@@ -625,8 +625,8 @@ function loadExistingSwissChampionship(){
   const raw=[
     [0,2,5,4],[0,3,3,5],[3,1,6,7],[5,6,3,6],
     [4,7,4,6],[0,7,3,5],[4,5,1,6],[5,1,5,2],
-    [2,7,6,4],[6,1,6,4],[2,3,7,6],[4,6,1,6],
-    [0,6,1,6],[5,7,6,1],[2,1,6,2],[4,3,6,3]
+    [2,7,4,6],[6,1,6,4],[2,3,7,6],[4,6,1,6],
+    [0,6,1,6],[5,7,6,1],[2,1,2,6],[4,3,3,6]
   ];
   const matches=raw.map((r,i)=>({id:i+1,stage:"Fase de grupos",group:"Sistema Suizo",round:"Resultados registrados",team1:teams[r[0]],team2:teams[r[1]],score1:String(r[2]),score2:String(r[3]),court:"Por confirmar · canchas 3, 4, 5 y 6"}));
   builderTournament={
