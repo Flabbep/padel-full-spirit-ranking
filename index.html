@@ -435,7 +435,11 @@ function buildFixture(format,teams,courtNumbers,maxRounds){
     addWorldCupMatch("Finales","Copa de Plata","Final Copa de Plata",{loserOf:goldSemi1},{loserOf:goldSemi2});
     addWorldCupMatch("Finales","Copa de Bronce","Final Copa de Bronce",{winnerOf:lowerSemi1},{winnerOf:lowerSemi2});
     addWorldCupMatch("Finales","Copa de Mimbre","Final Copa de Mimbre",{loserOf:lowerSemi1},{loserOf:lowerSemi2});
-  } else if(format==="Cuadrangular Mundialito"||format==="Mundialito Hexagonal"||format==="Hexagonal"){
+  } else if(format==="Mundialito Hexagonal"){
+    // Mundialito Hexagonal: 6 duplas, 3 rondas parciales del todos-contra-todos = 9 partidos; cada dupla juega 3 veces.
+    const rounds=makeRounds(teams).slice(0,3);
+    rounds.forEach((round,ri)=>round.forEach((pair,mi)=>matches.push({id:id++,stage:"Fase de grupos",group:"General",round:"Ronda "+(ri+1),team1:pair[0],team2:pair[1],court:courtNumbers[mi%courtNumbers.length],score1:"",score2:"",set1a:"",set1b:"",set2a:"",set2b:"",tb1:"",tb2:"",timeLimitReached:false,manualWinner:"",manualDecisionRequired:false})));
+  } else if(format==="Cuadrangular Mundialito"||format==="Hexagonal"){
     addRounds("General",teams);
   } else if(format==="Octagonal"){
     addRounds("Grupo A",teams.slice(0,4)); addRounds("Grupo B",teams.slice(4,8));
@@ -1107,10 +1111,14 @@ function deriveMundialitoOctagonalPlacements(t){
 function deriveHexagonalPlacements(t){
   const matches=Array.isArray(t.matches)?t.matches:[];
   const teams=Array.isArray(t.teams)?t.teams:[];
-  if(!["Hexagonal","Mundialito Hexagonal"].includes(t.format)||teams.length!==6||matches.length!==15)throw new Error("Esta finalización requiere un Hexagonal de 6 duplas y 15 partidos.");
-  if(matches.some(m=>m.stage!=="Fase de grupos"||!matchComplete(m,t)))throw new Error("Faltan resultados. Completa y guarda los 15 partidos del hexagonal.");
+  const isWorldHex=t.format==="Mundialito Hexagonal";
+  const expectedMatches=isWorldHex?9:15,expectedPlayed=isWorldHex?3:5;
+  if(!["Hexagonal","Mundialito Hexagonal"].includes(t.format)||teams.length!==6||matches.length!==expectedMatches)throw new Error(isWorldHex?"El Mundialito Hexagonal requiere 6 duplas y 9 partidos (3 por dupla).":"El Hexagonal tradicional requiere 6 duplas y 15 partidos.");
+  if(matches.some(m=>m.stage!=="Fase de grupos"||m.group!=="General"||!matchComplete(m,t)))throw new Error("Faltan resultados. Completa y guarda los "+expectedMatches+" partidos del "+(isWorldHex?"Mundialito Hexagonal":"Hexagonal")+".");
+  const opponents=new Map(teams.map(team=>[team,new Set()]));
+  for(const m of matches){if(!opponents.has(m.team1)||!opponents.has(m.team2)||m.team1===m.team2||opponents.get(m.team1).has(m.team2))throw new Error("Hay cruces inválidos o repetidos en el hexagonal.");opponents.get(m.team1).add(m.team2);opponents.get(m.team2).add(m.team1);}
   const standings=calcBuilderStandings(teams,matches,"General",t);
-  if(standings.length!==6||standings.some(x=>x.played!==5))throw new Error("Cada dupla debe completar sus 5 partidos antes de finalizar.");
+  if(standings.length!==6||standings.some(x=>x.played!==expectedPlayed))throw new Error("Cada dupla debe completar sus "+expectedPlayed+" partidos antes de finalizar.");
   return standings.map((item,index)=>({team:item.name,placement:index+1}));
 }
 
@@ -1467,7 +1475,7 @@ async function loadPublishedChampionships(){
               const placements=t.format==="Sistema Suizo"?deriveSwissPlacements(t):t.format==="Americano (12d)"?deriveAmericano12Placements(t):(t.format==="Hexagonal"||t.format==="Mundialito Hexagonal")?deriveHexagonalPlacements(t):t.format==="Cuadrangular Mundialito"?deriveMundialitoPlacements(t):deriveOctagonalPlacements(t);
               const lines=placements.sort((a,b)=>a.placement-b.placement).map(item=>{
                 const names=splitTeamPlayers(item.team);
-                const points=item.placement===1?5:item.placement===2?3:item.placement===3?2:(t.format==="Cuadrangular Mundialito"?false:t.format==="Americano (12d)"?item.placement<=8:(t.format==="Hexagonal"||t.format==="Mundialito Hexagonal")?item.placement===4:item.placement<=6)?1:0;
+                const points=item.placement===1?5:item.placement===2?3:item.placement===3?2:(t.format==="Cuadrangular Mundialito"?false:t.format==="Americano (12d)"?item.placement<=8:t.format==="Mundialito Hexagonal"?false:t.format==="Hexagonal"?item.placement===4:item.placement<=6)?1:0;
                 return item.placement+".º · "+item.team+" · "+names.join(" y ")+" · "+points+" puntos por jugador";
               });
               window.alert("SIMULACIÓN COMPLETADA · NO SE GUARDÓ NADA\\n\\n"+lines.join("\\n")+"\\n\\nLa simulación no crea jugadores ni modifica el ranking o el campeonato.");
