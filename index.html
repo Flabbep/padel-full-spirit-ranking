@@ -173,6 +173,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:#
   <div class="championship-menu" id="championship-menu">
     <button type="button" class="championship-option" data-format="Cuadrangular Mundialito">Cuadrangular Mundialito</button>
     <button type="button" class="championship-option" data-format="Mundialito Octagonal">Mundialito Octagonal</button>
+     <button type="button" class="championship-option" data-format="Mundialito Hexagonal">Mundialito Hexagonal</button>
     <button type="button" class="championship-option" data-format="Hexagonal">Hexagonal</button>
     <button type="button" class="championship-option" data-format="Octagonal">Octagonal</button>
     <button type="button" class="championship-option" data-format="Americano (12d)">Americano (12d)</button>
@@ -338,7 +339,7 @@ document.getElementById("championship-menu").addEventListener("click", event => 
   sessionStorage.setItem("pfs_selected_championship_format", builderFormat);
   document.getElementById("builder-format").value = builderFormat;
   const durationControl=document.getElementById("builder-duration");
-  durationControl.disabled=builderFormat==="Mundialito Octagonal";
+  durationControl.disabled=["Mundialito Octagonal","Mundialito Hexagonal"].includes(builderFormat);
   if(builderFormat==="Mundialito Octagonal"){
     document.getElementById("builder-courts").value="4";
     document.getElementById("builder-court-numbers").value="1-2-3-4";
@@ -350,7 +351,7 @@ document.getElementById("championship-menu").addEventListener("click", event => 
   document.getElementById("championship-builder").hidden = false;
   document.getElementById("builder-output").hidden = true;
   document.getElementById("builder-error").textContent = "";
-  const counts = {"Cuadrangular Mundialito":4,"Mundialito Octagonal":8,"Hexagonal":6,"Octagonal":8,"Americano (12d)":12,"Americano (16d)":16};
+  const counts = {"Cuadrangular Mundialito":4,"Mundialito Octagonal":8,"Mundialito Hexagonal":6,"Hexagonal":6,"Octagonal":8,"Americano (12d)":12,"Americano (16d)":16};
   const n = counts[builderFormat];
   document.getElementById("builder-rounds-label").hidden = builderFormat !== "Sistema Suizo";
   document.getElementById("builder-format-help").textContent = builderFormat === "Rey de la cancha"
@@ -359,7 +360,9 @@ document.getElementById("championship-menu").addEventListener("click", event => 
       ? "Pega entre 4 y 16 duplas (siempre número par) y define cuántos partidos jugará cada dupla. Los cruces se generan ronda a ronda según la tabla y no se repiten rivales."
       : builderFormat === "Mundialito Octagonal"
         ? "Ingresa exactamente 8 duplas. Se jugarán cuartos de final, semifinales de clasificación y finales de las copas Oro, Plata, Bronce y Mimbre, utilizando las 4 canchas."
-        : "Pega exactamente " + n + " duplas, una por línea. Escribe los dos nombres separados por /, guion o coma.";
+        : builderFormat === "Mundialito Hexagonal"
+          ? "Ingresa exactamente 6 duplas. Todas juegan contra todas: 15 partidos en total, con dos sets a 5 games y control de 40 minutos. Puntuación: 5, 3, 2, 1, 0 y 0."
+          : "Pega exactamente " + n + " duplas, una por línea. Escribe los dos nombres separados por /, guion o coma.";
 });
 const rankingOptionsByCategory={
   "1":[{id:2,name:"Ranking General Quinta"}],
@@ -433,7 +436,7 @@ function buildFixture(format,teams,courtNumbers,maxRounds){
     addWorldCupMatch("Finales","Copa de Plata","Final Copa de Plata",{loserOf:goldSemi1},{loserOf:goldSemi2});
     addWorldCupMatch("Finales","Copa de Bronce","Final Copa de Bronce",{winnerOf:lowerSemi1},{winnerOf:lowerSemi2});
     addWorldCupMatch("Finales","Copa de Mimbre","Final Copa de Mimbre",{loserOf:lowerSemi1},{loserOf:lowerSemi2});
-  } else if(format==="Cuadrangular Mundialito"||format==="Hexagonal"){
+  } else if(format==="Cuadrangular Mundialito"||format==="Mundialito Hexagonal"||format==="Hexagonal"){
     addRounds("General",teams);
   } else if(format==="Octagonal"){
     addRounds("Grupo A",teams.slice(0,4)); addRounds("Grupo B",teams.slice(4,8));
@@ -678,7 +681,7 @@ function generateBuilderTournament(randomDraw=false){
   if(!["USS","Espacio Padel"].includes(venue)){error.textContent="Selecciona la sede donde se realizará el campeonato.";return;}
   if(!categoryId||!rankingId){error.textContent="Selecciona la categoría y el ranking correspondiente.";return;}
   if(randomDraw){for(let i=pairs.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pairs[i],pairs[j]]=[pairs[j],pairs[i]];}document.getElementById("builder-pairs").value=pairs.join("\n");}
-  builderTournament={name:document.getElementById("builder-name").value.trim()||"Nuevo campeonato",format,championshipDate,venue,categoryId,rankingId,teams:pairs,courts,courtNumbers:courtNumbers.map(Number),duration:format==="Mundialito Octagonal"?40:Number(document.getElementById("builder-duration").value),maxRounds:format==="Sistema Suizo"?matchesPerTeam:null,matchesPerTeam:format==="Sistema Suizo"?matchesPerTeam:null,matches:buildFixture(format,pairs,courtNumbers.map(Number),format==="Sistema Suizo"?matchesPerTeam:null)};
+  builderTournament={name:document.getElementById("builder-name").value.trim()||"Nuevo campeonato",format,championshipDate,venue,categoryId,rankingId,teams:pairs,courts,courtNumbers:courtNumbers.map(Number),duration:["Mundialito Octagonal","Mundialito Hexagonal"].includes(format)?40:Number(document.getElementById("builder-duration").value),maxRounds:format==="Sistema Suizo"?matchesPerTeam:null,matchesPerTeam:format==="Sistema Suizo"?matchesPerTeam:null,matches:buildFixture(format,pairs,courtNumbers.map(Number),format==="Sistema Suizo"?matchesPerTeam:null)};
   error.textContent=randomDraw?"Sorteo aleatorio realizado. Los cuatro cruces iniciales quedaron definidos al azar.":"";
   const publishTop=document.getElementById("builder-publish-top");if(publishTop)publishTop.disabled=false;renderBuilderTournament();
 }
@@ -1097,7 +1100,7 @@ function deriveMundialitoOctagonalPlacements(t){
 function deriveHexagonalPlacements(t){
   const matches=Array.isArray(t.matches)?t.matches:[];
   const teams=Array.isArray(t.teams)?t.teams:[];
-  if(t.format!=="Hexagonal"||teams.length!==6||matches.length!==15)throw new Error("Esta finalización requiere un Hexagonal de 6 duplas y 15 partidos.");
+  if(!["Hexagonal","Mundialito Hexagonal"].includes(t.format)||teams.length!==6||matches.length!==15)throw new Error("Esta finalización requiere un Hexagonal de 6 duplas y 15 partidos.");
   if(matches.some(m=>m.stage!=="Fase de grupos"||!matchComplete(m,t)))throw new Error("Faltan resultados. Completa y guarda los 15 partidos del hexagonal.");
   const standings=calcBuilderStandings(teams,matches,"General",t);
   if(standings.length!==6||standings.some(x=>x.played!==5))throw new Error("Cada dupla debe completar sus 5 partidos antes de finalizar.");
@@ -1288,7 +1291,7 @@ async function finalizePublishedChampionship(row,nameInput,button){
   const finalName=nameInput.value.trim();
   if(!finalName){window.alert("Escribe el nombre con el que se publicará el campeonato.");nameInput.focus();return;}
   if(!adminMode||!adminAccessToken){window.alert("Inicia sesión como administrador para finalizar el campeonato.");return;}
-  const t=row.tournament_data||{},isAmericano=t.format==="Americano (12d)",isHexagonal=t.format==="Hexagonal",isSwiss=t.format==="Sistema Suizo",isMundialito=t.format==="Cuadrangular Mundialito",isMundialitoOctagonal=t.format==="Mundialito Octagonal";
+  const t=row.tournament_data||{},isAmericano=t.format==="Americano (12d)",isHexagonal=["Hexagonal","Mundialito Hexagonal"].includes(t.format),isSwiss=t.format==="Sistema Suizo",isMundialito=t.format==="Cuadrangular Mundialito",isMundialitoOctagonal=t.format==="Mundialito Octagonal";
   let ranking,placements;
   try{ranking=getChampionshipRanking(t);placements=isSwiss?deriveSwissPlacements(t):isAmericano?deriveAmericano12Placements(t):isHexagonal?deriveHexagonalPlacements(t):isMundialito?deriveMundialitoPlacements(t):isMundialitoOctagonal?deriveMundialitoOctagonalPlacements(t):deriveOctagonalPlacements(t);}
   catch(err){window.alert(err.message||String(err));return;}
@@ -1442,7 +1445,7 @@ async function loadPublishedChampionships(){
         }
         card.append(label,title,help,list);
         card.appendChild(save);
-        if(row.status!=="finished" && ["1","2","3"].includes(String(t.categoryId||"")) && (t.format==="Octagonal"||t.format==="Sistema Suizo"||t.format==="Americano (12d)"||t.format==="Hexagonal"||t.format==="Cuadrangular Mundialito")){
+        if(row.status!=="finished" && ["1","2","3"].includes(String(t.categoryId||"")) && (t.format==="Octagonal"||t.format==="Sistema Suizo"||t.format==="Americano (12d)"||t.format==="Hexagonal"||t.format==="Mundialito Hexagonal"||t.format==="Cuadrangular Mundialito")){
           const finishBox=document.createElement("div");finishBox.className="builder-panel";finishBox.style.marginTop="12px";
           const finishTitle=document.createElement("h4");finishTitle.textContent="FINALIZACIÓN · RANKING INDIVIDUAL";finishTitle.style.color="var(--gold2)";finishTitle.style.margin="0 0 10px";
           const intro=document.createElement("p");intro.className="history-meta";intro.textContent="Categoría: "+getChampionshipCategoryName(t)+". Al finalizar, el sistema buscará automáticamente a cada jugador de forma global. Si no existe, creará su ficha y lo asociará a este campeonato antes de asignar los puntos al ranking seleccionado.";
@@ -1450,14 +1453,14 @@ async function loadPublishedChampionships(){
           const finalLabel=document.createElement("label");finalLabel.textContent="Nombre oficial del campeonato";
           const finalName=document.createElement("input");finalName.type="text";finalName.value=row.name||t.name||"";finalName.placeholder="Ej.: Campeonato Cuarta · fecha";
           finalName.style.width="100%";finalName.style.marginTop="6px";finalLabel.appendChild(finalName);finishBox.appendChild(finalLabel);
-          const finishHelp=document.createElement("p");finishHelp.className="history-meta";finishHelp.textContent=t.format==="Cuadrangular Mundialito"?"Se comprobarán los 6 partidos, las 4 posiciones y los 8 jugadores. Puntos: 1.º 5 · 2.º 3 · 3.º 2 · 4.º 0.":t.format==="Americano (12d)"?"Se comprobarán los 30 resultados, las 12 duplas y los 24 jugadores. Puntos: 1.º 5 · 2.º 3 · 3.º 2 · 4.º al 8.º 1 · 9.º al 12.º 0.":t.format==="Hexagonal"?"Se comprobarán los 15 partidos, las 6 posiciones y los 12 jugadores. Puntos: 1.º 5 · 2.º 3 · 3.º 2 · 4.º 1 · 5.º y 6.º 0.":t.format==="Sistema Suizo"?"Se comprobarán los 16 resultados, las 8 posiciones por tabla suiza y los 16 jugadores. Puntos: 1.º 5 · 2.º 3 · 3.º 2 · 4.º al 6.º 1 · 7.º y 8.º 0.":"Se comprobarán los 20 resultados y las 8 posiciones. Los 16 jugadores se identificarán por los nombres escritos en cada dupla. Puntos: 1.º 5 · 2.º 3 · 3.º 2 · 4.º al 6.º 1 · 7.º y 8.º 0.";finishBox.appendChild(finishHelp);
+          const finishHelp=document.createElement("p");finishHelp.className="history-meta";finishHelp.textContent=t.format==="Cuadrangular Mundialito"?"Se comprobarán los 6 partidos, las 4 posiciones y los 8 jugadores. Puntos: 1.º 5 · 2.º 3 · 3.º 2 · 4.º 0.":t.format==="Americano (12d)"?"Se comprobarán los 30 resultados, las 12 duplas y los 24 jugadores. Puntos: 1.º 5 · 2.º 3 · 3.º 2 · 4.º al 8.º 1 · 9.º al 12.º 0.":(t.format==="Hexagonal"||t.format==="Mundialito Hexagonal")?"Se comprobarán los 15 partidos, las 6 posiciones y los 12 jugadores. Puntos: 1.º 5 · 2.º 3 · 3.º 2 · 4.º 1 · 5.º y 6.º 0.":t.format==="Sistema Suizo"?"Se comprobarán los 16 resultados, las 8 posiciones por tabla suiza y los 16 jugadores. Puntos: 1.º 5 · 2.º 3 · 3.º 2 · 4.º al 6.º 1 · 7.º y 8.º 0.":"Se comprobarán los 20 resultados y las 8 posiciones. Los 16 jugadores se identificarán por los nombres escritos en cada dupla. Puntos: 1.º 5 · 2.º 3 · 3.º 2 · 4.º al 6.º 1 · 7.º y 8.º 0.";finishBox.appendChild(finishHelp);
           const simulate=document.createElement("button");simulate.type="button";simulate.className="builder-btn";simulate.textContent="Simular finalización · SIN sumar puntos";
           simulate.addEventListener("click",()=>{
             try{
-              const placements=t.format==="Sistema Suizo"?deriveSwissPlacements(t):t.format==="Americano (12d)"?deriveAmericano12Placements(t):t.format==="Hexagonal"?deriveHexagonalPlacements(t):t.format==="Cuadrangular Mundialito"?deriveMundialitoPlacements(t):deriveOctagonalPlacements(t);
+              const placements=t.format==="Sistema Suizo"?deriveSwissPlacements(t):t.format==="Americano (12d)"?deriveAmericano12Placements(t):(t.format==="Hexagonal"||t.format==="Mundialito Hexagonal")?deriveHexagonalPlacements(t):t.format==="Cuadrangular Mundialito"?deriveMundialitoPlacements(t):deriveOctagonalPlacements(t);
               const lines=placements.sort((a,b)=>a.placement-b.placement).map(item=>{
                 const names=splitTeamPlayers(item.team);
-                const points=item.placement===1?5:item.placement===2?3:item.placement===3?2:(t.format==="Cuadrangular Mundialito"?false:t.format==="Americano (12d)"?item.placement<=8:t.format==="Hexagonal"?item.placement===4:item.placement<=6)?1:0;
+                const points=item.placement===1?5:item.placement===2?3:item.placement===3?2:(t.format==="Cuadrangular Mundialito"?false:t.format==="Americano (12d)"?item.placement<=8:(t.format==="Hexagonal"||t.format==="Mundialito Hexagonal")?item.placement===4:item.placement<=6)?1:0;
                 return item.placement+".º · "+item.team+" · "+names.join(" y ")+" · "+points+" puntos por jugador";
               });
               window.alert("SIMULACIÓN COMPLETADA · NO SE GUARDÓ NADA\\n\\n"+lines.join("\\n")+"\\n\\nLa simulación no crea jugadores ni modifica el ranking o el campeonato.");
