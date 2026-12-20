@@ -200,7 +200,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:#
         <label id="builder-rounds-label" hidden>Partidos por dupla<input id="builder-rounds" type="number" min="1" max="15" value="5"></label>
         <label style="grid-column:1/-1">Duplas participantes<textarea id="builder-pairs" placeholder="Felipe Labbé / Nicolás Ortuzar&#10;Rodrigo Monsalve / Fabricio Arnalot&#10;Cristian Cataldo / Francisco Bertero"></textarea></label>
       </div>
-      <div class="builder-actions"><button class="builder-btn" id="builder-back">Volver a modalidades</button><button class="builder-btn" id="builder-random-draw" type="button" hidden>Sorteo aleatorio</button><button class="builder-btn primary" id="builder-generate">Generar partidos y tablas</button><button class="builder-btn publish-visible" id="builder-publish-top" type="button" disabled>Publicar campeonato</button></div><p class="builder-muted" style="margin:8px 0 0">Al publicar, el campeonato quedará disponible en la sección pública de campeonatos en vivo.</p>
+      <div class="builder-actions"><button class="builder-btn" id="builder-back">Volver a modalidades</button><button class="builder-btn" id="builder-random-draw" type="button">🎲 Aleatorizar duplas</button><button class="builder-btn primary" id="builder-generate">Generar partidos y tablas</button><button class="builder-btn publish-visible" id="builder-publish-top" type="button" disabled>Publicar campeonato</button></div><p class="builder-muted" style="margin:8px 0 0">Al publicar, el campeonato quedará disponible en la sección pública de campeonatos en vivo.</p>
       <div id="builder-error" class="builder-error" role="alert"></div>
     </div>
     <div id="builder-output" hidden></div>
@@ -346,7 +346,6 @@ document.getElementById("championship-menu").addEventListener("click", event => 
     durationControl.value="40";
   }
   document.getElementById("builder-format-title").textContent = builderFormat;
-  const randomDrawButton=document.getElementById("builder-random-draw");if(randomDrawButton)randomDrawButton.hidden=builderFormat!=="Mundialito Octagonal";
   document.getElementById("championship-menu").hidden = true;
   document.getElementById("championship-builder").hidden = false;
   document.getElementById("builder-output").hidden = true;
@@ -661,7 +660,7 @@ function loadExistingSwissChampionship(){
 }
 document.getElementById("import-existing-swiss").addEventListener("click",loadExistingSwissChampionship);
 function escapeBuilder(value){return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
-function generateBuilderTournament(randomDraw=false){
+function generateBuilderTournament(){
   const format=builderFormat, pairs=parseBuilderPairs(document.getElementById("builder-pairs").value);
   const expected={"Cuadrangular Mundialito":4,"Mundialito Octagonal":8,"Hexagonal":6,"Octagonal":8,"Americano (12d)":12,"Americano (16d)":16};
   const error=document.getElementById("builder-error");
@@ -680,13 +679,21 @@ function generateBuilderTournament(randomDraw=false){
   if(!championshipDate){error.textContent="Selecciona la fecha del campeonato.";return;}
   if(!["USS","Espacio Padel"].includes(venue)){error.textContent="Selecciona la sede donde se realizará el campeonato.";return;}
   if(!categoryId||!rankingId){error.textContent="Selecciona la categoría y el ranking correspondiente.";return;}
-  if(randomDraw){for(let i=pairs.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pairs[i],pairs[j]]=[pairs[j],pairs[i]];}document.getElementById("builder-pairs").value=pairs.join("\n");}
   builderTournament={name:document.getElementById("builder-name").value.trim()||"Nuevo campeonato",format,championshipDate,venue,categoryId,rankingId,teams:pairs,courts,courtNumbers:courtNumbers.map(Number),duration:["Mundialito Octagonal","Mundialito Hexagonal"].includes(format)?40:Number(document.getElementById("builder-duration").value),maxRounds:format==="Sistema Suizo"?matchesPerTeam:null,matchesPerTeam:format==="Sistema Suizo"?matchesPerTeam:null,matches:buildFixture(format,pairs,courtNumbers.map(Number),format==="Sistema Suizo"?matchesPerTeam:null)};
-  error.textContent=randomDraw?"Sorteo aleatorio realizado. Los cuatro cruces iniciales quedaron definidos al azar.":"";
+  error.textContent="";
   const publishTop=document.getElementById("builder-publish-top");if(publishTop)publishTop.disabled=false;renderBuilderTournament();
 }
-document.getElementById("builder-generate").addEventListener("click",()=>generateBuilderTournament(false));
-document.getElementById("builder-random-draw").addEventListener("click",()=>generateBuilderTournament(true));
+function shuffleBuilderPairs(){
+  const input=document.getElementById("builder-pairs");
+  const pairs=parseBuilderPairs(input.value);
+  const error=document.getElementById("builder-error");
+  if(pairs.length<2){error.textContent="Ingresa al menos dos duplas antes de aleatorizar.";return;}
+  for(let i=pairs.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pairs[i],pairs[j]]=[pairs[j],pairs[i]];}
+  input.value=pairs.join("\\n");
+  error.textContent="Duplas mezcladas aleatoriamente. Cuando estés conforme, presiona «Generar partidos y tablas».";
+}
+document.getElementById("builder-generate").addEventListener("click",generateBuilderTournament);
+document.getElementById("builder-random-draw").addEventListener("click",shuffleBuilderPairs);
 
 const SUPABASE_URL = "https://zrboulsuligvibvbzizp.supabase.co";
 const SUPABASE_KEY = "sb_publishable_ZQ75uL_5NpQ9ZjjPd8di6Q_5RhgES9f";
