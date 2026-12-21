@@ -1783,7 +1783,7 @@ async function loadGallery(){
     ]);
     if(!photosResponse.ok)throw new Error(await photosResponse.text());
     if(!championshipsResponse.ok)throw new Error(await championshipsResponse.text());
-    const photos=await photosResponse.json(),championships=await championshipsResponse.json();
+    const photos=await photosResponse.json(),championships=(await championshipsResponse.json()).filter(row=>!String(row.name||"").toLowerCase().includes("prueba"));
     const byId=new Map(championships.map(row=>[String(row.id),row]));
     championships.sort((a,b)=>String((b.tournament_data||{}).championshipDate||"").localeCompare(String((a.tournament_data||{}).championshipDate||""))||String(b.published_at||"").localeCompare(String(a.published_at||"")));
     if(select){
