@@ -114,6 +114,17 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:#
 #ranking-scoring-guide .scoring-footer{margin-top:18px;padding-top:14px;border-top:1px solid var(--line);color:var(--gold2);font-weight:700}
 @media(max-width:650px){#ranking-scoring-guide{padding:16px;margin:18px 0 22px}#ranking-scoring-guide h3{font-size:18px}}
 
+
+.gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-top:14px}
+.gallery-photo{background:#111315;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.gallery-photo img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#090a0b}
+.gallery-photo p{padding:9px 11px;margin:0;color:var(--muted);font-size:11px}
+.gallery-championship{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.gallery-championship h3{margin:5px 0;color:var(--gold2);font-size:17px}
+.gallery-championship .gallery-meta{color:var(--muted);font-size:12px}
+#gallery-files{padding:10px;background:#101214;border:1px solid var(--line);border-radius:8px;color:var(--white)}
+@media(max-width:650px){.gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.gallery-photo img{aspect-ratio:1/1}}
+
 </style>
 </head>
 <body>
@@ -121,6 +132,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:#
   <div class="side-brand">RANKING FULL SPIRIT</div>
   <a href="#ranking-section" data-page="ranking">Ranking general</a>
   <a href="#campeonatos-en-curso" data-page="live">Campeonatos en curso</a>
+  <a href="#galeria-fotos" data-page="gallery">Galería de fotos</a>
   <a href="#crear-campeonato" data-page="crear" id="create-nav-link" hidden>Crear campeonato</a>
   <details open>
     <summary>Campeonatos</summary>
@@ -220,6 +232,22 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:#
   <div id="pfs-public-championship-list" class="events"><p class="history-meta">Cargando campeonatos...</p></div>
 </section>
 </section>
+<section id="gallery-page" hidden>
+  <div class="section-head"><div><div class="eyebrow">PADEL FULL SPIRIT · MOMENTOS</div><h2>Galería de fotos</h2><p>Revive cada campeonato. Las fotos se ordenan por la fecha en que se jugó, no por el día en que fueron subidas.</p></div></div>
+  <div id="gallery-admin-panel" class="builder-panel" hidden>
+    <div class="date">PANEL DE ADMINISTRACIÓN</div><h3>Subir fotos de un campeonato</h3>
+    <p class="builder-muted">Primero selecciona el campeonato correspondiente y luego elige una o varias fotos desde tu celular.</p>
+    <div class="builder-form">
+      <label style="grid-column:1/-1">¿A qué campeonato corresponden?<select id="gallery-championship-select"><option value="">Cargando campeonatos...</option></select></label>
+      <label style="grid-column:1/-1">Fotos del campeonato<input id="gallery-files" type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple></label>
+      <label style="grid-column:1/-1">Descripción (opcional)<input id="gallery-caption" type="text" placeholder="Ej.: Primer lugar, segundo lugar, podio grupal..."></label>
+    </div>
+    <div class="builder-actions"><button class="builder-btn primary" id="gallery-upload-button" type="button">Subir fotos seleccionadas</button></div>
+    <p class="builder-error" id="gallery-upload-status" role="status"></p>
+    <p class="admin-note">Se aceptan imágenes JPG, PNG, WebP y AVIF de hasta 50 MB cada una. La fecha de subida se guarda por separado de la fecha del campeonato.</p>
+  </div>
+  <div id="gallery-content" class="history-list"><p class="history-meta">Cargando galería...</p></div>
+</section>
 <footer><span>PADEL FULL SPIRIT · RANKING INDIVIDUAL</span><span>Ranking oficial conectado a Supabase · Padel Full Spirit.</span></footer>
 </div>
 <div class="admin-auth-backdrop" id="admin-auth-modal" role="dialog" aria-modal="true" aria-labelledby="admin-auth-title">
@@ -263,6 +291,7 @@ function updateModeUI() {
     toggle.setAttribute("aria-pressed",String(adminMode));
   }
   if(createLink) createLink.hidden=!adminMode;
+  const galleryAdmin=document.getElementById("gallery-admin-panel");if(galleryAdmin)galleryAdmin.hidden=!adminMode;
 }
 function normalizeVenue(value){
   const v=String(value||"").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
@@ -298,6 +327,7 @@ function showPage() {
   const venueRoute = getVenueRoute();
   const isAmericano = location.hash === "#americanos-martes-epadel" || isPublishedChampionship || !!venueRoute;
   const isLivePage = location.hash === "#campeonatos-en-curso";
+  const isGalleryPage = location.hash === "#galeria-fotos";
   const isCreateChampionship = location.hash === "#crear-campeonato" && adminMode;
   document.getElementById("americanos-page").hidden = !isAmericano;
   const legacyHistory=document.getElementById("history");
@@ -315,14 +345,15 @@ function showPage() {
     document.getElementById("public-championships-subtitle").textContent="Campeonatos publicados en "+venueLabel+" para "+categoryLabel+". Revisa fixtures, tablas y resultados.";
   }
   document.getElementById("campeonatos-en-curso-page").hidden = !isLivePage;
+  document.getElementById("gallery-page").hidden = !isGalleryPage;
   document.getElementById("create-championship-page").hidden = !isCreateChampionship;
-  document.getElementById("ranking-section").hidden = isAmericano || isLivePage || isCreateChampionship;
-  document.querySelector(".hero").hidden = isAmericano || isLivePage || isCreateChampionship;
-  document.querySelector(".stats").hidden = isAmericano || isLivePage || isCreateChampionship;
+  document.getElementById("ranking-section").hidden = isAmericano || isLivePage || isCreateChampionship || isGalleryPage;
+  document.querySelector(".hero").hidden = isAmericano || isLivePage || isCreateChampionship || isGalleryPage;
+  document.querySelector(".stats").hidden = isAmericano || isLivePage || isCreateChampionship || isGalleryPage;
   document.querySelectorAll(".wrap > section").forEach(section => {
-    if (section.id !== "ranking-section" && section.id !== "americanos-page" && section.id !== "campeonatos-en-curso-page" && section.id !== "create-championship-page") section.hidden = isAmericano || isLivePage || isCreateChampionship;
+    if (section.id !== "ranking-section" && section.id !== "americanos-page" && section.id !== "campeonatos-en-curso-page" && section.id !== "create-championship-page" && section.id !== "gallery-page") section.hidden = isAmericano || isLivePage || isCreateChampionship || isGalleryPage;
   });
-  document.querySelectorAll(".side-nav a[data-page]").forEach(link => link.classList.toggle("current", (isAmericano && !isPublishedChampionship && link.dataset.page === "americanos") || (isPublishedChampionship && link.getAttribute("href") === location.hash) || (isLivePage && link.dataset.page === "live") || (isCreateChampionship && link.dataset.page === "crear") || (!isAmericano && !isLivePage && !isCreateChampionship && link.dataset.page === "ranking")));
+  document.querySelectorAll(".side-nav a[data-page]").forEach(link => link.classList.toggle("current", (isAmericano && !isPublishedChampionship && link.dataset.page === "americanos") || (isPublishedChampionship && link.getAttribute("href") === location.hash) || (isLivePage && link.dataset.page === "live") || (isGalleryPage && link.dataset.page === "gallery") || (isCreateChampionship && link.dataset.page === "crear") || (!isAmericano && !isLivePage && !isCreateChampionship && link.dataset.page === "ranking")));
   updateModeUI();
   if(!location.hash.startsWith("#pfs-championship-"))window.scrollTo(0,0);
 }
@@ -1697,6 +1728,7 @@ async function loadPublishedChampionships(){
         adminEditor.insertBefore(editorHeading,adminEditor.firstChild);
         card.appendChild(adminEditor);
       }
+      if(isSelectedChampionship)renderChampionshipPhotos(row,card);
       target.appendChild(card);
     });
     const liveTarget=document.getElementById("pfs-live-championship-list");
@@ -1724,11 +1756,106 @@ async function loadPublishedChampionships(){
 document.getElementById("pfs-refresh-championships").addEventListener("click",loadPublishedChampionships);
 document.getElementById("pfs-refresh-live").addEventListener("click",loadPublishedChampionships);
 
+
+function galleryDateLabel(value){
+  if(!value)return "Fecha pendiente";
+  const parts=String(value).slice(0,10).split("-");
+  if(parts.length!==3)return String(value);
+  return parts[2]+"/"+parts[1]+"/"+parts[0];
+}
+function galleryChampionshipLabel(row){
+  const t=row.tournament_data||{};
+  const venue=normalizeVenue(t.venue)||"Sede pendiente";
+  return venue+" · "+getChampionshipCategoryName(t)+" · "+(t.championshipDate?new Date(t.championshipDate+"T12:00:00").toLocaleDateString("es-CL",{weekday:"long",day:"2-digit",month:"2-digit",year:"numeric"}):row.name||"Fecha pendiente");
+}
+function galleryPublicUrl(path){
+  return SUPABASE_URL+"/storage/v1/object/public/pfs-gallery/"+String(path).split("/").map(encodeURIComponent).join("/");
+}
+async function loadGallery(){
+  const content=document.getElementById("gallery-content");
+  const select=document.getElementById("gallery-championship-select");
+  if(!content)return;
+  try{
+    const headers={apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY};
+    const [photosResponse,championshipsResponse]=await Promise.all([
+      fetch(SUPABASE_URL+"/rest/v1/pfs_gallery_photos?select=id,championship_id,storage_path,caption,created_at&order=created_at.desc",{headers}),
+      fetch(SUPABASE_URL+"/rest/v1/pfs_championships?select=id,name,status,tournament_data,published_at&status=in.(live,finished)",{headers})
+    ]);
+    if(!photosResponse.ok)throw new Error(await photosResponse.text());
+    if(!championshipsResponse.ok)throw new Error(await championshipsResponse.text());
+    const photos=await photosResponse.json(),championships=await championshipsResponse.json();
+    const byId=new Map(championships.map(row=>[String(row.id),row]));
+    championships.sort((a,b)=>String((b.tournament_data||{}).championshipDate||"").localeCompare(String((a.tournament_data||{}).championshipDate||""))||String(b.published_at||"").localeCompare(String(a.published_at||"")));
+    if(select){
+      const previous=select.value;select.replaceChildren();
+      const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="Selecciona sede · categoría · fecha";select.appendChild(placeholder);
+      championships.forEach(row=>{const option=document.createElement("option");option.value=row.id;option.textContent=galleryChampionshipLabel(row);select.appendChild(option);});
+      if(championships.some(row=>String(row.id)===previous))select.value=previous;
+    }
+    const groups=new Map();
+    photos.forEach(photo=>{const key=String(photo.championship_id);if(!byId.has(key))return;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(photo);});
+    const ordered=[...groups.entries()].sort((a,b)=>String((byId.get(b[0]).tournament_data||{}).championshipDate||"").localeCompare(String((byId.get(a[0]).tournament_data||{}).championshipDate||"")));
+    content.replaceChildren();
+    if(!ordered.length){const empty=document.createElement("p");empty.className="history-meta";empty.textContent="Todavía no hay fotos publicadas. Cuando subas las primeras, aparecerán aquí agrupadas por campeonato.";content.appendChild(empty);return;}
+    ordered.forEach(([id,items])=>{
+      const row=byId.get(id),t=row.tournament_data||{};
+      const group=document.createElement("article");group.className="gallery-championship";
+      const eyebrow=document.createElement("div");eyebrow.className="date";eyebrow.textContent=galleryChampionshipLabel(row);
+      const title=document.createElement("h3");title.textContent=row.name||t.name||"Campeonato";
+      const meta=document.createElement("p");meta.className="gallery-meta";meta.textContent=items.length+" "+(items.length===1?"foto":"fotos")+" · Campeonato "+galleryDateLabel(t.championshipDate);
+      const grid=document.createElement("div");grid.className="gallery-grid";
+      items.forEach(photo=>{const tile=document.createElement("div");tile.className="gallery-photo";const img=document.createElement("img");img.src=galleryPublicUrl(photo.storage_path);img.alt=photo.caption||"Foto de "+(row.name||"campeonato Full Spirit");img.loading="lazy";const caption=document.createElement("p");caption.textContent=photo.caption||"Padel Full Spirit";tile.append(img,caption);grid.appendChild(tile);});
+      group.append(eyebrow,title,meta,grid);content.appendChild(group);
+    });
+  }catch(error){content.replaceChildren();const message=document.createElement("p");message.className="history-meta";message.textContent="No fue posible cargar la galería: "+(error.message||String(error));content.appendChild(message);}
+}
+async function renderChampionshipPhotos(row,card){
+  try{
+    const response=await fetch(SUPABASE_URL+"/rest/v1/pfs_gallery_photos?select=id,storage_path,caption&championship_id=eq."+encodeURIComponent(row.id)+"&order=created_at.asc",{headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY}});
+    if(!response.ok)throw new Error(await response.text());
+    const photos=await response.json();
+    const section=document.createElement("section");section.className="history-group";
+    const title=document.createElement("h4");title.textContent="Galería de este campeonato";
+    if(!photos.length){const note=document.createElement("p");note.className="history-note";note.textContent="Todavía no hay fotos publicadas para este campeonato.";section.append(title,note);}
+    else{const grid=document.createElement("div");grid.className="gallery-grid";photos.forEach(photo=>{const tile=document.createElement("div");tile.className="gallery-photo";const img=document.createElement("img");img.src=galleryPublicUrl(photo.storage_path);img.alt=photo.caption||"Foto del campeonato";img.loading="lazy";const caption=document.createElement("p");caption.textContent=photo.caption||"Padel Full Spirit";tile.append(img,caption);grid.appendChild(tile);});section.append(title,grid);}
+    card.appendChild(section);
+  }catch(error){console.warn("No fue posible cargar las fotos del campeonato",error);}
+}
+document.getElementById("gallery-upload-button").addEventListener("click",async()=>{
+  const status=document.getElementById("gallery-upload-status"),select=document.getElementById("gallery-championship-select"),input=document.getElementById("gallery-files"),caption=document.getElementById("gallery-caption"),button=document.getElementById("gallery-upload-button");
+  const files=[...(input.files||[])],championshipId=select.value;
+  if(!adminMode||!adminAccessToken){status.textContent="Inicia sesión como administrador para subir fotos.";return;}
+  if(!championshipId){status.textContent="Primero selecciona sede, categoría y fecha del campeonato.";return;}
+  if(!files.length){status.textContent="Selecciona al menos una foto.";return;}
+  const allowed=["image/jpeg","image/png","image/webp","image/avif"];
+  const invalid=files.find(file=>!allowed.includes(file.type)||file.size>52428800);
+  if(invalid){status.textContent="El archivo "+invalid.name+" no es compatible o supera los 50 MB.";return;}
+  button.disabled=true;status.textContent="Subiendo "+files.length+" foto(s)...";
+  let uploaded=0;
+  try{
+    for(const file of files){
+      const ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";
+      const unique=(crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random().toString(36).slice(2));
+      const path=championshipId+"/"+unique+"."+ext;
+      const upload=await fetch(SUPABASE_URL+"/storage/v1/object/pfs-gallery/"+path.split("/").map(encodeURIComponent).join("/"),{method:"POST",headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+adminAccessToken,"Content-Type":file.type,"x-upsert":"false"},body:file});
+      if(!upload.ok)throw new Error("No se pudo subir "+file.name+": "+await upload.text());
+      const saved=await fetch(SUPABASE_URL+"/rest/v1/pfs_gallery_photos",{method:"POST",headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+adminAccessToken,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({championship_id:championshipId,storage_path:path,caption:caption.value.trim()||null})});
+      if(!saved.ok)throw new Error("La foto se subió, pero no se pudo registrar en la galería: "+await saved.text());
+      uploaded++;status.textContent="Subidas "+uploaded+" de "+files.length+" foto(s)...";
+    }
+    input.value="";caption.value="";status.textContent="¡Listo! Se subieron "+uploaded+" foto(s) al campeonato seleccionado.";
+    await loadGallery();
+  }catch(error){status.textContent="Se subieron "+uploaded+" de "+files.length+". "+(error.message||String(error));}
+  finally{button.disabled=false;}
+});
+document.getElementById("gallery-page").addEventListener("click",event=>{if(event.target.closest("#gallery-upload-button"))return;});
+
 /* Mostrar primero la sección solicitada; las consultas de datos se ejecutan después. */
 try{showPage();}catch(error){console.error("No fue posible mostrar la sección:",error);}
 try{renderVenueNavigation();}catch(error){console.error("No fue posible dibujar el menú de campeonatos:",error);}
 loadRanking();
 loadHistory();
 loadPublishedChampionships();
+loadGallery();
 </script>
 </body></html>
