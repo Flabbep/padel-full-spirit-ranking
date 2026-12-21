@@ -1545,8 +1545,8 @@ async function finalizeChampionshipWithoutRanking(row,nameInput,button){
   if(!matches.length){window.alert("No se puede finalizar: el campeonato no tiene partidos registrados.");return;}
   const incomplete=matches.filter(m=>!matchComplete(m,t));
   if(incomplete.length){
-    const labels=incomplete.slice(0,8).map(m=>(m.round||m.stage||"Partido")+" · "+(m.group||"")).join("\\n");
-    window.alert("Todavía hay "+incomplete.length+" partido(s) sin resultado completo. Guarda todos los resultados antes de finalizar.\\n\\n"+labels+(incomplete.length>8?"\\n…":""));
+    const labels=incomplete.slice(0,8).map(m=>(m.round||m.stage||"Partido")+" · "+(m.group||"")).join("\n");
+    window.alert("Todavía hay "+incomplete.length+" partido(s) sin resultado completo. Guarda todos los resultados antes de finalizar.\n\n"+labels+(incomplete.length>8?"\n…":""));
     return;
   }
   const unresolved=matches.filter(m=>{
