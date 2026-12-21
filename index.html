@@ -1558,8 +1558,14 @@ async function loadPublishedChampionships(){
   const loading=document.createElement("p");loading.className="history-meta";loading.textContent="Consultando campeonatos...";target.appendChild(loading);
   try{
     const params=new URLSearchParams({select:"id,name,format,status,tournament_data,published_at",status:"in.(live,finished)",order:"published_at.desc"});
+    const requestHeaders={apikey:SUPABASE_KEY};
+    // Con claves publishable sb_*, no se debe enviar la clave opaca como si fuera un JWT de usuario.
+    // En modo público basta el apikey: Supabase aplica el rol anon y sus políticas RLS.
+    if(adminMode&&adminAccessToken)requestHeaders.Authorization="Bearer "+adminAccessToken;
     const response=await fetch(SUPABASE_URL+"/rest/v1/pfs_championships?"+params.toString(),{
-      headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+(adminMode&&adminAccessToken?adminAccessToken:SUPABASE_KEY)}
+      method:"GET",
+      headers:requestHeaders,
+      cache:"no-store"
     });
     if(!response.ok)throw new Error(await response.text());
     let rows=await response.json();
