@@ -174,7 +174,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:#
  .side-nav>details>summary{height:100%;border:1px solid transparent}
  .side-nav>details>summary:before{content:"☰";font-size:16px;line-height:1.1;color:var(--gold)}
  .side-nav>details>summary:after{display:none}
- .side-nav>details#championship-nav>.subnav{position:absolute;bottom:calc(100% + 8px);top:auto;right:8px;left:8px;min-width:0;max-height:65vh;overflow:auto;padding:10px;background:#17191c;border:1px solid var(--line);border-radius:13px;box-shadow:0 12px 36px #000b}
+ .side-nav>details#championship-nav>.subnav{position:fixed;bottom:calc(66px + env(safe-area-inset-bottom) + 8px);top:auto;right:8px;left:8px;min-width:0;max-height:65vh;overflow:auto;padding:10px;background:#17191c;border:1px solid var(--line);border-radius:13px;box-shadow:0 12px 36px #000b;z-index:101}
  .side-nav>details#championship-nav:not([open])>.subnav{display:none}
  .side-nav>details#championship-nav>.subnav>details{display:block;margin:0 0 5px;border-bottom:1px solid #30343a}
  .side-nav>details#championship-nav>.subnav>details>summary{display:block;padding:11px 12px;color:var(--gold2);font-size:13px;font-weight:800}
