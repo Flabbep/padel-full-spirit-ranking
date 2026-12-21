@@ -521,10 +521,9 @@ if(championshipToggle&&championshipPanel){
     const opening=championshipPanel.hidden;
     championshipPanel.hidden=!opening;
     championshipToggle.setAttribute("aria-expanded",String(opening));
-    // El botón queda seleccionado mientras el panel de sedes/categorías está abierto.
-    championshipToggle.classList.toggle("current",opening);
-    if(opening) championshipToggle.setAttribute("aria-pressed","true");
-    else showPage();
+    // Sincronizar todos los botones desde el estado real del panel.
+    // Así se desmarca Ranking/En curso/Galería al abrir Campeonatos.
+    showPage();
   });
   championshipPanel.addEventListener("click",event=>{
     if(event.target.closest("a")){
