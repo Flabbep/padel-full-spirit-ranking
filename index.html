@@ -130,7 +130,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:#
 .side-nav{position:sticky;top:0;inset:auto;width:100%;min-height:58px;padding:8px max(18px,calc((100vw - 1120px)/2));display:flex;align-items:center;gap:6px;background:rgba(15,16,18,.96);backdrop-filter:blur(14px);border:0;border-bottom:1px solid var(--line);box-shadow:0 8px 28px #0003}
 .side-brand{display:none}
 .side-nav>a,.side-nav summary{display:flex;align-items:center;justify-content:center;gap:7px;padding:9px 13px;font-size:12px;white-space:nowrap;border:1px solid transparent}
-.side-nav>a.current,.side-nav>a:hover,.side-nav summary:hover{background:#24211a;border-color:#51452e;color:var(--gold2)}
+.side-nav>a.current,.side-nav>a:hover,.side-nav summary:hover,.side-nav #championship-nav-toggle.current{background:#24211a;border-color:#51452e;color:var(--gold2)}
 .side-nav>details{position:relative;margin-left:auto}
 .side-nav>details>summary{border:1px solid var(--line);border-radius:9px}
 .side-nav>details .subnav{position:absolute;right:0;top:calc(100% + 9px);z-index:30;min-width:220px;margin:0;padding:8px;background:#17191c;border:1px solid var(--line);border-radius:12px;box-shadow:0 16px 40px #0009}
@@ -486,7 +486,25 @@ function showPage() {
   document.querySelectorAll(".wrap > section").forEach(section => {
     if (section.id !== "ranking-section" && section.id !== "americanos-page" && section.id !== "campeonatos-en-curso-page" && section.id !== "create-championship-page" && section.id !== "gallery-page") section.hidden = isAmericano || isLivePage || isCreateChampionship || isGalleryPage;
   });
-  document.querySelectorAll(".side-nav a[data-page]").forEach(link => link.classList.toggle("current", (isAmericano && !isPublishedChampionship && link.dataset.page === "americanos") || (isPublishedChampionship && link.getAttribute("href") === location.hash) || (isLivePage && link.dataset.page === "live") || (isGalleryPage && link.dataset.page === "gallery") || (isCreateChampionship && link.dataset.page === "crear") || (!isAmericano && !isLivePage && !isCreateChampionship && link.dataset.page === "ranking")));
+  // Mantener una sola sección principal activa. Galería y Campeonatos
+  // deben excluir explícitamente el estado por defecto de Ranking.
+  const activePage = isGalleryPage ? "gallery"
+    : isLivePage ? "live"
+    : isCreateChampionship ? "crear"
+    : (isAmericano || isPublishedChampionship) ? "championships"
+    : "ranking";
+  document.querySelectorAll(".side-nav a[data-page]").forEach(link => {
+    const active = link.dataset.page === activePage;
+    link.classList.toggle("current", active);
+    if(active) link.setAttribute("aria-current","page");
+    else link.removeAttribute("aria-current");
+  });
+  const championshipNavToggle=document.getElementById("championship-nav-toggle");
+  if(championshipNavToggle){
+    const active=activePage==="championships";
+    championshipNavToggle.classList.toggle("current",active);
+    championshipNavToggle.setAttribute("aria-pressed",String(active));
+  }
   updateModeUI();
   if(!location.hash.startsWith("#pfs-championship-"))window.scrollTo(0,0);
 }
