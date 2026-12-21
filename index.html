@@ -218,6 +218,31 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:#
 }
 @media(min-width:761px){.side-nav>a[data-page="ranking"]:before,.side-nav>a[data-page="live"]:before,.side-nav>a[data-page="gallery"]:before{display:none}}
 
+
+/* Menú de campeonatos: panel explícito, sin <details> anidados ni posicionamiento heredado */
+.side-nav #championship-nav-toggle{display:flex;align-items:center;justify-content:center;gap:7px;padding:9px 13px;border:1px solid var(--line);border-radius:9px;background:#17191c;color:var(--gold2);font:700 12px/1.2 inherit;white-space:nowrap;cursor:pointer}
+.side-nav #championship-nav-toggle:after{content:"＋";color:var(--gold)}
+.side-nav #championship-nav-toggle[aria-expanded="true"]:after{content:"−"}
+#championship-panel[hidden]{display:none!important}
+#championship-panel{position:fixed;z-index:500;top:68px;right:max(16px,calc((100vw - 1120px)/2));width:min(540px,calc(100vw - 32px));max-height:calc(100vh - 88px);overflow:auto;padding:16px;background:#17191c;border:1px solid var(--line);border-radius:14px;box-shadow:0 16px 44px #000b}
+.championship-venues{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.championship-venue{min-width:0;padding:12px;background:#111315;border:1px solid var(--line);border-radius:11px}
+.championship-venue h3{margin:0 0 9px;color:var(--gold2);font-size:14px}
+.championship-category-links{display:grid;gap:7px}
+.championship-category-links a{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px;border:1px solid #30343a;border-radius:8px;color:var(--white);font-size:12px;text-decoration:none}
+.championship-category-links a:hover{border-color:var(--gold);background:#24211a;color:var(--gold2)}
+.championship-category-links small{display:grid;place-items:center;min-width:22px;height:22px;padding:0 5px;border-radius:20px;background:#29251c;color:var(--gold2);font-size:10px}
+@media(max-width:760px){
+ .side-nav #championship-nav-toggle{min-width:0;width:100%;height:100%;padding:7px 2px;flex-direction:column;gap:3px;border-color:transparent;background:transparent;color:var(--muted);font:500 10px/1.15 inherit}
+ .side-nav #championship-nav-toggle:before{content:"☷";font-size:16px;line-height:1.1;color:var(--gold)}
+ .side-nav #championship-nav-toggle:after{display:none}
+ #championship-panel{top:auto;right:8px;left:8px;bottom:calc(66px + env(safe-area-inset-bottom) + 8px);width:auto;max-height:65vh;padding:12px}
+ .championship-venues{grid-template-columns:1fr;gap:9px}
+ .championship-venue{padding:10px}
+ .championship-category-links{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .championship-category-links a{flex-direction:column;justify-content:center;text-align:center;gap:5px;padding:9px 4px;font-size:10px}
+}
+
 </style>
 </head>
 <body>
@@ -227,10 +252,10 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:#
   <a href="#campeonatos-en-curso" data-page="live">En curso</a>
   <a href="#galeria-fotos" data-page="gallery">Galería</a>
   <a href="#crear-campeonato" data-page="crear" id="create-nav-link" hidden>Crear campeonato</a>
-  <details id="championship-nav">
-    <summary>Campeonatos</summary>
-    <div class="subnav" id="venue-nav"></div>
-  </details>
+  <button type="button" id="championship-nav-toggle" aria-expanded="false" aria-controls="championship-panel">Campeonatos</button>
+  <div id="championship-panel" class="championship-panel" hidden>
+    <div id="venue-nav" class="championship-venues"></div>
+  </div>
 </nav>
 <div class="wrap">
 <header class="top"><div class="brand"><img class="brand-logo" alt="Aquiles FS Padel" src="./assets/aquiles-fs-padel.jpg" loading="eager" decoding="async"><div><b>PADEL FULL SPIRIT</b><small>RANKING OFICIAL</small></div></div><div class="pill">Temporada 2026</div></header>
@@ -404,19 +429,27 @@ function getVenueRoute(){
   if(!match)return null;
   return {venue:match[1]==="uss"?"USS":"Espacio Padel",categoryId:Number(match[2])};
 }
-function renderVenueNavigation(){
+function renderVenueNavigation(rows=[]){
   const nav=document.getElementById("venue-nav");
   if(!nav)return;
   nav.replaceChildren();
   const categories=[{id:3,name:"Mixto C"},{id:1,name:"5ta Categoría"},{id:2,name:"4ta Categoría"}];
   [{slug:"uss",name:"USS"},{slug:"espacio-padel",name:"Espacio Padel"}].forEach(venue=>{
-    const details=document.createElement("details");
-    const summary=document.createElement("summary");summary.textContent=venue.name;details.appendChild(summary);
-    const sub=document.createElement("div");sub.className="subnav";
+    const section=document.createElement("section");section.className="championship-venue";
+    const heading=document.createElement("h3");heading.textContent=venue.name;section.appendChild(heading);
+    const links=document.createElement("div");links.className="championship-category-links";
     categories.forEach(category=>{
-      const link=document.createElement("a");link.href="#pfs-venue-"+venue.slug+"-"+category.id;link.textContent=category.name;sub.appendChild(link);
+      const count=rows.filter(row=>{
+        const data=row.tournament_data||{};
+        return normalizeVenue(data.venue)===(venue.slug==="uss"?"USS":"Espacio Padel") && String(data.categoryId||"")===String(category.id) && ["live","finished"].includes(row.status);
+      }).length;
+      const link=document.createElement("a");
+      link.href="#pfs-venue-"+venue.slug+"-"+category.id;
+      const label=document.createElement("span");label.textContent=category.name;
+      const number=document.createElement("small");number.textContent=String(count);
+      link.append(label,number);links.appendChild(link);
     });
-    details.appendChild(sub);nav.appendChild(details);
+    section.appendChild(links);nav.appendChild(section);
   });
 }
 function showPage() {
@@ -458,6 +491,27 @@ function showPage() {
   if(!location.hash.startsWith("#pfs-championship-"))window.scrollTo(0,0);
 }
 window.addEventListener("hashchange", ()=>{showPage();loadPublishedChampionships();});
+const championshipToggle=document.getElementById("championship-nav-toggle");
+const championshipPanel=document.getElementById("championship-panel");
+if(championshipToggle&&championshipPanel){
+  championshipToggle.addEventListener("click",()=>{
+    const opening=championshipPanel.hidden;
+    championshipPanel.hidden=!opening;
+    championshipToggle.setAttribute("aria-expanded",String(opening));
+  });
+  championshipPanel.addEventListener("click",event=>{
+    if(event.target.closest("a")){
+      championshipPanel.hidden=true;
+      championshipToggle.setAttribute("aria-expanded","false");
+    }
+  });
+  document.addEventListener("click",event=>{
+    if(!championshipPanel.hidden&&!championshipPanel.contains(event.target)&&!championshipToggle.contains(event.target)){
+      championshipPanel.hidden=true;
+      championshipToggle.setAttribute("aria-expanded","false");
+    }
+  });
+}
 document.getElementById("admin-create-entry").addEventListener("click",()=>{if(adminMode){location.hash="#crear-campeonato";}});
 
 let builderTournament = null;
