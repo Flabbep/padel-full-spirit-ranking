@@ -491,10 +491,13 @@ function showPage() {
   // Mantener una sola sección principal activa. Galería y Campeonatos
   // deben excluir explícitamente el estado por defecto de Ranking.
   const championshipPanelOpen = !document.getElementById("championship-panel")?.hidden;
-  const activePage = isGalleryPage ? "gallery"
+  // El menú de Campeonatos tiene prioridad mientras está abierto,
+  // sin importar desde qué sección se haya desplegado.
+  const activePage = championshipPanelOpen ? "championships"
+    : isGalleryPage ? "gallery"
     : isLivePage ? "live"
     : isCreateChampionship ? "crear"
-    : (isAmericano || isPublishedChampionship || championshipPanelOpen) ? "championships"
+    : (isAmericano || isPublishedChampionship) ? "championships"
     : "ranking";
   document.querySelectorAll(".side-nav a[data-page]").forEach(link => {
     const active = link.dataset.page === activePage;
