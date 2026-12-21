@@ -1,5 +1,7 @@
 name: Deploy Full Spirit to GitHub Pages
 
+# Use a fresh workflow run for each deployment; rerunning a failed job can
+# leave multiple github-pages artifacts under the same run ID.
 on:
   push:
     branches: ["main"]
