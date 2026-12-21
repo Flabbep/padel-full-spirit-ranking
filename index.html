@@ -488,10 +488,11 @@ function showPage() {
   });
   // Mantener una sola sección principal activa. Galería y Campeonatos
   // deben excluir explícitamente el estado por defecto de Ranking.
+  const championshipPanelOpen = !document.getElementById("championship-panel")?.hidden;
   const activePage = isGalleryPage ? "gallery"
     : isLivePage ? "live"
     : isCreateChampionship ? "crear"
-    : (isAmericano || isPublishedChampionship) ? "championships"
+    : (isAmericano || isPublishedChampionship || championshipPanelOpen) ? "championships"
     : "ranking";
   document.querySelectorAll(".side-nav a[data-page]").forEach(link => {
     const active = link.dataset.page === activePage;
@@ -512,10 +513,16 @@ window.addEventListener("hashchange", ()=>{showPage();loadPublishedChampionships
 const championshipToggle=document.getElementById("championship-nav-toggle");
 const championshipPanel=document.getElementById("championship-panel");
 if(championshipToggle&&championshipPanel){
-  championshipToggle.addEventListener("click",()=>{
+  championshipToggle.addEventListener("click",(event)=>{
+    event.preventDefault();
+    event.stopPropagation();
     const opening=championshipPanel.hidden;
     championshipPanel.hidden=!opening;
     championshipToggle.setAttribute("aria-expanded",String(opening));
+    // El botón queda seleccionado mientras el panel de sedes/categorías está abierto.
+    championshipToggle.classList.toggle("current",opening);
+    if(opening) championshipToggle.setAttribute("aria-pressed","true");
+    else showPage();
   });
   championshipPanel.addEventListener("click",event=>{
     if(event.target.closest("a")){
@@ -527,6 +534,7 @@ if(championshipToggle&&championshipPanel){
     if(!championshipPanel.hidden&&!championshipPanel.contains(event.target)&&!championshipToggle.contains(event.target)){
       championshipPanel.hidden=true;
       championshipToggle.setAttribute("aria-expanded","false");
+      showPage();
     }
   });
 }
