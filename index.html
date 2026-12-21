@@ -174,8 +174,13 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:#
  .side-nav>details>summary{height:100%;border:1px solid transparent}
  .side-nav>details>summary:before{content:"☰";font-size:16px;line-height:1.1;color:var(--gold)}
  .side-nav>details>summary:after{display:none}
- .side-nav>details .subnav{position:absolute;bottom:calc(100% + 8px);top:auto;right:8px;left:8px;min-width:0;max-height:60vh;overflow:auto;padding:8px;background:#17191c;border:1px solid var(--line);border-radius:13px;box-shadow:0 12px 36px #000b}
- .side-nav>details .subnav a{padding:11px 12px;font-size:12px}
+ .side-nav>details#championship-nav>.subnav{position:absolute;bottom:calc(100% + 8px);top:auto;right:8px;left:8px;min-width:0;max-height:65vh;overflow:auto;padding:10px;background:#17191c;border:1px solid var(--line);border-radius:13px;box-shadow:0 12px 36px #000b}
+ .side-nav>details#championship-nav:not([open])>.subnav{display:none}
+ .side-nav>details#championship-nav>.subnav>details{display:block;margin:0 0 5px;border-bottom:1px solid #30343a}
+ .side-nav>details#championship-nav>.subnav>details>summary{display:block;padding:11px 12px;color:var(--gold2);font-size:13px;font-weight:800}
+ .side-nav>details#championship-nav>.subnav>details>.subnav{position:static;display:block;max-height:none;overflow:visible;margin:0 0 8px 10px;padding:0 0 0 10px;background:transparent;border:0;border-left:1px solid #51452e;border-radius:0;box-shadow:none}
+ .side-nav>details#championship-nav>.subnav>details:not([open])>.subnav{display:none}
+ .side-nav>details#championship-nav>.subnav>details>.subnav a{display:block;padding:9px 12px;font-size:12px}
  .wrap{padding:14px 13px 92px}
  .top{align-items:center;gap:8px}
  .brand{gap:8px;min-width:0}
@@ -222,7 +227,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:#
   <a href="#campeonatos-en-curso" data-page="live">En curso</a>
   <a href="#galeria-fotos" data-page="gallery">Galería</a>
   <a href="#crear-campeonato" data-page="crear" id="create-nav-link" hidden>Crear campeonato</a>
-  <details open>
+  <details id="championship-nav">
     <summary>Campeonatos</summary>
     <div class="subnav" id="venue-nav"></div>
   </details>
