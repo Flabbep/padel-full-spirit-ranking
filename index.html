@@ -220,7 +220,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:#
 
 
 /* Menú de campeonatos: panel explícito, sin <details> anidados ni posicionamiento heredado */
-.side-nav #championship-nav-toggle{display:flex;align-items:center;justify-content:center;gap:7px;padding:9px 13px;border:1px solid var(--line);border-radius:9px;background:#17191c;color:var(--gold2);font:700 12px/1.2 inherit;white-space:nowrap;cursor:pointer}
+.side-nav #championship-nav-toggle{display:flex;align-items:center;justify-content:center;gap:7px;padding:9px 13px;border:1px solid var(--line);border-radius:9px;background:#17191c;color:var(--gold2);font:inherit;font-size:12px;font-weight:700;line-height:1.2;white-space:nowrap;cursor:pointer}
 .side-nav #championship-nav-toggle:after{content:"＋";color:var(--gold)}
 .side-nav #championship-nav-toggle[aria-expanded="true"]:after{content:"−"}
 #championship-panel[hidden]{display:none!important}
@@ -233,7 +233,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:#
 .championship-category-links a:hover{border-color:var(--gold);background:#24211a;color:var(--gold2)}
 .championship-category-links small{display:grid;place-items:center;min-width:22px;height:22px;padding:0 5px;border-radius:20px;background:#29251c;color:var(--gold2);font-size:10px}
 @media(max-width:760px){
- .side-nav #championship-nav-toggle{min-width:0;width:100%;height:100%;padding:7px 2px;flex-direction:column;gap:3px;border-color:transparent;background:transparent;color:var(--muted);font:500 10px/1.15 inherit}
+ .side-nav #championship-nav-toggle{min-width:0;width:100%;height:100%;padding:7px 2px;flex-direction:column;gap:3px;border-color:transparent;background:transparent;color:var(--muted);font:inherit;font-size:10px;font-weight:500;line-height:1.15}
  .side-nav #championship-nav-toggle:before{content:"☷";font-size:16px;line-height:1.1;color:var(--gold)}
  .side-nav #championship-nav-toggle:after{display:none}
  #championship-panel{top:auto;right:8px;left:8px;bottom:calc(66px + env(safe-area-inset-bottom) + 8px);width:auto;max-height:65vh;padding:12px}
