@@ -164,13 +164,12 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:#
 #ranking-section .points{font-size:15px}
 #ranking-section .sub{font-size:10px}
 @media(max-width:760px){
- .side-nav{position:fixed;top:auto;bottom:0;left:0;right:0;width:100%;min-height:66px;padding:7px 8px calc(7px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;z-index:100;background:rgba(17,19,21,.97);border:0;border-top:1px solid #4a402b;box-shadow:0 -8px 30px #0008}
+ .side-nav{position:fixed;top:auto;bottom:0;left:0;right:0;width:100%;min-height:66px;padding:7px 8px calc(7px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;z-index:100;background:rgba(17,19,21,.97);border:0;border-top:1px solid #4a402b;box-shadow:0 -8px 30px #0008}
  .side-nav>a,.side-nav summary{min-width:0;display:flex;flex-direction:column;gap:3px;padding:7px 2px;border-radius:9px;font-size:10px;line-height:1.15;text-align:center}
  .side-nav>a:before{font-size:16px;line-height:1.1;color:var(--gold)}
  .side-nav>a[data-page="ranking"]:before{content:"◆"}
  .side-nav>a[data-page="live"]:before{content:"◷"}
  .side-nav>a[data-page="gallery"]:before{content:"▧"}
-  .side-nav>a[data-page="championships"]:before{content:"▤"}
  .side-nav>details{position:static;margin:0;min-width:0}
  .side-nav>details>summary{height:100%;border:1px solid transparent}
  .side-nav>details>summary:before{content:"☰";font-size:16px;line-height:1.1;color:var(--gold)}
@@ -212,7 +211,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:#
  .ranking-admin-actions{width:100%}
  footer{margin-top:24px}
 }
-@media(min-width:761px){.side-nav>a[data-page="ranking"]:before,.side-nav>a[data-page="live"]:before,.side-nav>a[data-page="gallery"]:before,.side-nav>a[data-page="championships"]:before{display:none}}
+@media(min-width:761px){.side-nav>a[data-page="ranking"]:before,.side-nav>a[data-page="live"]:before,.side-nav>a[data-page="gallery"]:before{display:none}}
 
 </style>
 </head>
@@ -220,12 +219,11 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:#
 <nav class="side-nav" aria-label="Menú principal">
   <div class="side-brand">RANKING FULL SPIRIT</div>
   <a href="#ranking-section" data-page="ranking">Ranking general</a>
-  <a href="#campeonatos" data-page="championships">Campeonatos</a>
   <a href="#campeonatos-en-curso" data-page="live">En curso</a>
   <a href="#galeria-fotos" data-page="gallery">Galería</a>
   <a href="#crear-campeonato" data-page="crear" id="create-nav-link" hidden>Crear campeonato</a>
   <details open>
-    <summary>Más opciones</summary>
+    <summary>Campeonatos</summary>
     <div class="subnav" id="venue-nav"></div>
   </details>
 </nav>
@@ -421,9 +419,8 @@ function showPage() {
     history.replaceState(null,"",location.pathname+location.search+"#ranking-section");
   }
   const isPublishedChampionship = location.hash.startsWith("#pfs-championship-");
-  const isAllChampionshipsPage = location.hash === "#campeonatos";
   const venueRoute = getVenueRoute();
-  const isAmericano = location.hash === "#americanos-martes-epadel" || isPublishedChampionship || isAllChampionshipsPage || !!venueRoute;
+  const isAmericano = location.hash === "#americanos-martes-epadel" || isPublishedChampionship || !!venueRoute;
   const isLivePage = location.hash === "#campeonatos-en-curso";
   const isGalleryPage = location.hash === "#galeria-fotos";
   const isCreateChampionship = location.hash === "#crear-campeonato" && adminMode;
@@ -433,12 +430,6 @@ function showPage() {
     const hideLegacyHistory=!!venueRoute||isPublishedChampionship;
     legacyHistory.hidden=hideLegacyHistory;
     legacyHistory.style.display=hideLegacyHistory?"none":"grid";
-  }
-  if(isAllChampionshipsPage){
-    document.getElementById("public-championships-eyebrow").textContent="PADEL FULL SPIRIT · HISTORIAL";
-    document.getElementById("public-championships-title-text").textContent="Todos los campeonatos";
-    document.getElementById("venue-brand-logo").hidden=true;
-    document.getElementById("public-championships-subtitle").textContent="Revisa campeonatos en curso y finalizados, sus tablas de posiciones, cruces y resultados.";
   }
   if(venueRoute){
     const venueLabel=venueRoute.venue;
@@ -457,7 +448,7 @@ function showPage() {
   document.querySelectorAll(".wrap > section").forEach(section => {
     if (section.id !== "ranking-section" && section.id !== "americanos-page" && section.id !== "campeonatos-en-curso-page" && section.id !== "create-championship-page" && section.id !== "gallery-page") section.hidden = isAmericano || isLivePage || isCreateChampionship || isGalleryPage;
   });
-  document.querySelectorAll(".side-nav a[data-page]").forEach(link => link.classList.toggle("current", (isAmericano && !isPublishedChampionship && !isAllChampionshipsPage && link.dataset.page === "americanos") || (isAllChampionshipsPage && link.dataset.page === "championships") || (isPublishedChampionship && link.getAttribute("href") === location.hash) || (isLivePage && link.dataset.page === "live") || (isGalleryPage && link.dataset.page === "gallery") || (isCreateChampionship && link.dataset.page === "crear") || (!isAmericano && !isLivePage && !isCreateChampionship && link.dataset.page === "ranking")));
+  document.querySelectorAll(".side-nav a[data-page]").forEach(link => link.classList.toggle("current", (isAmericano && !isPublishedChampionship && link.dataset.page === "americanos") || (isPublishedChampionship && link.getAttribute("href") === location.hash) || (isLivePage && link.dataset.page === "live") || (isGalleryPage && link.dataset.page === "gallery") || (isCreateChampionship && link.dataset.page === "crear") || (!isAmericano && !isLivePage && !isCreateChampionship && link.dataset.page === "ranking")));
   updateModeUI();
   if(!location.hash.startsWith("#pfs-championship-"))window.scrollTo(0,0);
 }
@@ -1515,7 +1506,6 @@ async function loadPublishedChampionships(){
     let rows=await response.json();
     if(thisLoad!==publishedChampionshipLoadVersion)return;
     renderVenueNavigation(rows);
-    const isAllChampionshipsPage=requestedHash==="#campeonatos";
     const venueMatch=requestedHash.match(/^#pfs-venue-(uss|espacio-padel)-(1|2|3)$/);
     const venueRoute=venueMatch?{venue:venueMatch[1]==="uss"?"USS":"Espacio Padel",categoryId:Number(venueMatch[2])}:null;
     if(venueRoute){
@@ -1660,7 +1650,7 @@ async function loadPublishedChampionships(){
       }
       // En la vista de sede/categoría solo se muestran tarjetas-resumen.
       // La ficha completa se construye únicamente al abrir un campeonato concreto.
-      if((venueRoute||isAllChampionshipsPage)&&!isSelectedChampionship){
+      if(venueRoute&&!isSelectedChampionship){
         target.appendChild(card);
         return;
       }
