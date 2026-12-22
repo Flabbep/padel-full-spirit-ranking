@@ -2092,9 +2092,17 @@ async function loadPublishedChampionships(){
         formatNote.style.cssText="font-size:12px;line-height:1.65;margin:14px 0 4px";
         formatNote.textContent="Formato del torneo: Las 8 parejas se dividen en dos grupos de 4 y cada pareja disputa 3 partidos, enfrentándose a todas las de su grupo. En semifinales, el 1.º del Grupo A se enfrenta al 2.º del Grupo B y el 1.º del Grupo B al 2.º del Grupo A. El mismo sistema se aplicará para los demás puestos. En las finales, los ganadores de cada enfrentamiento disputan el partido por el puesto correspondiente y así se define la clasificación final.";
         card.appendChild(formatNote);
+      }else if((t.format||"")==="Mundialito Hexagonal"){
+        const formatNote=document.createElement("p");formatNote.className="history-note";formatNote.style.cssText="font-size:12px;line-height:1.65;margin:14px 0 4px";
+        formatNote.textContent="Mundialito Hexagonal: participan 6 duplas en una fase de 3 rondas. Cada dupla disputa 3 partidos contra rivales distintos, con 9 partidos en total. Los encuentros se juegan a dos sets de 5 games y cuentan con control de tiempo de 40 minutos. La clasificación se determina según los resultados y los criterios de desempate del campeonato.";
+        card.appendChild(formatNote);
+      }else if((t.format||"")==="Hexagonal"){
+        const formatNote=document.createElement("p");formatNote.className="history-note";formatNote.style.cssText="font-size:12px;line-height:1.65;margin:14px 0 4px";
+        formatNote.textContent="Hexagonal: participan 6 duplas en un todos contra todos. Se disputan 5 rondas y 15 partidos en total; cada dupla juega una vez contra cada uno de los otros cinco equipos. La clasificación final se determina según los resultados y los criterios de desempate del campeonato.";
+        card.appendChild(formatNote);
       }else if((t.format||"")==="Sistema Suizo"){
         const formatNote=document.createElement("p");formatNote.className="history-note";formatNote.style.cssText="font-size:12px;line-height:1.65;margin:14px 0 4px";
-        formatNote.textContent="Sistema Suizo con fixture preasignado: todas las parejas conocen sus cruces y canchas desde el inicio. Los resultados actualizan la tabla de posiciones.";
+        formatNote.textContent="Sistema Suizo: participan 8 duplas y cada una disputa 4 partidos, con 16 encuentros registrados en total. Los cruces no repiten rivales. La clasificación final se determina según los resultados y los criterios de desempate del campeonato.";
         card.appendChild(formatNote);
       }
       const matches=t.matches||[];
