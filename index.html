@@ -183,7 +183,8 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:#
  .side-nav>a,.side-nav summary{min-width:0;display:flex;flex-direction:column;gap:3px;padding:7px 2px;border-radius:9px;font-size:10px;line-height:1.15;text-align:center}
  .side-nav>a:before{font-size:16px;line-height:1.1;color:var(--gold)}
  .side-nav>a[data-page="ranking"]:before{content:"◆"}
- .side-nav>a[data-page="championships"]:before{content:"🎾"}
+ .side-nav>a[data-page="championships"]:before{content:none!important}
+ .side-nav>a[data-page="championships"] .nav-icon{display:block;font-size:16px;line-height:1.1;color:var(--gold)}
  .side-nav>a[data-page="live"]:before{content:"◷"}
  .side-nav>a[data-page="gallery"]:before{content:"▧"}
  .side-nav>details{position:static;margin:0;min-width:0}
@@ -232,7 +233,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:#
  .ranking-admin-actions{width:100%}
  footer{margin-top:24px}
 }
-@media(min-width:761px){.side-nav>a[data-page="ranking"]:before,.side-nav>a[data-page="live"]:before,.side-nav>a[data-page="gallery"]:before{display:none}}
+@media(min-width:761px){.side-nav .nav-icon{display:none}.side-nav>a[data-page="ranking"]:before,.side-nav>a[data-page="live"]:before,.side-nav>a[data-page="gallery"]:before{display:none}}
 
 
 /* Menú de campeonatos: panel explícito, sin <details> anidados ni posicionamiento heredado */
@@ -304,7 +305,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:#
 <nav class="side-nav" aria-label="Menú principal">
   <div class="side-brand">RANKING FULL SPIRIT</div>
   <a href="#ranking-section" data-page="ranking">Ranking</a>
-  <a href="#campeonatos" data-page="championships">Campeonatos</a>
+  <a href="#campeonatos" data-page="championships"><span class="nav-icon" aria-hidden="true">🎾</span>Campeonatos</a>
   <a href="#campeonatos-en-curso" data-page="live">En curso</a>
   <a href="#galeria-fotos" data-page="gallery">Galería</a>
   <a href="#crear-campeonato" data-page="crear" id="create-nav-link" hidden>Crear campeonato</a>
