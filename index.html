@@ -2061,17 +2061,17 @@ async function loadPublishedChampionships(){
       const finalOrder=m=>{
         const r=String(m.round||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
         if(isThreeGroupAmericano){
-          if(r.includes("final oro"))return 1;
+          if(r.includes("final oro")||r.includes("final copa de oro"))return 1;
           if(r.includes("3º/4")&&r.includes("oro"))return 2;
-          if(r.includes("final plata"))return 3;
+          if(r.includes("final plata")||r.includes("final copa de plata"))return 3;
           if(r.includes("3º/4")&&r.includes("plata"))return 4;
-          if(r.includes("final bronce"))return 5;
+          if(r.includes("final bronce")||r.includes("final copa de bronce"))return 5;
           if(r.includes("3º/4")&&r.includes("bronce"))return 6;
           return 99;
         }
-        if(r.includes("final oro"))return 1;
-        if(r.includes("final plata"))return 2;
-        if(r.includes("final bronce"))return 3;
+        if(r.includes("final oro")||r.includes("final copa de oro"))return 1;
+        if(r.includes("final plata")||r.includes("final copa de plata"))return 2;
+        if(r.includes("final bronce")||r.includes("final copa de bronce"))return 3;
         if(r.includes("final mimbre"))return 4;
         if(r.includes("3º/4")||r.includes("3°/4")||r.includes("3/4"))return 2;
         if(r.includes("7º/8")||r.includes("7°/8")||r.includes("7/8"))return 4;
@@ -2087,11 +2087,11 @@ async function loadPublishedChampionships(){
         const rows=finals.map(m=>{
           const r=String(m.round||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
           let label=m.round||"Final",firstPlace=0;
-          if(r.includes("final oro")){label="Final Copa de Oro";firstPlace=1;}
+          if(r.includes("final oro")||r.includes("final copa de oro")){label="Final Copa de Oro";firstPlace=1;}
           else if(isThreeGroupAmericano&&r.includes("3º/4")&&r.includes("oro")){label="Definición 3.º/4.º Copa de Oro";firstPlace=3;}
-          else if(r.includes("final plata")){label="Final Copa de Plata";firstPlace=isThreeGroupAmericano?5:(t.format==="Octagonal"?5:3);}
+          else if(r.includes("final plata")||r.includes("final copa de plata")){label="Final Copa de Plata";firstPlace=isThreeGroupAmericano?5:(t.format==="Octagonal"?5:3);}
           else if(isThreeGroupAmericano&&r.includes("3º/4")&&r.includes("plata")){label="Definición 3.º/4.º Copa de Plata";firstPlace=7;}
-          else if(r.includes("final bronce")){label="Final Copa de Bronce";firstPlace=isThreeGroupAmericano?9:5;}
+          else if(r.includes("final bronce")||r.includes("final copa de bronce")){label="Final Copa de Bronce";firstPlace=isThreeGroupAmericano?9:5;}
           else if(isThreeGroupAmericano&&r.includes("3º/4")&&r.includes("bronce")){label="Definición 3.º/4.º Copa de Bronce";firstPlace=11;}
           else if(r.includes("final mimbre")){label="Final Copa de Mimbre";firstPlace=7;}
           else if(r.includes("3º/4")||r.includes("3°/4")||r.includes("3/4")){label="Definición de puestos";firstPlace=3;}
