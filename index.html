@@ -2118,6 +2118,7 @@ async function loadPublishedChampionships(){
       const publicGroups=[...new Set(groupMatchesAll.map(m=>m.group).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"es"));
       const roundNumber=m=>Number((String(m.round||"").match(/ronda\s*(\d+)/i)||[])[1]||99);
       const groupSectionsContainer=document.createElement("div");
+      let groupStageChampion=null;
       publicGroups.forEach(groupName=>{
         const groupMatches=groupMatchesAll.filter(m=>m.group===groupName).sort((a,b)=>roundNumber(a)-roundNumber(b));
         const names=[...new Set(groupMatches.flatMap(m=>[m.team1,m.team2]).filter(Boolean))];
@@ -2131,8 +2132,12 @@ async function loadPublishedChampionships(){
           const result=isMundialito(t)?mwDecision(m):(x>y?1:x<y?2:0);
           if(result===1){a.w++;b.l++;a.points+=3;}else if(result===2){b.w++;a.l++;b.points+=3;}else{a.d++;b.d++;a.points++;b.points++;}
         });
+        const sortedGroupStats=[...stats.values()].sort((a,b)=>b.points-a.points||((b.gf-b.gc)-(a.gf-a.gc))||b.gf-a.gf||a.name.localeCompare(b.name,"es"));
+        if(publicGroups.length===1&&groupMatches.length>0&&groupMatches.every(m=>matchComplete(m,t))&&sortedGroupStats.length){
+          groupStageChampion=sortedGroupStats[0].name;
+        }
         const standingRows=[{groupLabel:"GRUPO "+groupName.replace(/^Grupo\s*/i,"").toUpperCase()}];
-        [...stats.values()].sort((a,b)=>b.points-a.points||((b.gf-b.gc)-(a.gf-a.gc))||b.gf-a.gf||a.name.localeCompare(b.name,"es")).forEach((item,index)=>{
+        sortedGroupStats.forEach((item,index)=>{
           standingRows.push([{text:(index+1)+"°",cls:"position-cell"},item.name,item.played,item.w,item.d,item.l,item.gf,item.gc,{text:(item.gf-item.gc)>0?"+"+(item.gf-item.gc):String(item.gf-item.gc),cls:"number-cell"},{text:item.points,cls:"points-cell"}]);
         });
         const standingsSection=document.createElement("div");standingsSection.className="history-group";
@@ -2247,7 +2252,15 @@ async function loadPublishedChampionships(){
       }
       // Destacar automáticamente a la dupla que terminó en el primer puesto.
       if(row.status==="finished"){
-        const champion=finalPlacements.find(item=>item.place===1&&item.team&&item.team!=="Por definir");
+        let championTeam=finalPlacements.find(item=>item.place===1&&item.team&&item.team!=="Por definir")?.team||null;
+        // Mundialito publica sus cruces finales en una etapa propia, no en "Definición de puestos".
+        if(!championTeam&&t.format==="Mundialito Octagonal"){
+          const finalMatch=(matches||[]).filter(m=>m.stage==="Finales"&&/final/i.test(String(m.round||""))&&!/semi/i.test(String(m.round||""))&&matchComplete(m,t)).sort((a,b)=>a.id-b.id).slice(-1)[0];
+          if(finalMatch){const decision=mwDecision(finalMatch);championTeam=decision===1?getMatchTeamName(finalMatch,1,t):decision===2?getMatchTeamName(finalMatch,2,t):null;}
+        }
+        // En formatos de liga o suizo sin final, la tabla única completa determina al campeón.
+        if(!championTeam&&groupStageChampion)championTeam=groupStageChampion;
+        const champion=championTeam?{team:championTeam}:null;
         if(champion){
           const championCard=document.createElement("section");championCard.className="pfs-champion-card";
           const trophy=document.createElement("div");trophy.className="pfs-champion-trophy";trophy.textContent="🏆";trophy.setAttribute("aria-hidden","true");
