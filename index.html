@@ -259,6 +259,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:#
 }
 
 .analytics-toolbar{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin:16px 0}.analytics-toolbar label{display:grid;gap:6px;color:var(--muted);font-size:11px}.analytics-toolbar select{background:#101214;border:1px solid var(--line);color:var(--white);border-radius:8px;padding:10px;font:inherit}.analytics-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0 18px}.analytics-kpi{background:linear-gradient(145deg,#1b1d20,#121416);border:1px solid var(--line);border-radius:12px;padding:15px}.analytics-kpi strong{display:block;color:var(--gold2);font-size:25px;font-variant-numeric:tabular-nums}.analytics-kpi span{color:var(--muted);font-size:10px;letter-spacing:1px;text-transform:uppercase}.analytics-panels{display:grid;grid-template-columns:1.5fr 1fr;gap:12px}.analytics-panels>.builder-panel:first-child{grid-row:span 2}.analytics-help,.analytics-privacy{color:var(--muted);font-size:11px;line-height:1.5}.analytics-trend{display:flex;align-items:stretch;gap:5px;min-height:180px;margin-top:16px;overflow-x:auto;padding:8px 0}.analytics-day{display:flex;flex:1 0 24px;min-width:24px;flex-direction:column;justify-content:end;align-items:center;gap:6px}.analytics-day strong{font-size:9px;color:var(--gold2)}.analytics-bar-track{height:125px;width:100%;display:flex;align-items:end;background:#101214;border-radius:5px 5px 0 0;overflow:hidden}.analytics-bar{width:100%;min-height:3px;background:linear-gradient(180deg,var(--gold2),#8e7137);border-radius:4px 4px 0 0}.analytics-day small{font-size:9px;color:var(--muted)}.analytics-list{display:grid;gap:9px;margin-top:12px}.analytics-list-row{display:flex;justify-content:space-between;gap:12px;padding-bottom:8px;border-bottom:1px solid var(--line);font-size:12px}.analytics-list-row span{color:var(--muted)}.analytics-list-row strong{color:var(--gold2);font-variant-numeric:tabular-nums}.analytics-empty{color:var(--muted);font-size:12px;padding:12px 0}@media(max-width:700px){.analytics-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.analytics-panels{grid-template-columns:1fr}.analytics-panels>.builder-panel:first-child{grid-row:auto}.analytics-kpi strong{font-size:22px}}
+@media(max-width:760px){.side-nav.admin-nav{grid-template-columns:repeat(6,minmax(0,1fr))}.side-nav.admin-nav>a{padding:7px 1px;font-size:8px;white-space:normal;line-height:1.1}.side-nav.admin-nav>a[data-page="crear"]:before{content:"＋"}.side-nav.admin-nav>a[data-page="analytics"]:before{content:"▥"}}
 </style>
 </head>
 <body>
@@ -268,7 +269,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:#
   <a href="#campeonatos-en-curso" data-page="live">En curso</a>
   <a href="#galeria-fotos" data-page="gallery">Galería</a>
   <a href="#crear-campeonato" data-page="crear" id="create-nav-link" hidden>Crear campeonato</a>
-  <a href="#estadisticas" data-page="analytics" id="analytics-nav-link" hidden>Estadísticas</a>
+  <a href="#estadisticas" data-page="analytics" id="analytics-nav-link" hidden>Visitas</a>
   <button type="button" id="championship-nav-toggle" aria-expanded="false" aria-controls="championship-panel">Campeonatos</button>
 </nav>
 <div id="championship-panel" class="championship-panel" hidden>
@@ -477,6 +478,7 @@ function pfsTrackCurrentPage(){
 }
 function updateModeUI() {
   const toggle=document.getElementById("mode-toggle");
+  const nav=document.querySelector(".side-nav");if(nav)nav.classList.toggle("admin-nav",adminMode);
   const createLink=document.getElementById("create-nav-link");
   const analyticsLink=document.getElementById("analytics-nav-link");
   const createEntry=document.getElementById("admin-create-entry");
