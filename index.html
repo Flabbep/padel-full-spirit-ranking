@@ -560,7 +560,7 @@ function showPage() {
   document.getElementById("campeonatos-en-curso-page").hidden = !isLivePage;
   document.getElementById("gallery-page").hidden = !isGalleryPage;
   document.getElementById("create-championship-page").hidden = !isCreateChampionship;
-  document.getElementById("ranking-section").hidden = isAmericano || isLivePage || isCreateChampionship || isGalleryPage;
+  document.getElementById("ranking-section").hidden = isAmericano || isLivePage || isCreateChampionship || isGalleryPage || isAnalyticsPage;
   document.querySelector(".hero").hidden = isAmericano || isLivePage || isCreateChampionship || isGalleryPage || isAnalyticsPage;
   document.querySelector(".stats").hidden = isAmericano || isLivePage || isCreateChampionship || isGalleryPage || isAnalyticsPage;
   document.querySelectorAll(".wrap > section").forEach(section => {
