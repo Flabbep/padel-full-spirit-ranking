@@ -467,8 +467,7 @@ function pfsTrackCurrentPage(){
   if(adminMode||pfsAnalyticsAuthPending)return;
   try{if(localStorage.getItem("pfs_admin_analytics_device")==="1")return;}catch(error){}
   const page=pfsAnalyticsPage();if(!page)return;
-  try{if(sessionStorage.getItem("pfs_analytics_seen_"+page)==="1")return;sessionStorage.setItem("pfs_analytics_seen_"+page,"1");}
-  catch(error){if(pfsAnalyticsSeenRoutes.has(page))return;pfsAnalyticsSeenRoutes.add(page);}
+  // Cada navegación entre secciones cuenta como una vista; el id de sesión agrupa las visitas del mismo navegador.
   let referrerHost=null;
   try{if(document.referrer)referrerHost=new URL(document.referrer).hostname.slice(0,160)||null;}catch(error){}
   const payload={visitor_id:pfsAnalyticsStoredId(localStorage,"pfs_analytics_visitor_id"),session_id:pfsAnalyticsStoredId(sessionStorage,"pfs_analytics_session_id"),page,referrer_host:referrerHost};
@@ -2424,7 +2423,7 @@ async function loadAnalytics(){
   const status=document.getElementById("analytics-status"),range=document.getElementById("analytics-range");
   const days=Number(range&&range.value||30);status.textContent="Actualizando estadísticas...";
   try{
-    const from=new Date(Date.now()-days*86400000).toISOString();
+    const from=new Date(Date.now()-Math.max(days,14)*86400000).toISOString();
     const params=new URLSearchParams({select:"created_at,visitor_id,session_id,page,referrer_host",created_at:"gte."+from,order:"created_at.desc",limit:"10000"});
     const response=await fetch(SUPABASE_URL+"/rest/v1/pfs_page_visits?"+params.toString(),{headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+adminAccessToken},cache:"no-store"});
     if(!response.ok)throw new Error("No fue posible consultar las estadísticas: "+await response.text());
