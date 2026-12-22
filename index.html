@@ -719,7 +719,7 @@ function buildFixture(format,teams,courtNumbers,maxRounds,americano12Mode="two-h
         addCupMatch(cup,"3º/4º Copa de "+cup,{loserOf:semi1},{loserOf:semi2});
       };
       const secondPlace1=bestOf(2,1),secondPlace2=bestOf(2,2),secondPlace3=bestOf(2,3);
-      addCup("Oro",{group:"Grupo A",place:1},{group:"Grupo B",place:1},{group:"Grupo C",place:1},secondPlace1);
+      addCup("Oro",{group:"Grupo A",place:1},{group:"Grupo C",place:1},secondPlace1,{group:"Grupo B",place:1});
       addCup("Plata",secondPlace2,secondPlace3,bestOf(3,1),bestOf(3,2));
       addCup("Bronce",bestOf(3,3),bestOf(4,1),bestOf(4,2),bestOf(4,3));
     }else{
