@@ -258,6 +258,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:#
  .championship-category-links a{flex-direction:column;justify-content:center;text-align:center;gap:5px;padding:9px 4px;font-size:10px}
 }
 
+.analytics-toolbar{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin:16px 0}.analytics-toolbar label{display:grid;gap:6px;color:var(--muted);font-size:11px}.analytics-toolbar select{background:#101214;border:1px solid var(--line);color:var(--white);border-radius:8px;padding:10px;font:inherit}.analytics-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0 18px}.analytics-kpi{background:linear-gradient(145deg,#1b1d20,#121416);border:1px solid var(--line);border-radius:12px;padding:15px}.analytics-kpi strong{display:block;color:var(--gold2);font-size:25px;font-variant-numeric:tabular-nums}.analytics-kpi span{color:var(--muted);font-size:10px;letter-spacing:1px;text-transform:uppercase}.analytics-panels{display:grid;grid-template-columns:1.5fr 1fr;gap:12px}.analytics-panels>.builder-panel:first-child{grid-row:span 2}.analytics-help,.analytics-privacy{color:var(--muted);font-size:11px;line-height:1.5}.analytics-trend{display:flex;align-items:stretch;gap:5px;min-height:180px;margin-top:16px;overflow-x:auto;padding:8px 0}.analytics-day{display:flex;flex:1 0 24px;min-width:24px;flex-direction:column;justify-content:end;align-items:center;gap:6px}.analytics-day strong{font-size:9px;color:var(--gold2)}.analytics-bar-track{height:125px;width:100%;display:flex;align-items:end;background:#101214;border-radius:5px 5px 0 0;overflow:hidden}.analytics-bar{width:100%;min-height:3px;background:linear-gradient(180deg,var(--gold2),#8e7137);border-radius:4px 4px 0 0}.analytics-day small{font-size:9px;color:var(--muted)}.analytics-list{display:grid;gap:9px;margin-top:12px}.analytics-list-row{display:flex;justify-content:space-between;gap:12px;padding-bottom:8px;border-bottom:1px solid var(--line);font-size:12px}.analytics-list-row span{color:var(--muted)}.analytics-list-row strong{color:var(--gold2);font-variant-numeric:tabular-nums}.analytics-empty{color:var(--muted);font-size:12px;padding:12px 0}@media(max-width:700px){.analytics-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.analytics-panels{grid-template-columns:1fr}.analytics-panels>.builder-panel:first-child{grid-row:auto}.analytics-kpi strong{font-size:22px}}
 </style>
 </head>
 <body>
@@ -267,6 +268,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:#
   <a href="#campeonatos-en-curso" data-page="live">En curso</a>
   <a href="#galeria-fotos" data-page="gallery">Galería</a>
   <a href="#crear-campeonato" data-page="crear" id="create-nav-link" hidden>Crear campeonato</a>
+  <a href="#estadisticas" data-page="analytics" id="analytics-nav-link" hidden>Estadísticas</a>
   <button type="button" id="championship-nav-toggle" aria-expanded="false" aria-controls="championship-panel">Campeonatos</button>
 </nav>
 <div id="championship-panel" class="championship-panel" hidden>
@@ -395,6 +397,18 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:#
   <figure><img id="photo-lightbox-image" alt=""><figcaption id="photo-lightbox-caption"></figcaption></figure>
   <button type="button" class="photo-next" aria-label="Foto siguiente">›</button>
 </div>
+<section id="analytics-page" hidden>
+  <div class="section-head"><div><div class="eyebrow">PADEL FULL SPIRIT · AUDIENCIA</div><h2>Estadísticas de visitas</h2><p>Actividad de los partners y visitantes en la página.</p></div></div>
+  <div class="analytics-toolbar"><label>Periodo <select id="analytics-range"><option value="7">Últimos 7 días</option><option value="30" selected>Últimos 30 días</option><option value="90">Últimos 90 días</option></select></label><button class="builder-btn" id="analytics-refresh" type="button">Actualizar estadísticas</button></div>
+  <p id="analytics-status" class="history-meta" role="status">Cargando estadísticas...</p>
+  <div id="analytics-kpis" class="analytics-kpis"></div>
+  <div class="analytics-panels">
+    <div class="builder-panel"><h3>Visitas por día</h3><p class="analytics-help">Evolución de las páginas vistas durante los últimos 14 días.</p><div id="analytics-trend" class="analytics-trend"></div></div>
+    <div class="builder-panel"><h3>Secciones más visitadas</h3><div id="analytics-pages" class="analytics-list"></div></div>
+    <div class="builder-panel"><h3>Cómo llegan a la página</h3><div id="analytics-sources" class="analytics-list"></div></div>
+  </div>
+  <p class="analytics-privacy">Las estadísticas comienzan desde la activación de esta función. “Visitantes únicos” es una estimación por navegador o dispositivo, no una identificación de personas. Las visitas realizadas desde este navegador después de iniciar sesión como administrador se excluyen.</p>
+</section>
 <footer><span>PADEL FULL SPIRIT · RANKING INDIVIDUAL</span><span>Ranking oficial conectado a Supabase · Padel Full Spirit.</span></footer>
 </div>
 <div class="admin-auth-backdrop" id="admin-auth-modal" role="dialog" aria-modal="true" aria-labelledby="admin-auth-title">
@@ -426,9 +440,46 @@ let adminMode = false;
 let adminAccessToken = null;
 let pfsAdminUserId = null;
 let pfsPublishedChampionshipId = null;
+let pfsAnalyticsAuthPending = false;
+let pfsInitialAnalyticsTimer = null;
+let pfsAnalyticsMemoryVisitorId = null;
+let pfsAnalyticsMemorySessionId = null;
+const pfsAnalyticsSeenRoutes = new Set();
+function pfsAnalyticsNewId(){
+  if(window.crypto&&typeof window.crypto.randomUUID==="function")return window.crypto.randomUUID();
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,ch=>{const r=Math.random()*16|0;return (ch==="x"?r:(r&3|8)).toString(16);});
+}
+function pfsAnalyticsStoredId(storage,key){
+  try{let value=storage.getItem(key);if(!value){value=pfsAnalyticsNewId();storage.setItem(key,value);}return value;}
+  catch(error){if(key==="pfs_analytics_visitor_id"){if(!pfsAnalyticsMemoryVisitorId)pfsAnalyticsMemoryVisitorId=pfsAnalyticsNewId();return pfsAnalyticsMemoryVisitorId;}if(!pfsAnalyticsMemorySessionId)pfsAnalyticsMemorySessionId=pfsAnalyticsNewId();return pfsAnalyticsMemorySessionId;}
+}
+function pfsAnalyticsPage(){
+  const hash=location.hash||"#ranking-section";
+  if(hash.startsWith("#pfs-championship-"))return "campeonato_detalle";
+  if(hash.startsWith("#pfs-venue-uss-"))return "campeonatos_uss";
+  if(hash.startsWith("#pfs-venue-espacio-padel-"))return "campeonatos_espacio_padel";
+  if(hash==="#campeonatos-en-curso")return "campeonatos_en_curso";
+  if(hash==="#galeria-fotos")return "galeria";
+  if(hash==="#crear-campeonato"||hash==="#estadisticas")return null;
+  return "ranking";
+}
+function pfsTrackCurrentPage(){
+  if(adminMode||pfsAnalyticsAuthPending)return;
+  try{if(localStorage.getItem("pfs_admin_analytics_device")==="1")return;}catch(error){}
+  const page=pfsAnalyticsPage();if(!page)return;
+  try{if(sessionStorage.getItem("pfs_analytics_seen_"+page)==="1")return;sessionStorage.setItem("pfs_analytics_seen_"+page,"1");}
+  catch(error){if(pfsAnalyticsSeenRoutes.has(page))return;pfsAnalyticsSeenRoutes.add(page);}
+  let referrerHost=null;
+  try{if(document.referrer)referrerHost=new URL(document.referrer).hostname.slice(0,160)||null;}catch(error){}
+  const payload={visitor_id:pfsAnalyticsStoredId(localStorage,"pfs_analytics_visitor_id"),session_id:pfsAnalyticsStoredId(sessionStorage,"pfs_analytics_session_id"),page,referrer_host:referrerHost};
+  fetch(SUPABASE_URL+"/rest/v1/pfs_page_visits",{method:"POST",headers:{apikey:SUPABASE_KEY,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify(payload),keepalive:true})
+    .then(response=>{if(!response.ok)throw new Error("No se pudo registrar la visita");})
+    .catch(()=>{try{sessionStorage.removeItem("pfs_analytics_seen_"+page);}catch(error){pfsAnalyticsSeenRoutes.delete(page);}});
+}
 function updateModeUI() {
   const toggle=document.getElementById("mode-toggle");
   const createLink=document.getElementById("create-nav-link");
+  const analyticsLink=document.getElementById("analytics-nav-link");
   const createEntry=document.getElementById("admin-create-entry");
   if(createEntry) createEntry.hidden=!adminMode;
   if(toggle){
@@ -438,6 +489,7 @@ function updateModeUI() {
     toggle.setAttribute("aria-pressed",String(adminMode));
   }
   if(createLink) createLink.hidden=!adminMode;
+  if(analyticsLink) analyticsLink.hidden=!adminMode;
   const galleryAdmin=document.getElementById("gallery-admin-panel");if(galleryAdmin)galleryAdmin.hidden=!adminMode;
 }
 function normalizeVenue(value){
@@ -475,6 +527,9 @@ function renderVenueNavigation(rows=[]){
   });
 }
 function showPage() {
+  if(location.hash === "#estadisticas" && !adminMode){
+    history.replaceState(null,"",location.pathname+location.search+"#ranking-section");
+  }
   if(location.hash === "#crear-campeonato" && !adminMode){
     history.replaceState(null,"",location.pathname+location.search+"#ranking-section");
   }
@@ -484,6 +539,8 @@ function showPage() {
   const isLivePage = location.hash === "#campeonatos-en-curso";
   const isGalleryPage = location.hash === "#galeria-fotos";
   const isCreateChampionship = location.hash === "#crear-campeonato" && adminMode;
+  const isAnalyticsPage = location.hash === "#estadisticas" && adminMode;
+  document.getElementById("analytics-page").hidden = !isAnalyticsPage;
   document.getElementById("americanos-page").hidden = !isAmericano;
   const legacyHistory=document.getElementById("history");
   if(legacyHistory){
@@ -503,10 +560,10 @@ function showPage() {
   document.getElementById("gallery-page").hidden = !isGalleryPage;
   document.getElementById("create-championship-page").hidden = !isCreateChampionship;
   document.getElementById("ranking-section").hidden = isAmericano || isLivePage || isCreateChampionship || isGalleryPage;
-  document.querySelector(".hero").hidden = isAmericano || isLivePage || isCreateChampionship || isGalleryPage;
-  document.querySelector(".stats").hidden = isAmericano || isLivePage || isCreateChampionship || isGalleryPage;
+  document.querySelector(".hero").hidden = isAmericano || isLivePage || isCreateChampionship || isGalleryPage || isAnalyticsPage;
+  document.querySelector(".stats").hidden = isAmericano || isLivePage || isCreateChampionship || isGalleryPage || isAnalyticsPage;
   document.querySelectorAll(".wrap > section").forEach(section => {
-    if (section.id !== "ranking-section" && section.id !== "americanos-page" && section.id !== "campeonatos-en-curso-page" && section.id !== "create-championship-page" && section.id !== "gallery-page") section.hidden = isAmericano || isLivePage || isCreateChampionship || isGalleryPage;
+    if (section.id !== "ranking-section" && section.id !== "americanos-page" && section.id !== "campeonatos-en-curso-page" && section.id !== "create-championship-page" && section.id !== "gallery-page" && section.id !== "analytics-page") section.hidden = isAmericano || isLivePage || isCreateChampionship || isGalleryPage || isAnalyticsPage;
   });
   // Mantener una sola sección principal activa. Galería y Campeonatos
   // deben excluir explícitamente el estado por defecto de Ranking.
@@ -514,6 +571,7 @@ function showPage() {
   // El menú de Campeonatos tiene prioridad mientras está abierto,
   // sin importar desde qué sección se haya desplegado.
   const activePage = championshipPanelOpen ? "championships"
+    : isAnalyticsPage ? "analytics"
     : isGalleryPage ? "gallery"
     : isLivePage ? "live"
     : isCreateChampionship ? "crear"
@@ -534,7 +592,7 @@ function showPage() {
   updateModeUI();
   if(!location.hash.startsWith("#pfs-championship-"))window.scrollTo(0,0);
 }
-window.addEventListener("hashchange", ()=>{showPage();loadPublishedChampionships();});
+window.addEventListener("hashchange", ()=>{showPage();loadPublishedChampionships();pfsTrackCurrentPage();if(location.hash==="#estadisticas")loadAnalytics();});
 const championshipToggle=document.getElementById("championship-nav-toggle");
 const championshipPanel=document.getElementById("championship-panel");
 if(championshipToggle&&championshipPanel){
@@ -1053,14 +1111,16 @@ modeToggle.addEventListener("click",()=>{
     if(location.hash==="#crear-campeonato") history.replaceState(null,"",location.pathname+location.search+"#ranking-section");
     showPage();loadPublishedChampionships();
   }else{
+    pfsAnalyticsAuthPending=true;
+    if(pfsInitialAnalyticsTimer){clearTimeout(pfsInitialAnalyticsTimer);pfsInitialAnalyticsTimer=null;}
     authStatus.textContent="";
     document.getElementById("admin-password").value="";
     authModal.classList.add("open");
     document.getElementById("admin-password").focus();
   }
 });
-document.getElementById("admin-auth-cancel").addEventListener("click",()=>authModal.classList.remove("open"));
-authModal.addEventListener("click",event=>{if(event.target===authModal)authModal.classList.remove("open");});
+document.getElementById("admin-auth-cancel").addEventListener("click",()=>{authModal.classList.remove("open");pfsAnalyticsAuthPending=false;pfsTrackCurrentPage();});
+authModal.addEventListener("click",event=>{if(event.target===authModal){authModal.classList.remove("open");pfsAnalyticsAuthPending=false;pfsTrackCurrentPage();}});
 authForm.addEventListener("submit",async event=>{
   event.preventDefault();
   const submit=document.getElementById("admin-auth-submit");
@@ -1073,6 +1133,9 @@ authForm.addEventListener("submit",async event=>{
     const data=await response.json();
     if(!response.ok)throw new Error(data.msg||data.message||data.error_description||"Contraseña incorrecta.");
     adminAccessToken=data.access_token;pfsAdminUserId=data.user&&data.user.id?data.user.id:null;adminMode=true;authModal.classList.remove("open");
+    pfsAnalyticsAuthPending=false;
+    if(pfsInitialAnalyticsTimer){clearTimeout(pfsInitialAnalyticsTimer);pfsInitialAnalyticsTimer=null;}
+    try{localStorage.setItem("pfs_admin_analytics_device","1");}catch(error){}
     updateModeUI();showPage();loadPublishedChampionships();
   }catch(error){authStatus.textContent=error.message||"No fue posible validar el acceso.";}
   finally{submit.disabled=false;}
@@ -2312,6 +2375,66 @@ document.getElementById("gallery-upload-button").addEventListener("click",async(
 });
 document.getElementById("gallery-page").addEventListener("click",event=>{if(event.target.closest("#gallery-upload-button"))return;});
 
+
+const PFS_ANALYTICS_PAGE_LABELS={ranking:"Ranking general",campeonatos_en_curso:"Campeonatos en curso",campeonatos_uss:"Campeonatos · USS",campeonatos_espacio_padel:"Campeonatos · Espacio Padel",campeonato_detalle:"Detalle de campeonato",galeria:"Galería de fotos"};
+function pfsAnalyticsKpi(label,value){
+  const card=document.createElement("div");card.className="analytics-kpi";
+  const number=document.createElement("strong");number.textContent=Number(value||0).toLocaleString("es-CL");
+  const caption=document.createElement("span");caption.textContent=label;card.append(number,caption);return card;
+}
+function pfsAnalyticsList(target,items,emptyText){
+  target.replaceChildren();
+  if(!items.length){const empty=document.createElement("p");empty.className="analytics-empty";empty.textContent=emptyText;target.appendChild(empty);return;}
+  items.forEach(([label,value])=>{const row=document.createElement("div");row.className="analytics-list-row";const name=document.createElement("span");name.textContent=label;const count=document.createElement("strong");count.textContent=Number(value).toLocaleString("es-CL");row.append(name,count);target.appendChild(row);});
+}
+function renderAnalytics(rows,days){
+  const now=new Date(),start=new Date(now.getTime()-days*86400000);
+  const filtered=rows.filter(row=>new Date(row.created_at)>=start);
+  const visitors=new Set(filtered.map(row=>row.visitor_id));
+  const sessions=new Set(filtered.map(row=>row.session_id));
+  const sessionsByVisitor=new Map();
+  filtered.forEach(row=>{if(!sessionsByVisitor.has(row.visitor_id))sessionsByVisitor.set(row.visitor_id,new Set());sessionsByVisitor.get(row.visitor_id).add(row.session_id);});
+  const returning=[...sessionsByVisitor.values()].filter(set=>set.size>1).length;
+  const kpis=document.getElementById("analytics-kpis");kpis.replaceChildren(
+    pfsAnalyticsKpi("Páginas vistas",filtered.length),
+    pfsAnalyticsKpi("Visitantes únicos aprox.",visitors.size),
+    pfsAnalyticsKpi("Sesiones",sessions.size),
+    pfsAnalyticsKpi("Visitantes que volvieron",returning)
+  );
+  const pageCounts=new Map(),sourceCounts=new Map();
+  filtered.forEach(row=>{pageCounts.set(row.page,(pageCounts.get(row.page)||0)+1);const source=row.referrer_host||"Directo / sin referencia";sourceCounts.set(source,(sourceCounts.get(source)||0)+1);});
+  pfsAnalyticsList(document.getElementById("analytics-pages"),[...pageCounts].map(([key,value])=>[PFS_ANALYTICS_PAGE_LABELS[key]||key,value]).sort((a,b)=>b[1]-a[1]),"Todavía no hay secciones visitadas.");
+  pfsAnalyticsList(document.getElementById("analytics-sources"),[...sourceCounts].sort((a,b)=>b[1]-a[1]).slice(0,8),"Todavía no hay fuentes registradas.");
+  const trend=document.getElementById("analytics-trend");trend.replaceChildren();
+  const daily=new Map(),dayStart=new Date(now);dayStart.setHours(0,0,0,0);
+  for(let i=13;i>=0;i--){const date=new Date(dayStart.getTime()-i*86400000);daily.set(date.toISOString().slice(0,10),{date,count:0});}
+  rows.forEach(row=>{const key=new Date(row.created_at).toISOString().slice(0,10);if(daily.has(key))daily.get(key).count++;});
+  const max=Math.max(1,...[...daily.values()].map(item=>item.count));
+  daily.forEach(item=>{
+    const col=document.createElement("div");col.className="analytics-day";col.title=item.date+": "+item.count+" visitas";
+    const value=document.createElement("strong");value.textContent=String(item.count);
+    const track=document.createElement("div");track.className="analytics-bar-track";
+    const bar=document.createElement("div");bar.className="analytics-bar";bar.style.height=Math.max(3,item.count/max*100)+"%";track.appendChild(bar);
+    const label=document.createElement("small");label.textContent=String(item.date.slice(8,10))+"/"+String(item.date.slice(5,7));
+    col.append(value,track,label);trend.appendChild(col);
+  });
+}
+async function loadAnalytics(){
+  if(!adminMode||!adminAccessToken)return;
+  const status=document.getElementById("analytics-status"),range=document.getElementById("analytics-range");
+  const days=Number(range&&range.value||30);status.textContent="Actualizando estadísticas...";
+  try{
+    const from=new Date(Date.now()-days*86400000).toISOString();
+    const params=new URLSearchParams({select:"created_at,visitor_id,session_id,page,referrer_host",created_at:"gte."+from,order:"created_at.desc",limit:"10000"});
+    const response=await fetch(SUPABASE_URL+"/rest/v1/pfs_page_visits?"+params.toString(),{headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+adminAccessToken},cache:"no-store"});
+    if(!response.ok)throw new Error("No fue posible consultar las estadísticas: "+await response.text());
+    const rows=await response.json();renderAnalytics(rows,days);
+    status.textContent="Datos desde la activación · Periodo: últimos "+days+" días.";
+  }catch(error){status.textContent=error.message||"No fue posible cargar las estadísticas.";}
+}
+document.getElementById("analytics-refresh").addEventListener("click",loadAnalytics);
+document.getElementById("analytics-range").addEventListener("change",loadAnalytics);
+
 /* Mostrar primero la sección solicitada; las consultas de datos se ejecutan después. */
 try{showPage();}catch(error){console.error("No fue posible mostrar la sección:",error);}
 try{renderVenueNavigation();}catch(error){console.error("No fue posible dibujar el menú de campeonatos:",error);}
@@ -2319,5 +2442,7 @@ loadRanking();
 loadHistory();
 loadPublishedChampionships();
 loadGallery();
+if(location.hash==="#estadisticas"&&adminMode)loadAnalytics();
+pfsInitialAnalyticsTimer=setTimeout(()=>{pfsInitialAnalyticsTimer=null;pfsTrackCurrentPage();},1800);
 </script>
 </body></html>
