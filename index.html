@@ -303,15 +303,13 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:#
 <nav class="side-nav" aria-label="Menú principal">
   <div class="side-brand">RANKING FULL SPIRIT</div>
   <a href="#ranking-section" data-page="ranking">Ranking</a>
-  <button type="button" id="championship-nav-toggle" aria-expanded="false" aria-controls="championship-panel">Campeonatos</button>
+  <a href="#campeonatos" data-page="championships">Campeonatos</a>
   <a href="#campeonatos-en-curso" data-page="live">En curso</a>
   <a href="#galeria-fotos" data-page="gallery">Galería</a>
   <a href="#crear-campeonato" data-page="crear" id="create-nav-link" hidden>Crear campeonato</a>
   <a href="#estadisticas" data-page="analytics" id="analytics-nav-link" hidden>Visitas</a>
 </nav>
-<div id="championship-panel" class="championship-panel" hidden>
-  <div id="venue-nav" class="championship-venues"></div>
-</div>
+
 <section id="home-cover" class="home-cover" aria-label="Portada Full Spirit">
   <div class="home-court-lines" aria-hidden="true"></div><div class="home-spotlight" aria-hidden="true"></div><div class="home-ball" aria-hidden="true"></div><div class="home-paddle" aria-hidden="true"></div>
   <div class="home-cover-top">
@@ -324,7 +322,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:#
     <p class="home-intro">Tu comunidad de pádel. Sigue el ranking, revisa los campeonatos y vive cada punto de Full Spirit.</p>
     <div class="home-access-grid">
       <a class="home-access" href="#ranking-section"><span class="access-icon">♛</span><strong>Ranking</strong><small>Posiciones y puntajes</small></a>
-      <button class="home-access" type="button" data-open-championships><span class="access-icon">▤</span><strong>Campeonatos</strong><small>Sedes y categorías</small></button>
+      <a class="home-access" href="#campeonatos"><span class="access-icon">▤</span><strong>Campeonatos</strong><small>Sedes y categorías</small></a>
       <a class="home-access" href="#campeonatos-en-curso"><span class="access-icon">◷</span><strong>En curso</strong><small>Partidos y resultados</small></a>
       <a class="home-access" href="#galeria-fotos"><span class="access-icon">▧</span><strong>Galería</strong><small>Momentos Full Spirit</small></a>
     </div>
@@ -424,6 +422,10 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:#
   <section id="pfs-live-home" style="margin:18px 0 24px"><div class="section-head"><div><h2>Campeonatos en curso</h2><p>Competiciones activas y resultados en tiempo real.</p></div></div><div id="pfs-live-championship-list" class="events"><p class="history-meta">Cargando campeonatos...</p></div><div id="pfs-admin-championship-list" class="events" hidden style="margin-top:22px"></div></section>
 </section>
 
+<section id="championships-hub" hidden>
+  <div class="section-head"><div><div class="eyebrow">PADEL FULL SPIRIT · COMPETICIONES</div><h2>¿Qué campeonato quieres ver?</h2><p>Primero elige la sede y luego la categoría para revisar sus campeonatos, fixtures y resultados.</p></div></div>
+  <div id="venue-nav" class="championship-venues"></div>
+</section>
 <section id="americanos-page" hidden>
 <div class="section-head"><div><div class="eyebrow" id="public-championships-eyebrow">Campeonatos · Espacio Padel</div><h2 id="public-championships-title"><span id="public-championships-title-text">Espacio Padel</span> <img id="venue-brand-logo" class="venue-brand-logo" src="./assets/epadelsantiago.png" alt="Logo Espacio Padel" hidden></h2><p id="public-championships-subtitle">Campeonatos, fixtures, tablas de posiciones y resultados oficiales.</p></div></div>
 <div class="history-list" id="history"><p class="history-meta">Cargando resultados del octagonal...</p></div>
@@ -598,12 +600,14 @@ function showPage() {
   const isPublishedChampionship = location.hash.startsWith("#pfs-championship-");
   const venueRoute = getVenueRoute();
   const isAmericano = location.hash === "#americanos-martes-epadel" || isPublishedChampionship || !!venueRoute;
+  const isChampionshipsPage = location.hash === "#campeonatos";
   const isLivePage = location.hash === "#campeonatos-en-curso";
   const isGalleryPage = location.hash === "#galeria-fotos";
   const isCreateChampionship = location.hash === "#crear-campeonato" && adminMode;
   const isAnalyticsPage = location.hash === "#estadisticas" && adminMode;
   document.getElementById("analytics-page").hidden = !isAnalyticsPage;
   document.getElementById("americanos-page").hidden = !isAmericano;
+  document.getElementById("championships-hub").hidden = !isChampionshipsPage;
   const legacyHistory=document.getElementById("history");
   if(legacyHistory){
     const hideLegacyHistory=!!venueRoute||isPublishedChampionship;
@@ -621,24 +625,20 @@ function showPage() {
   document.getElementById("campeonatos-en-curso-page").hidden = !isLivePage;
   document.getElementById("gallery-page").hidden = !isGalleryPage;
   document.getElementById("create-championship-page").hidden = !isCreateChampionship;
-  document.getElementById("ranking-section").hidden = isAmericano || isLivePage || isCreateChampionship || isGalleryPage || isAnalyticsPage;
-  document.querySelector(".hero").hidden = isAmericano || isLivePage || isCreateChampionship || isGalleryPage || isAnalyticsPage;
-  document.querySelector(".stats").hidden = isAmericano || isLivePage || isCreateChampionship || isGalleryPage || isAnalyticsPage;
+  document.getElementById("ranking-section").hidden = isAmericano || isChampionshipsPage || isLivePage || isCreateChampionship || isGalleryPage || isAnalyticsPage;
+  document.querySelector(".hero").hidden = isAmericano || isChampionshipsPage || isLivePage || isCreateChampionship || isGalleryPage || isAnalyticsPage;
+  document.querySelector(".stats").hidden = isAmericano || isChampionshipsPage || isLivePage || isCreateChampionship || isGalleryPage || isAnalyticsPage;
   document.querySelectorAll(".wrap > section").forEach(section => {
-    if (section.id !== "ranking-section" && section.id !== "americanos-page" && section.id !== "campeonatos-en-curso-page" && section.id !== "create-championship-page" && section.id !== "gallery-page" && section.id !== "analytics-page") section.hidden = isAmericano || isLivePage || isCreateChampionship || isGalleryPage || isAnalyticsPage;
+    if (section.id !== "ranking-section" && section.id !== "americanos-page" && section.id !== "championships-hub" && section.id !== "campeonatos-en-curso-page" && section.id !== "create-championship-page" && section.id !== "gallery-page" && section.id !== "analytics-page") section.hidden = isAmericano || isChampionshipsPage || isLivePage || isCreateChampionship || isGalleryPage || isAnalyticsPage;
   });
   // Mantener una sola sección principal activa. Galería y Campeonatos
   // deben excluir explícitamente el estado por defecto de Ranking.
-  const championshipPanelOpen = !document.getElementById("championship-panel")?.hidden;
-  // El menú de Campeonatos tiene prioridad mientras está abierto,
-  // sin importar desde qué sección se haya desplegado.
-  const activePage = championshipPanelOpen ? "championships"
-    : isHomePage ? "home"
+  const activePage = isHomePage ? "home"
     : isAnalyticsPage ? "analytics"
     : isGalleryPage ? "gallery"
     : isLivePage ? "live"
     : isCreateChampionship ? "crear"
-    : (isAmericano || isPublishedChampionship) ? "championships"
+    : (isChampionshipsPage || isAmericano || isPublishedChampionship) ? "championships"
     : "ranking";
   document.querySelectorAll(".side-nav a[data-page]").forEach(link => {
     const active = link.dataset.page === activePage;
@@ -646,48 +646,10 @@ function showPage() {
     if(active) link.setAttribute("aria-current","page");
     else link.removeAttribute("aria-current");
   });
-  const championshipNavToggle=document.getElementById("championship-nav-toggle");
-  if(championshipNavToggle){
-    const active=activePage==="championships";
-    championshipNavToggle.classList.toggle("current",active);
-    championshipNavToggle.setAttribute("aria-pressed",String(active));
-  }
-  updateModeUI();
+   updateModeUI();
   if(!location.hash.startsWith("#pfs-championship-"))window.scrollTo(0,0);
 }
 window.addEventListener("hashchange", ()=>{showPage();loadPublishedChampionships();pfsTrackCurrentPage();if(location.hash==="#estadisticas")loadAnalytics();});
-const championshipToggle=document.getElementById("championship-nav-toggle");
-const championshipPanel=document.getElementById("championship-panel");
-if(championshipToggle&&championshipPanel){
-  championshipToggle.addEventListener("click",(event)=>{
-    event.preventDefault();
-    event.stopPropagation();
-    const opening=championshipPanel.hidden;
-    championshipPanel.hidden=!opening;
-    championshipToggle.setAttribute("aria-expanded",String(opening));
-    // Sincronizar todos los botones desde el estado real del panel.
-    // Así se desmarca Ranking/En curso/Galería al abrir Campeonatos.
-    showPage();
-  });
-  championshipPanel.addEventListener("click",event=>{
-    if(event.target.closest("a")){
-      championshipPanel.hidden=true;
-      championshipToggle.setAttribute("aria-expanded","false");
-    }
-  });
-  document.addEventListener("click",event=>{
-    if(!championshipPanel.hidden&&!championshipPanel.contains(event.target)&&!championshipToggle.contains(event.target)){
-      championshipPanel.hidden=true;
-      championshipToggle.setAttribute("aria-expanded","false");
-      showPage();
-    }
-  });
-}
-document.querySelectorAll("[data-open-championships]").forEach(button=>button.addEventListener("click",()=>{
-  const panel=document.getElementById("championship-panel"),toggle=document.getElementById("championship-nav-toggle");
-  if(!panel||!toggle)return;
-  panel.hidden=false;toggle.setAttribute("aria-expanded","true");showPage();
-}));
 document.getElementById("admin-create-entry").addEventListener("click",()=>{if(adminMode){location.hash="#crear-campeonato";}});
 
 let builderTournament = null;
