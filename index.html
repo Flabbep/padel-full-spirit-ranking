@@ -614,6 +614,7 @@ document.getElementById("championship-menu").addEventListener("click", event => 
         : builderFormat === "Mundialito Hexagonal"
           ? "Ingresa exactamente 6 duplas. Todas juegan contra todas: 15 partidos en total, con dos sets a 5 games y control de 40 minutos. Puntuación: 5, 3, 2, 1, 0 y 0."
           : "Pega exactamente " + n + " duplas, una por línea. Escribe los dos nombres separados por /, guion o coma.";
+  syncAmericano12ModeUI();
 });
 const rankingOptionsByCategory={
   "1":[{id:2,name:"Ranking General Quinta"}],
@@ -895,7 +896,8 @@ function resolveBuilderSide(ref,fallback,t){
     if(!games.length||games.some(m=>!matchComplete(m,t)))return null;
     const actualGroup=games[0].group;
     const names=[...new Set(games.flatMap(m=>[m.team1,m.team2]))];
-    return calcBuilderStandings(names,t.matches,actualGroup,t)[ref.place-1]?.name||null;
+    const table=t.americano12Mode==="three-groups-cups"?americano12GroupStandings(t,actualGroup):calcBuilderStandings(names,t.matches,actualGroup,t);
+    return table[ref.place-1]?.name||null;
   }
   if(ref.winnerOf||ref.loserOf){
     const source=(t.matches||[]).find(m=>String(m.id)===String(ref.winnerOf||ref.loserOf));
