@@ -260,26 +260,82 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:#
 
 .analytics-toolbar{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin:16px 0}.analytics-toolbar label{display:grid;gap:6px;color:var(--muted);font-size:11px}.analytics-toolbar select{background:#101214;border:1px solid var(--line);color:var(--white);border-radius:8px;padding:10px;font:inherit}.analytics-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0 18px}.analytics-kpi{background:linear-gradient(145deg,#1b1d20,#121416);border:1px solid var(--line);border-radius:12px;padding:15px}.analytics-kpi strong{display:block;color:var(--gold2);font-size:25px;font-variant-numeric:tabular-nums}.analytics-kpi span{color:var(--muted);font-size:10px;letter-spacing:1px;text-transform:uppercase}.analytics-panels{display:grid;grid-template-columns:1.5fr 1fr;gap:12px}.analytics-panels>.builder-panel:first-child{grid-row:span 2}.analytics-help,.analytics-privacy{color:var(--muted);font-size:11px;line-height:1.5}.analytics-trend{display:flex;align-items:stretch;gap:5px;min-height:180px;margin-top:16px;overflow-x:auto;padding:8px 0}.analytics-day{display:flex;flex:1 0 24px;min-width:24px;flex-direction:column;justify-content:end;align-items:center;gap:6px}.analytics-day strong{font-size:9px;color:var(--gold2)}.analytics-bar-track{height:125px;width:100%;display:flex;align-items:end;background:#101214;border-radius:5px 5px 0 0;overflow:hidden}.analytics-bar{width:100%;min-height:3px;background:linear-gradient(180deg,var(--gold2),#8e7137);border-radius:4px 4px 0 0}.analytics-day small{font-size:9px;color:var(--muted)}.analytics-list{display:grid;gap:9px;margin-top:12px}.analytics-list-row{display:flex;justify-content:space-between;gap:12px;padding-bottom:8px;border-bottom:1px solid var(--line);font-size:12px}.analytics-list-row span{color:var(--muted)}.analytics-list-row strong{color:var(--gold2);font-variant-numeric:tabular-nums}.analytics-empty{color:var(--muted);font-size:12px;padding:12px 0}@media(max-width:700px){.analytics-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.analytics-panels{grid-template-columns:1fr}.analytics-panels>.builder-panel:first-child{grid-row:auto}.analytics-kpi strong{font-size:22px}}
 @media(max-width:760px){.side-nav.admin-nav{grid-template-columns:repeat(6,minmax(0,1fr))}.side-nav.admin-nav>a{padding:7px 1px;font-size:8px;white-space:normal;line-height:1.1}.side-nav.admin-nav>a[data-page="crear"]:before{content:"＋"}.side-nav.admin-nav>a[data-page="analytics"]:before{content:"▥"}}
+
+/* Portada Full Spirit: cancha nocturna cinematográfica reconstruida en CSS */
+.home-cover{position:relative;isolation:isolate;display:flex;min-height:100svh;width:100%;overflow:hidden;align-items:center;justify-content:center;padding:34px 24px;background:radial-gradient(ellipse at 76% 18%,rgba(245,205,113,.24),transparent 23%),radial-gradient(ellipse at 50% 105%,#1b211f 0,transparent 46%),linear-gradient(115deg,#050708 0%,#101719 48%,#080a0b 100%);color:#f7f5ef}
+.home-cover[hidden]{display:none!important}
+.home-cover:before{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(90deg,rgba(2,5,6,.92) 0%,rgba(4,8,9,.67) 48%,rgba(4,6,7,.25) 100%),repeating-linear-gradient(0deg,transparent 0 54px,rgba(210,183,111,.045) 55px 56px),repeating-linear-gradient(90deg,transparent 0 80px,rgba(210,183,111,.035) 81px 82px);transform:perspective(700px) rotateX(7deg) scale(1.2);transform-origin:center bottom}
+.home-cover:after{content:"";position:absolute;z-index:-1;left:-10%;right:-10%;bottom:-30%;height:75%;border:2px solid rgba(215,182,107,.65);border-radius:50% 50% 0 0;box-shadow:0 -12px 0 -10px rgba(215,182,107,.3),0 -26px 0 -24px rgba(215,182,107,.24);transform:rotate(-9deg)}
+.home-court-lines{position:absolute;z-index:-1;inset:13% 8% 0 20%;border:1px solid rgba(215,182,107,.34);transform:perspective(650px) rotateX(54deg) rotateZ(-8deg);transform-origin:center bottom;box-shadow:inset 0 0 0 2px rgba(215,182,107,.08)}
+.home-court-lines:before,.home-court-lines:after{content:"";position:absolute;top:0;bottom:0;width:1px;background:rgba(215,182,107,.3)}.home-court-lines:before{left:33.33%}.home-court-lines:after{left:66.66%}
+.home-spotlight{position:absolute;z-index:-1;top:-12%;right:10%;width:42vw;height:75vh;background:linear-gradient(180deg,rgba(255,245,201,.22),rgba(255,245,201,0));clip-path:polygon(43% 0,57% 0,100% 100%,0 100%);filter:blur(12px);opacity:.8}
+.home-ball{position:absolute;z-index:-1;right:8%;top:25%;width:clamp(150px,23vw,330px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 32% 25%,#fff6a7 0 4%,#f2df54 14%,#d3b62e 57%,#8c7115 100%);box-shadow:inset -20px -22px 35px #51400c99,inset 9px 10px 18px #fff8b0aa,0 24px 65px #000a;opacity:.94}
+.home-ball:before,.home-ball:after{content:"";position:absolute;inset:9% 28%;border:3px solid rgba(91,79,22,.75);border-radius:50%;transform:rotate(42deg)}.home-ball:after{transform:rotate(-42deg)}
+.home-paddle{position:absolute;z-index:-1;left:-75px;bottom:-70px;width:clamp(220px,32vw,420px);aspect-ratio:1.05;border:16px solid rgba(35,39,38,.9);border-radius:48% 48% 42% 42%;transform:rotate(-28deg);background:radial-gradient(circle,#a9a99b 1px,transparent 2px) 0 0/13px 13px,linear-gradient(145deg,#3a403c,#111615);box-shadow:0 20px 50px #000b}
+.home-paddle:after{content:"";position:absolute;width:34px;height:220px;left:43%;top:86%;border-radius:15px;background:linear-gradient(90deg,#171a18,#55584d,#171a18)}
+.home-cover-inner{position:relative;z-index:2;width:min(1120px,100%);margin:auto;padding:58px 0 34px}
+.home-cover-top{position:absolute;top:22px;left:28px;right:28px;display:flex;align-items:center;justify-content:space-between;gap:16px;z-index:5}
+.home-cover-brand{display:flex;align-items:center;gap:14px}.home-cover-brand img{width:clamp(140px,18vw,210px);height:90px;object-fit:contain;object-position:left center}.home-cover-brand span{font-size:10px;letter-spacing:3px;color:#e3d09d;font-weight:800}
+.home-admin-entry{padding:8px 12px!important;font-size:9px!important;letter-spacing:1px!important;border-color:#8c7544!important;background:rgba(10,12,12,.65)!important}
+.home-kicker{color:#d7b66b;font-size:11px;font-weight:800;letter-spacing:4px;text-transform:uppercase;margin:0 0 12px}
+.home-cover h1{max-width:650px;margin:0;font-size:clamp(42px,7vw,82px);line-height:.98;letter-spacing:-3px;text-transform:uppercase;text-shadow:0 8px 32px #000}.home-cover h1 span{color:#e0c276}.home-intro{max-width:470px;color:#c4c6c0;font-size:14px;margin:18px 0 30px}
+.home-access-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;max-width:900px}
+.home-access{display:flex;min-height:112px;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:12px;padding:17px;border:1px solid rgba(215,182,107,.48);border-radius:13px;background:linear-gradient(145deg,rgba(28,31,29,.91),rgba(10,13,13,.88));color:#f7f5ef;text-decoration:none;box-shadow:0 12px 35px #0005;transition:transform .2s,border-color .2s,background .2s}
+.home-access:hover{transform:translateY(-4px);border-color:#f0d99d;background:linear-gradient(145deg,rgba(55,47,30,.95),rgba(13,16,15,.95))}
+.home-access .access-icon{font-size:22px;color:#e0c276}.home-access strong{font-size:16px;letter-spacing:.2px}.home-access small{font-size:10px;color:#aeb2ac}
+.home-cover-foot{margin-top:28px;color:#92978f;font-size:10px;letter-spacing:2px;text-transform:uppercase}
+.wrap.home-hidden{display:none!important}
+@media(max-width:760px){
+ .home-cover{min-height:100svh;padding:20px 18px 100px;align-items:center}
+ .home-cover-top{top:12px;left:14px;right:14px}.home-cover-brand{gap:7px}.home-cover-brand img{width:118px;height:66px}.home-cover-brand span{display:none}
+ .home-admin-entry{padding:7px 9px!important;font-size:8px!important}
+ .home-cover-inner{padding:85px 0 12px}.home-cover h1{font-size:clamp(39px,11vw,60px);letter-spacing:-2px}.home-intro{font-size:12px;margin:13px 0 20px;max-width:340px}
+ .home-ball{right:-42px;top:19%;width:clamp(145px,43vw,220px);opacity:.62}
+ .home-paddle{left:-100px;bottom:0;width:245px;opacity:.7}
+ .home-court-lines{inset:18% -15% 0 5%}.home-spotlight{right:-10%;width:70vw;height:55vh}
+ .home-access-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .home-access{min-height:94px;padding:13px;border-radius:11px}.home-access strong{font-size:14px}.home-access small{font-size:9px}.home-cover-foot{font-size:8px;margin-top:18px}
+}
+
 </style>
 </head>
 <body>
 <nav class="side-nav" aria-label="Menú principal">
   <div class="side-brand">RANKING FULL SPIRIT</div>
-  <a href="#ranking-section" data-page="ranking">Ranking general</a>
+  <a href="#ranking-section" data-page="ranking">Ranking</a>
+  <button type="button" id="championship-nav-toggle" aria-expanded="false" aria-controls="championship-panel">Campeonatos</button>
   <a href="#campeonatos-en-curso" data-page="live">En curso</a>
   <a href="#galeria-fotos" data-page="gallery">Galería</a>
   <a href="#crear-campeonato" data-page="crear" id="create-nav-link" hidden>Crear campeonato</a>
   <a href="#estadisticas" data-page="analytics" id="analytics-nav-link" hidden>Visitas</a>
-  <button type="button" id="championship-nav-toggle" aria-expanded="false" aria-controls="championship-panel">Campeonatos</button>
 </nav>
 <div id="championship-panel" class="championship-panel" hidden>
   <div id="venue-nav" class="championship-venues"></div>
 </div>
+<section id="home-cover" class="home-cover" aria-label="Portada Full Spirit">
+  <div class="home-court-lines" aria-hidden="true"></div><div class="home-spotlight" aria-hidden="true"></div><div class="home-ball" aria-hidden="true"></div><div class="home-paddle" aria-hidden="true"></div>
+  <div class="home-cover-top">
+    <div class="home-cover-brand"><img src="./assets/aquiles-fs-padel.jpg" alt="Aquiles, mascota oficial FS Padel"><span>FULL SPIRIT PADEL</span></div>
+    <button class="admin-entry home-admin-entry" type="button" id="mode-toggle" aria-pressed="false">MODO PÚBLICO</button>
+  </div>
+  <div class="home-cover-inner">
+    <p class="home-kicker">Compite · Suma · Asciende</p>
+    <h1>El espíritu<br>se vive <span>en la cancha.</span></h1>
+    <p class="home-intro">Tu comunidad de pádel. Sigue el ranking, revisa los campeonatos y vive cada punto de Full Spirit.</p>
+    <div class="home-access-grid">
+      <a class="home-access" href="#ranking-section"><span class="access-icon">♛</span><strong>Ranking</strong><small>Posiciones y puntajes</small></a>
+      <button class="home-access" type="button" data-open-championships><span class="access-icon">▤</span><strong>Campeonatos</strong><small>Sedes y categorías</small></button>
+      <a class="home-access" href="#campeonatos-en-curso"><span class="access-icon">◷</span><strong>En curso</strong><small>Partidos y resultados</small></a>
+      <a class="home-access" href="#galeria-fotos"><span class="access-icon">▧</span><strong>Galería</strong><small>Momentos Full Spirit</small></a>
+    </div>
+    <div class="home-cover-foot">FS PADEL · TEMPORADA 2026</div>
+  </div>
+</section>
 <div class="wrap">
 <header class="top"><div class="brand"><img class="brand-logo" alt="Aquiles FS Padel" src="./assets/aquiles-fs-padel.jpg" loading="eager" decoding="async"><div><b>PADEL FULL SPIRIT</b><small>RANKING OFICIAL</small></div></div><div class="pill">Temporada 2026</div></header>
 <section class="hero"><div class="eyebrow">Compite · Suma · Asciende</div><h1>El ranking se gana<br><span>en la cancha.</span></h1><p>Sigue tu posición y revisa los resultados de Padel Full Spirit.</p></section>
 <div class="stats"><div class="stat"><strong id="playerCount">12</strong><small>Jugadores en ranking</small></div><div class="stat"><strong>03</strong><small>Categorías activas</small></div><div class="stat"><strong>2026</strong><small>Temporada</small></div></div>
-<section id="ranking-section"><div class="section-head"><div><h2>Ranking individual</h2><p>Los puntos se acumulan por jugador según cada competición.</p></div><div class="ranking-admin-actions"><button class="admin-entry public-mode" type="button" id="mode-toggle" aria-pressed="false">MODO PÚBLICO</button><button class="admin-entry admin-mode" type="button" id="admin-create-entry" hidden>CREAR CAMPEONATO</button></div></div>
+<section id="ranking-section"><div class="section-head"><div><h2>Ranking individual</h2><p>Los puntos se acumulan por jugador según cada competición.</p></div><div class="ranking-admin-actions"><button class="admin-entry admin-mode" type="button" id="admin-create-entry" hidden>CREAR CAMPEONATO</button></div></div>
 
 <section id="ranking-scoring-guide" aria-labelledby="ranking-scoring-title">
 <h3 id="ranking-scoring-title">Sistema de puntuación y acumulación</h3>
@@ -534,6 +590,11 @@ function showPage() {
   if(location.hash === "#crear-campeonato" && !adminMode){
     history.replaceState(null,"",location.pathname+location.search+"#ranking-section");
   }
+  const isHomePage = !location.hash || location.hash === "#inicio";
+  const homeCover=document.getElementById("home-cover");
+  const mainWrap=document.querySelector(".wrap");
+  if(homeCover)homeCover.hidden=!isHomePage;
+  if(mainWrap)mainWrap.classList.toggle("home-hidden",isHomePage);
   const isPublishedChampionship = location.hash.startsWith("#pfs-championship-");
   const venueRoute = getVenueRoute();
   const isAmericano = location.hash === "#americanos-martes-epadel" || isPublishedChampionship || !!venueRoute;
@@ -572,6 +633,7 @@ function showPage() {
   // El menú de Campeonatos tiene prioridad mientras está abierto,
   // sin importar desde qué sección se haya desplegado.
   const activePage = championshipPanelOpen ? "championships"
+    : isHomePage ? "home"
     : isAnalyticsPage ? "analytics"
     : isGalleryPage ? "gallery"
     : isLivePage ? "live"
@@ -621,6 +683,11 @@ if(championshipToggle&&championshipPanel){
     }
   });
 }
+document.querySelectorAll("[data-open-championships]").forEach(button=>button.addEventListener("click",()=>{
+  const panel=document.getElementById("championship-panel"),toggle=document.getElementById("championship-nav-toggle");
+  if(!panel||!toggle)return;
+  panel.hidden=false;toggle.setAttribute("aria-expanded","true");showPage();
+}));
 document.getElementById("admin-create-entry").addEventListener("click",()=>{if(adminMode){location.hash="#crear-campeonato";}});
 
 let builderTournament = null;
