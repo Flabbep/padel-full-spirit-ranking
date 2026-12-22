@@ -604,7 +604,6 @@ document.getElementById("championship-menu").addEventListener("click", event => 
   const counts = {"Cuadrangular Mundialito":4,"Mundialito Octagonal":8,"Mundialito Hexagonal":6,"Hexagonal":6,"Octagonal":8,"Americano (12d)":12,"Americano (16d)":16};
   const n = counts[builderFormat];
   document.getElementById("builder-rounds-label").hidden = builderFormat !== "Sistema Suizo";
-  syncAmericano12ModeUI();
   document.getElementById("builder-format-help").textContent = builderFormat === "Rey de la cancha"
     ? "Pega las duplas, una por línea. Se contará cuántos partidos gana cada dupla; las posiciones oficiales las definirás manualmente."
     : builderFormat === "Sistema Suizo"
