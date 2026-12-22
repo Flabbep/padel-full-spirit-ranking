@@ -585,6 +585,22 @@ function renderVenueNavigation(rows=[]){
     section.appendChild(links);nav.appendChild(section);
   });
 }
+function openChampionshipsPage(){
+  const route="#campeonatos";
+  if(location.hash===route){
+    showPage();
+    renderVenueNavigation();
+    loadPublishedChampionships();
+  }else{
+    location.hash=route;
+  }
+}
+document.querySelectorAll('a[href="#campeonatos"]').forEach(link=>{
+  link.addEventListener("click",event=>{
+    event.preventDefault();
+    openChampionshipsPage();
+  });
+});
 function showPage() {
   if(location.hash === "#estadisticas" && !adminMode){
     history.replaceState(null,"",location.pathname+location.search+"#ranking-section");
@@ -607,7 +623,11 @@ function showPage() {
   const isAnalyticsPage = location.hash === "#estadisticas" && adminMode;
   document.getElementById("analytics-page").hidden = !isAnalyticsPage;
   document.getElementById("americanos-page").hidden = !isAmericano;
-  document.getElementById("championships-hub").hidden = !isChampionshipsPage;
+  const championshipsHub=document.getElementById("championships-hub");
+  if(championshipsHub){
+    championshipsHub.hidden=!isChampionshipsPage;
+    championshipsHub.style.display=isChampionshipsPage?"block":"none";
+  }
   const legacyHistory=document.getElementById("history");
   if(legacyHistory){
     const hideLegacyHistory=!!venueRoute||isPublishedChampionship;
