@@ -957,7 +957,7 @@ function threeGroupCupOverall(t){
 function threeGroupCupOverallHTML(t){
   const result=threeGroupCupOverall(t);
   if(!result.rows.length)return "";
-  return '<div class="builder-panel builder-group admin-cup-overall"><h4>Tabla general · Clasificación de copas</h4><p class="builder-muted">'+(result.allComplete?"Fase de grupos completa · clasificación definitiva":"Clasificación provisional · se actualiza al ingresar resultados")+'</p><div class="builder-scroll"><table class="builder-table"><thead><tr><th>#</th><th>Dupla</th><th>Grupo</th><th>PJ</th><th>PG</th><th>PE</th><th>PP</th><th>GF</th><th>GC</th><th>Dif.</th><th>Pts.</th><th>Clasificación</th><th>Copa</th></tr></thead><tbody>'+result.rows.map(r=>'<tr><td>'+r.overallPlace+'</td><td>'+escapeBuilder(r.name)+'</td><td>'+escapeBuilder(r.group)+'</td><td>'+r.played+'</td><td>'+r.w+'</td><td>'+r.d+'</td><td>'+r.l+'</td><td>'+r.for+'</td><td>'+r.against+'</td><td>'+(r.for-r.against>0?"+":"")+(r.for-r.against)+'</td><td>'+r.points+'</td><td>'+escapeBuilder(r.classification)+'</td><td>'+escapeBuilder(r.cup)+'</td></tr>').join('')+'</tbody></table></div></div>';
+  return '<div class="builder-panel builder-group admin-cup-overall"><h4>Tabla general · Clasificación de copas</h4><p class="builder-muted">'+(result.allComplete?"Fase de grupos completa · clasificación definitiva":"Clasificación provisional · se actualiza al ingresar resultados")+'</p><div class="builder-scroll"><table class="builder-table"><thead><tr><th>Copa</th><th>Puesto</th><th>Dupla</th><th>Grupo</th><th>PJ</th><th>PG</th><th>PE</th><th>PP</th><th>GF</th><th>GC</th><th>Dif.</th><th>Pts.</th></tr></thead><tbody>'+result.rows.map(r=>'<tr><td>'+({ "Copa de Oro":"🏆 Copa de Oro","Copa de Plata":"🏆 Copa de Plata","Copa de Bronce":"🏆 Copa de Bronce"}[r.cup]||r.cup)+'</td><td>'+r.overallPlace+'</td><td>'+escapeBuilder(r.name)+'</td><td>'+escapeBuilder(r.group)+'</td><td>'+r.played+'</td><td>'+r.w+'</td><td>'+r.d+'</td><td>'+r.l+'</td><td>'+r.for+'</td><td>'+r.against+'</td><td>'+(r.for-r.against>0?"+":"")+(r.for-r.against)+'</td><td>'+r.points+'</td></tr>').join('')+'</tbody></table></div></div>';
 }
 function swissRoundNumber(t){
   return Math.max(0,...(t.matches||[]).filter(m=>m.stage==="Fase de grupos"&&m.group==="Sistema Suizo").map(m=>Number((String(m.round||"").match(/ronda\s*(\d+)/i)||[])[1]||0)));
@@ -2222,12 +2222,13 @@ async function loadPublishedChampionships(){
           const section=document.createElement("div");section.className="history-group";
           const title=document.createElement("h4");title.textContent="Tabla general · Clasificación de copas";
           const note=document.createElement("p");note.className="history-note";note.textContent=overall.allComplete?"Fase de grupos completa · clasificación definitiva.":"Clasificación provisional · se actualiza al guardar cada resultado.";
+          const cupLabel=r=>({"Copa de Oro":"🏆 Copa de Oro","Copa de Plata":"🏆 Copa de Plata","Copa de Bronce":"🏆 Copa de Bronce"}[r.cup]||r.cup);
           const rows=overall.rows.map(r=>[
-            {text:r.overallPlace+".º",cls:"position-cell"},r.name,r.group,r.played,r.w,r.d,r.l,r.for,r.against,
+            cupLabel(r),{text:r.overallPlace+".º",cls:"position-cell"},r.name,r.group,r.played,r.w,r.d,r.l,r.for,r.against,
             {text:(r.for-r.against)>0?"+"+(r.for-r.against):String(r.for-r.against),cls:"number-cell"},
-            {text:r.points,cls:"points-cell"},r.classification,r.cup
+            {text:r.points,cls:"points-cell"}
           ]);
-          section.append(title,note,makeHistoryTable(["Puesto","Dupla","Grupo","PJ","PG","PE","PP","GF","GC","Dif.","Pts.","Clasificación","Copa"],rows));
+          section.append(title,note,makeHistoryTable(["Copa","Puesto","Dupla","Grupo","PJ","PG","PE","PP","GF","GC","Dif.","Pts."],rows));
           card.appendChild(section);
         }
       }
