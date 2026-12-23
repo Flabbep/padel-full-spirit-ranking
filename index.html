@@ -298,6 +298,12 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:#
  .home-access{min-height:94px;padding:13px;border-radius:11px}.home-access strong{font-size:14px}.home-access small{font-size:9px}.home-cover-foot{font-size:8px;margin-top:18px}
 }
 
+
+/* Iconos de copa por categoría */
+.cup-icon{display:inline-block;font-size:1.15em;line-height:1;vertical-align:-2px;margin-right:6px;filter:sepia(1) saturate(5) hue-rotate(-8deg) brightness(1.05)}
+.cup-icon.cup-silver{filter:grayscale(1) brightness(1.55) contrast(.85)}
+.cup-icon.cup-bronze{filter:sepia(1) saturate(5) hue-rotate(340deg) brightness(.82)}
+.cup-cell{white-space:nowrap;font-weight:700}
 </style>
 </head>
 <body>
@@ -957,7 +963,7 @@ function threeGroupCupOverall(t){
 function threeGroupCupOverallHTML(t){
   const result=threeGroupCupOverall(t);
   if(!result.rows.length)return "";
-  return '<div class="builder-panel builder-group admin-cup-overall"><h4>Tabla general · Clasificación de copas</h4><p class="builder-muted">'+(result.allComplete?"Fase de grupos completa · clasificación definitiva":"Clasificación provisional · se actualiza al ingresar resultados")+'</p><div class="builder-scroll"><table class="builder-table"><thead><tr><th>Copa</th><th>Puesto</th><th>Dupla</th><th>Grupo</th><th>PJ</th><th>PG</th><th>PE</th><th>PP</th><th>GF</th><th>GC</th><th>Dif.</th><th>Pts.</th></tr></thead><tbody>'+result.rows.map(r=>'<tr><td>'+({ "Copa de Oro":"🏆 Copa de Oro","Copa de Plata":"🏆 Copa de Plata","Copa de Bronce":"🏆 Copa de Bronce"}[r.cup]||r.cup)+'</td><td>'+r.overallPlace+'</td><td>'+escapeBuilder(r.name)+'</td><td>'+escapeBuilder(r.group)+'</td><td>'+r.played+'</td><td>'+r.w+'</td><td>'+r.d+'</td><td>'+r.l+'</td><td>'+r.for+'</td><td>'+r.against+'</td><td>'+(r.for-r.against>0?"+":"")+(r.for-r.against)+'</td><td>'+r.points+'</td></tr>').join('')+'</tbody></table></div></div>';
+  return '<div class="builder-panel builder-group admin-cup-overall"><h4>Tabla general · Clasificación de copas</h4><p class="builder-muted">'+(result.allComplete?"Fase de grupos completa · clasificación definitiva":"Clasificación provisional · se actualiza al ingresar resultados")+'</p><div class="builder-scroll"><table class="builder-table"><thead><tr><th>Copa</th><th>Puesto</th><th>Dupla</th><th>Grupo</th><th>PJ</th><th>PG</th><th>PE</th><th>PP</th><th>GF</th><th>GC</th><th>Dif.</th><th>Pts.</th></tr></thead><tbody>'+result.rows.map(r=>{const cupClass=r.cup==="Copa de Oro"?"cup-gold":r.cup==="Copa de Plata"?"cup-silver":"cup-bronze";return '<tr><td class="cup-cell"><span class="cup-icon '+cupClass+'">🏆</span>'+escapeBuilder(r.cup)+'</td><td>'+r.overallPlace+'</td><td>'+escapeBuilder(r.name)+'</td><td>'+escapeBuilder(r.group)+'</td><td>'+r.played+'</td><td>'+r.w+'</td><td>'+r.d+'</td><td>'+r.l+'</td><td>'+r.for+'</td><td>'+r.against+'</td><td>'+(r.for-r.against>0?"+":"")+(r.for-r.against)+'</td><td>'+r.points+'</td></tr>';}).join('')+'</tbody></table></div></div>';
 }
 function swissRoundNumber(t){
   return Math.max(0,...(t.matches||[]).filter(m=>m.stage==="Fase de grupos"&&m.group==="Sistema Suizo").map(m=>Number((String(m.round||"").match(/ronda\s*(\d+)/i)||[])[1]||0)));
@@ -2166,7 +2172,7 @@ async function loadPublishedChampionships(){
         rows.forEach(values=>{
           const tr=document.createElement("tr");
           if(values.groupLabel){tr.className="group-label";const td=document.createElement("td");td.colSpan=headers.length;td.textContent=values.groupLabel;tr.appendChild(td);}
-          else values.forEach(value=>{const td=document.createElement("td");td.textContent=value.text??value;if(value.cls)td.className=value.cls;tr.appendChild(td);});
+          else values.forEach(value=>{const td=document.createElement("td");if(value.icon){td.className="cup-cell "+(value.cls||"");const icon=document.createElement("span");icon.className="cup-icon "+(value.iconClass||"");icon.textContent=value.icon;td.appendChild(icon);td.appendChild(document.createTextNode(value.text??""));}else{td.textContent=value.text??value;if(value.cls)td.className=value.cls;}tr.appendChild(td);});
           tbody.appendChild(tr);
         });
         table.appendChild(tbody);scroll.appendChild(table);box.appendChild(scroll);return box;
@@ -2222,7 +2228,7 @@ async function loadPublishedChampionships(){
           const section=document.createElement("div");section.className="history-group";
           const title=document.createElement("h4");title.textContent="Tabla general · Clasificación de copas";
           const note=document.createElement("p");note.className="history-note";note.textContent=overall.allComplete?"Fase de grupos completa · clasificación definitiva.":"Clasificación provisional · se actualiza al guardar cada resultado.";
-          const cupLabel=r=>({"Copa de Oro":"🏆 Copa de Oro","Copa de Plata":"🏆 Copa de Plata","Copa de Bronce":"🏆 Copa de Bronce"}[r.cup]||r.cup);
+          const cupLabel=r=>({text:r.cup,icon:"🏆",iconClass:r.cup==="Copa de Oro"?"cup-gold":r.cup==="Copa de Plata"?"cup-silver":"cup-bronze"});
           const rows=overall.rows.map(r=>[
             cupLabel(r),{text:r.overallPlace+".º",cls:"position-cell"},r.name,r.group,r.played,r.w,r.d,r.l,r.for,r.against,
             {text:(r.for-r.against)>0?"+"+(r.for-r.against):String(r.for-r.against),cls:"number-cell"},
