@@ -2028,7 +2028,7 @@ async function loadPublishedChampionships(){
           }
           list.appendChild(line);
         });
-        if(t.format==="Americano (12d)"&&t.americano12Mode==="three-groups-cups"){const overall=document.createElement("div");overall.innerHTML=threeGroupCupOverallHTML(t);if(overall.firstElementChild)card.insertBefore(overall.firstElementChild,list);}
+        if(t.format==="Americano (12d)"&&t.americano12Mode==="three-groups-cups"){const overall=document.createElement("div");overall.innerHTML=threeGroupCupOverallHTML(t);if(overall.firstElementChild)list.insertBefore(overall.firstElementChild,list.firstChild);}
         const save=document.createElement("button");save.type="button";save.className="builder-btn primary";save.textContent="Guardar resultados";save.dataset.saveChampionship="true";save.addEventListener("click",()=>savePublishedChampionship(row));
         if(t.format==="Sistema Suizo"){
           const swissNext=document.createElement("button");swissNext.type="button";swissNext.className="builder-btn";swissNext.textContent="Generar siguiente ronda";swissNext.disabled=!canGenerateSwissRound(t);
