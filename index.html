@@ -426,7 +426,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:#
 
 <section id="campeonatos-en-curso-page" hidden>
   <div class="section-head"><div><div class="eyebrow">PADEL FULL SPIRIT · COMPETICIONES</div><h2>Campeonatos en curso</h2><p>Partidos activos, canchas y resultados en tiempo real.</p></div><button class="builder-btn" id="pfs-refresh-live" type="button">Actualizar</button></div>
-  <section id="pfs-live-home" style="margin:18px 0 24px"><div class="section-head"><div><h2>Campeonatos en curso</h2><p>Competiciones activas y resultados en tiempo real.</p></div></div><div id="pfs-live-championship-list" class="events"><p class="history-meta">Cargando campeonatos...</p></div><div id="pfs-admin-championship-list" class="events" hidden style="margin-top:22px"></div></section>
+  <section id="pfs-live-home" style="margin:18px 0 24px"><div class="section-head"><div><h2>Campeonatos en curso</h2><p>Competiciones activas y resultados en tiempo real.</p></div></div><div id="pfs-live-championship-list" class="events"><p class="history-meta">Cargando campeonatos...</p></div></section>
 </section>
 
 <section id="championships-hub" hidden>
@@ -438,7 +438,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:#
 <div class="history-list" id="history"><p class="history-meta">Cargando resultados del octagonal...</p></div>
 <section id="pfs-public-championships" style="margin-top:30px">
   <div class="section-head"><div><h2>Campeonatos publicados</h2><p>Consulta los campeonatos y sus resultados.</p></div><button class="builder-btn" id="pfs-refresh-championships" type="button">Actualizar</button></div>
-  <div id="pfs-public-championship-list" class="events"><p class="history-meta">Cargando campeonatos...</p></div>
+  <div id="pfs-public-championship-list" class="events"><p class="history-meta">Cargando campeonatos...</p></div><div id="pfs-admin-championship-list" class="events" hidden style="margin-top:22px"></div>
 </section>
 </section>
 <section id="gallery-page" hidden>
@@ -1917,7 +1917,7 @@ async function loadPublishedChampionships(){
   const adminTarget=document.getElementById("pfs-admin-championship-list");
   if(!target)return;
   target.replaceChildren();
-  if(adminTarget){adminTarget.hidden=true;adminTarget.style.display="none";adminTarget.replaceChildren();}
+  if(adminTarget){adminTarget.hidden=!adminMode;adminTarget.style.display=adminMode?"grid":"none";adminTarget.replaceChildren();}
   const loading=document.createElement("p");loading.className="history-meta";loading.textContent="Consultando campeonatos...";target.appendChild(loading);
   try{
     const params=new URLSearchParams({select:"id,name,format,status,tournament_data,published_at",status:"in.(live,finished)",order:"published_at.desc"});
