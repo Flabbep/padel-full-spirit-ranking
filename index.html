@@ -2075,7 +2075,10 @@ async function loadPublishedChampionships(){
           card.insertBefore(finishBox,card.firstChild);
         }
         adminCardsById.set(String(row.id),card);
+        adminTarget.appendChild(card);
       });
+      adminTarget.hidden=false;
+      adminTarget.style.display="grid";
     }
     if(!rows.length){const empty=document.createElement("p");empty.className="history-meta";empty.textContent=venueRoute?"Todavía no hay campeonatos publicados para esta sede y categoría.":"Todavía no hay campeonatos publicados.";target.appendChild(empty);return;}
     rows.forEach(row=>{
@@ -2352,12 +2355,6 @@ async function loadPublishedChampionships(){
           const firstDetails=card.querySelector(".history-note, .history-group, .knockout-title");
           if(firstDetails)card.insertBefore(championCard,firstDetails);else card.appendChild(championCard);
         }
-      }
-      const adminEditor=adminCardsById.get(String(row.id));
-      if(adminMode&&row.status==="live"&&adminEditor){
-        const editorHeading=document.createElement("div");editorHeading.className="date";editorHeading.textContent="HERRAMIENTAS DE ADMINISTRACIÓN · "+(row.format||t.format||"CAMPEONATO").toUpperCase();
-        adminEditor.insertBefore(editorHeading,adminEditor.firstChild);
-        card.appendChild(adminEditor);
       }
       if(isSelectedChampionship)renderChampionshipPhotos(row,card);
       target.appendChild(card);
