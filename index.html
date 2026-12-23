@@ -426,7 +426,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:#
 
 <section id="campeonatos-en-curso-page" hidden>
   <div class="section-head"><div><div class="eyebrow">PADEL FULL SPIRIT · COMPETICIONES</div><h2>Campeonatos en curso</h2><p>Partidos activos, canchas y resultados en tiempo real.</p></div><button class="builder-btn" id="pfs-refresh-live" type="button">Actualizar</button></div>
-  <section id="pfs-live-home" style="margin:18px 0 24px"><div class="section-head"><div><h2>Campeonatos en curso</h2><p>Competiciones activas y resultados en tiempo real.</p></div></div><div id="pfs-live-championship-list" class="events"><p class="history-meta">Cargando campeonatos...</p></div></section>
+  <section id="pfs-live-home" style="margin:18px 0 24px"><div class="section-head"><div><h2>Campeonatos en curso</h2><p>Competiciones activas y resultados en tiempo real.</p></div></div><div id="pfs-live-championship-list" class="events"><p class="history-meta">Cargando campeonatos...</p></div><div id="pfs-admin-championship-list" class="events" hidden style="margin-top:22px"></div></section>
 </section>
 
 <section id="championships-hub" hidden>
@@ -438,7 +438,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:#
 <div class="history-list" id="history"><p class="history-meta">Cargando resultados del octagonal...</p></div>
 <section id="pfs-public-championships" style="margin-top:30px">
   <div class="section-head"><div><h2>Campeonatos publicados</h2><p>Consulta los campeonatos y sus resultados.</p></div><button class="builder-btn" id="pfs-refresh-championships" type="button">Actualizar</button></div>
-  <div id="pfs-public-championship-list" class="events"><p class="history-meta">Cargando campeonatos...</p></div><div id="pfs-admin-championship-list" class="events" hidden style="margin-top:22px"></div>
+  <div id="pfs-public-championship-list" class="events"><p class="history-meta">Cargando campeonatos...</p></div>
 </section>
 </section>
 <section id="gallery-page" hidden>
@@ -2074,7 +2074,7 @@ async function loadPublishedChampionships(){
           }
           card.insertBefore(finishBox,card.firstChild);
         }
-        adminCardsById.set(String(row.id),card);
+        adminCardsById.set(String(row.id),card);adminTarget.appendChild(card);
       });
     }
     if(!rows.length){const empty=document.createElement("p");empty.className="history-meta";empty.textContent=venueRoute?"Todavía no hay campeonatos publicados para esta sede y categoría.":"Todavía no hay campeonatos publicados.";target.appendChild(empty);return;}
@@ -2094,12 +2094,6 @@ async function loadPublishedChampionships(){
       }
       const meta=document.createElement("p");meta.textContent=(t.venue||"Sede pendiente")+" · "+getChampionshipCategoryName(t)+" · "+(row.format||t.format||"")+" · "+((t.teams||[]).length)+" duplas · "+((t.matches||[]).length)+" partidos · Canchas "+((t.courtNumbers||[]).join(", ")||"por confirmar");
       card.append(status,title,meta);
-      const adminEditor=adminCardsById.get(String(row.id));
-      if(adminMode&&row.status==="live"&&adminEditor){
-        const editorHeading=document.createElement("div");editorHeading.className="date";editorHeading.textContent="HERRAMIENTAS DE ADMINISTRACIÓN · "+(row.format||t.format||"CAMPEONATO").toUpperCase();
-        adminEditor.insertBefore(editorHeading,adminEditor.firstChild);
-        card.appendChild(adminEditor);
-      }
       if(isSelectedChampionship){
         const venueSlug=normalizeVenue(t.venue)==="USS"?"uss":"espacio-padel";
         const backLink=document.createElement("a");backLink.href="#pfs-venue-"+venueSlug+"-"+String(t.categoryId||"2");
