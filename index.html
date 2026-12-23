@@ -1935,21 +1935,43 @@ async function loadPublishedChampionships(){
         const title=document.createElement("h3");title.textContent=row.name||t.name||"Campeonato";
         const help=document.createElement("p");help.className="history-meta";help.textContent="Modifica los games de cada partido y luego pulsa Guardar resultados. En las finales del Americano de 12 duplas puedes elegir la cancha 1, 2, 3, 4, 7 u 8.";
         const list=document.createElement("div");list.className="builder-panel";list.style.marginTop="12px";
-        let previousStage="";
-        let previousOctagonalSection="";
-        (t.matches||[]).forEach(m=>{
-          if(t.format==="Octagonal"){
-            const sectionName=m.stage==="Fase de grupos"?(m.group||"Grupo sin nombre"):"FINALES · DEFINICIÓN DE PUESTOS";
-            if(sectionName!==previousOctagonalSection){
-              previousOctagonalSection=sectionName;
-              const sectionHeading=document.createElement("h4");
-              sectionHeading.className="knockout-title";
-              sectionHeading.textContent=sectionName.toUpperCase();
-              sectionHeading.style.cssText="margin:18px 0 10px;padding:12px 14px;border:1px solid var(--line);border-left:4px solid var(--gold2);border-radius:9px;background:rgba(212,175,55,.07);color:var(--gold2);letter-spacing:.08em";
-              list.appendChild(sectionHeading);
-            }
+        // La vista de administración agrupa los cruces por ronda y ordena las canchas.
+        // Se trabaja sobre una copia: el fixture y sus resultados originales no se reescriben.
+        const sourceMatches=Array.isArray(t.matches)?t.matches:[];
+        const stageOrder=new Map();
+        const roundOrder=new Map();
+        sourceMatches.forEach((m,index)=>{
+          const stage=String(m.stage||"Fase de grupos");
+          const round=String(m.round||m.stage||"Partido");
+          const stageKey=stage;
+          const roundKey=stage+"|"+round;
+          if(!stageOrder.has(stageKey))stageOrder.set(stageKey,stageOrder.size);
+          if(!roundOrder.has(roundKey))roundOrder.set(roundKey,roundOrder.size);
+        });
+        const adminMatches=[...sourceMatches].sort((a,b)=>{
+          const stageA=String(a.stage||"Fase de grupos"),stageB=String(b.stage||"Fase de grupos");
+          const roundA=String(a.round||a.stage||"Partido"),roundB=String(b.round||b.stage||"Partido");
+          const stageDiff=(stageOrder.get(stageA)??0)-(stageOrder.get(stageB)??0);
+          if(stageDiff)return stageDiff;
+          const roundDiff=(roundOrder.get(stageA+"|"+roundA)??0)-(roundOrder.get(stageB+"|"+roundB)??0);
+          if(roundDiff)return roundDiff;
+          const courtA=Number(a.court),courtB=Number(b.court);
+          if(Number.isFinite(courtA)&&Number.isFinite(courtB)&&courtA!==courtB)return courtA-courtB;
+          return Number(a.id||0)-Number(b.id||0);
+        });
+        let previousRoundKey="";
+        adminMatches.forEach(m=>{
+          const stage=String(m.stage||"Fase de grupos");
+          const round=String(m.round||m.stage||"Partido");
+          const roundKey=stage+"|"+round;
+          if(roundKey!==previousRoundKey){
+            previousRoundKey=roundKey;
+            const roundHeading=document.createElement("h4");
+            roundHeading.className="knockout-title";
+            roundHeading.textContent=stage==="Fase de grupos"?round.toUpperCase():(stage+" · "+round).toUpperCase();
+            roundHeading.style.cssText="margin:18px 0 10px;padding:12px 14px;border:1px solid var(--line);border-left:4px solid var(--gold2);border-radius:9px;background:rgba(212,175,55,.07);color:var(--gold2);letter-spacing:.08em";
+            list.appendChild(roundHeading);
           }
-          if(t.format==="Mundialito Octagonal"&&m.stage!==previousStage){previousStage=m.stage;const stageHeading=document.createElement("h4");stageHeading.className="knockout-title";stageHeading.textContent=m.stage==="Cuartos de final"?"PRIMERA RONDA · SORTEO INICIAL":m.stage.toUpperCase();list.appendChild(stageHeading);}
           const one=getMatchTeamName(m,1,t),two=getMatchTeamName(m,2,t);
           const line=document.createElement("div");line.className="builder-match";line.dataset.matchId=String(m.id);
           const a=document.createElement("div");a.className="side";a.textContent=one;
