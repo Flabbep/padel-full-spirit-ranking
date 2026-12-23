@@ -935,6 +935,29 @@ function americano12GroupStandings(t,group){
     return a.name.localeCompare(b.name);
   });
 }
+function threeGroupCupOverall(t){
+  const matches=(t.matches||[]).filter(m=>m.stage==="Fase de grupos");
+  const groups=[...new Set(matches.map(m=>m.group).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"es"));
+  const allComplete=matches.length===18&&matches.every(m=>matchComplete(m,t))&&groups.length===3;
+  const tiers=[];
+  groups.forEach(group=>americano12GroupStandings(t,group).forEach((row,index)=>tiers.push({...row,group,groupPlace:index+1})));
+  const compare=(a,b)=>b.points-a.points||((b.for-b.against)-(a.for-a.against))||b.for-a.for||a.group.localeCompare(b.group,"es")||a.name.localeCompare(b.name,"es");
+  const byPlace=[1,2,3,4].map(place=>tiers.filter(x=>x.groupPlace===place).sort(compare));
+  const ordered=byPlace.flat();
+  return {rows:ordered.map((row,index)=>{
+    let classification="",cup="";
+    if(row.groupPlace===1){classification="1.º de grupo";cup="Copa de Oro";}
+    else if(row.groupPlace===2){const rank=byPlace[1].findIndex(x=>x.name===row.name&&x.group===row.group)+1;classification=rank===1?"Mejor segundo":rank+".º segundo";cup=rank===1?"Copa de Oro":"Copa de Plata";}
+    else if(row.groupPlace===3){const rank=byPlace[2].findIndex(x=>x.name===row.name&&x.group===row.group)+1;classification=rank===1?"Mejor tercero":rank+".º tercero";cup=rank<=2?"Copa de Plata":"Copa de Bronce";}
+    else {const rank=byPlace[3].findIndex(x=>x.name===row.name&&x.group===row.group)+1;classification=rank+".º cuarto";cup="Copa de Bronce";}
+    return {...row,overallPlace:index+1,classification,cup};
+  }),allComplete};
+}
+function threeGroupCupOverallHTML(t){
+  const result=threeGroupCupOverall(t);
+  if(!result.rows.length)return "";
+  return '<div class="builder-panel builder-group admin-cup-overall"><h4>Tabla general · Clasificación de copas</h4><p class="builder-muted">'+(result.allComplete?"Fase de grupos completa · clasificación definitiva":"Clasificación provisional · se actualiza al ingresar resultados")+'</p><div class="builder-scroll"><table class="builder-table"><thead><tr><th>#</th><th>Dupla</th><th>Grupo</th><th>PJ</th><th>PG</th><th>PE</th><th>PP</th><th>GF</th><th>GC</th><th>Dif.</th><th>Pts.</th><th>Clasificación</th><th>Copa</th></tr></thead><tbody>'+result.rows.map(r=>'<tr><td>'+r.overallPlace+'</td><td>'+escapeBuilder(r.name)+'</td><td>'+escapeBuilder(r.group)+'</td><td>'+r.played+'</td><td>'+r.w+'</td><td>'+r.d+'</td><td>'+r.l+'</td><td>'+r.for+'</td><td>'+r.against+'</td><td>'+(r.for-r.against>0?"+":"")+(r.for-r.against)+'</td><td>'+r.points+'</td><td>'+escapeBuilder(r.classification)+'</td><td>'+escapeBuilder(r.cup)+'</td></tr>').join('')+'</tbody></table></div></div>';
+}
 function swissRoundNumber(t){
   return Math.max(0,...(t.matches||[]).filter(m=>m.stage==="Fase de grupos"&&m.group==="Sistema Suizo").map(m=>Number((String(m.round||"").match(/ronda\s*(\d+)/i)||[])[1]||0)));
 }
@@ -1048,7 +1071,7 @@ function renderBuilderTournament(){
   });
   const swissControls=t.format==="Sistema Suizo"?'<p class="builder-muted">Objetivo: '+Number(t.matchesPerTeam||t.maxRounds||5)+' partidos por dupla. Solo se genera una ronda a la vez.</p><button class="builder-btn primary" id="builder-swiss-next" type="button" '+(canGenerateSwissRound(t)?"":"disabled")+'>Generar siguiente ronda</button>':"";
   const formatNote=t.americano12Mode==="three-groups-cups"?" · 3 grupos de 4 · fase grupal y copas a un set":"";
-  target.innerHTML='<div class="builder-panel"><div class="date">VISTA PREVIA · AÚN NO PUBLICADO</div><h3>'+escapeBuilder(t.name)+'</h3><p class="builder-muted">'+"Sede: "+escapeBuilder(t.venue||"Sin sede asignada")+' · '+escapeBuilder(t.format)+' · '+t.teams.length+' duplas · '+t.matches.length+' partidos programados hasta ahora · '+t.courts+' canchas (N° '+escapeBuilder(t.courtNumbers.join(", "))+') · '+(t.duration? t.duration+" minutos":"Al set / sin límite")+formatNote+'</p><span class="builder-badge">Victoria: 3 pts</span><span class="builder-badge">Empate: 1 pt</span><span class="builder-badge">Derrota: 0 pts</span><span class="builder-badge">Desempate: diferencia de games</span><div class="builder-actions"><button class="builder-btn" id="builder-edit">Editar duplas / modalidad</button><button class="builder-btn" id="builder-clear">Limpiar marcadores</button><button class="builder-btn primary" id="builder-publish">Publicar campeonato</button></div><p class="builder-muted" style="margin:10px 0 0">Puedes revisar los marcadores antes de publicar. Una vez publicado, aparecerá en la página pública.</p></div><div id="builder-tables">'+groups.map(table).join('')+'</div><div class="builder-panel"><h3>Fixture de partidos</h3><p class="builder-muted">'+(t.format==="Mundialito Octagonal"?"Eliminación directa: cada cruce muestra las duplas asignadas. Los siguientes enfrentamientos se completan al guardar los resultados de la ronda anterior.":"Ingresa los games de cada dupla. Las tablas se recalculan automáticamente al cambiar un marcador.")+'</p>'+fixtures+swissControls+'</div>';
+  target.innerHTML='<div class="builder-panel"><div class="date">VISTA PREVIA · AÚN NO PUBLICADO</div><h3>'+escapeBuilder(t.name)+'</h3><p class="builder-muted">'+"Sede: "+escapeBuilder(t.venue||"Sin sede asignada")+' · '+escapeBuilder(t.format)+' · '+t.teams.length+' duplas · '+t.matches.length+' partidos programados hasta ahora · '+t.courts+' canchas (N° '+escapeBuilder(t.courtNumbers.join(", "))+') · '+(t.duration? t.duration+" minutos":"Al set / sin límite")+formatNote+'</p><span class="builder-badge">Victoria: 3 pts</span><span class="builder-badge">Empate: 1 pt</span><span class="builder-badge">Derrota: 0 pts</span><span class="builder-badge">Desempate: diferencia de games</span><div class="builder-actions"><button class="builder-btn" id="builder-edit">Editar duplas / modalidad</button><button class="builder-btn" id="builder-clear">Limpiar marcadores</button><button class="builder-btn primary" id="builder-publish">Publicar campeonato</button></div><p class="builder-muted" style="margin:10px 0 0">Puedes revisar los marcadores antes de publicar. Una vez publicado, aparecerá en la página pública.</p></div><div id="builder-tables">'+(t.americano12Mode==="three-groups-cups"?threeGroupCupOverallHTML(t):groups.map(table).join(''))+'</div><div class="builder-panel"><h3>Fixture de partidos</h3><p class="builder-muted">'+(t.format==="Mundialito Octagonal"?"Eliminación directa: cada cruce muestra las duplas asignadas. Los siguientes enfrentamientos se completan al guardar los resultados de la ronda anterior.":"Ingresa los games de cada dupla. Las tablas se recalculan automáticamente al cambiar un marcador.")+'</p>'+fixtures+swissControls+'</div>';
   target.hidden=false;
   target.querySelectorAll("input[data-match], select[data-match]").forEach(input=>input.addEventListener("change",()=>{
     const match=t.matches.find(m=>m.id===Number(input.dataset.match));
@@ -1494,6 +1517,8 @@ function refreshAdminMatchups(card,t){
     if(sides[0])sides[0].textContent=getMatchTeamName(match,1,t);
     if(sides[1])sides[1].textContent=getMatchTeamName(match,2,t);
   });
+  const overall=card.querySelector(".admin-cup-overall");
+  if(overall)overall.outerHTML=threeGroupCupOverallHTML(t);
 }
 
 async function savePublishedChampionship(row){
@@ -1996,6 +2021,7 @@ async function loadPublishedChampionships(){
           }
           list.appendChild(line);
         });
+        if(t.format==="Americano (12d)"&&t.americano12Mode==="three-groups-cups"){const overall=document.createElement("div");overall.innerHTML=threeGroupCupOverallHTML(t);if(overall.firstElementChild)card.insertBefore(overall.firstElementChild,list);}
         const save=document.createElement("button");save.type="button";save.className="builder-btn primary";save.textContent="Guardar resultados";save.dataset.saveChampionship="true";save.addEventListener("click",()=>savePublishedChampionship(row));
         if(t.format==="Sistema Suizo"){
           const swissNext=document.createElement("button");swissNext.type="button";swissNext.className="builder-btn";swissNext.textContent="Generar siguiente ronda";swissNext.disabled=!canGenerateSwissRound(t);
@@ -2173,7 +2199,7 @@ async function loadPublishedChampionships(){
         const standingsSection=document.createElement("div");standingsSection.className="history-group";
         const standingsTitle=document.createElement("h4");standingsTitle.textContent="Tabla de posiciones · "+groupName;
         standingsSection.append(standingsTitle,makeHistoryTable(["Pos.","Dupla","PJ","PG","PE","PP","Games a favor","Games en contra","Dif. games","Puntos"],standingRows));
-        groupSectionsContainer.appendChild(standingsSection);
+        if(!(t.format==="Americano (12d)"&&t.americano12Mode==="three-groups-cups"))groupSectionsContainer.appendChild(standingsSection);
 
         const fixturesSection=document.createElement("div");fixturesSection.className="history-group";
         const fixturesTitle=document.createElement("h4");fixturesTitle.textContent="Partidos · "+groupName;
@@ -2190,6 +2216,19 @@ async function loadPublishedChampionships(){
       if(publicGroups.length){
         const groupsHeading=document.createElement("h4");groupsHeading.textContent="Fase de grupos";groupsHeading.className="knockout-title";
         card.appendChild(groupsHeading);card.appendChild(groupSectionsContainer);
+        if(t.format==="Americano (12d)"&&t.americano12Mode==="three-groups-cups"){
+          const overall=threeGroupCupOverall(t);
+          const section=document.createElement("div");section.className="history-group";
+          const title=document.createElement("h4");title.textContent="Tabla general · Clasificación de copas";
+          const note=document.createElement("p");note.className="history-note";note.textContent=overall.allComplete?"Fase de grupos completa · clasificación definitiva.":"Clasificación provisional · se actualiza al guardar cada resultado.";
+          const rows=overall.rows.map(r=>[
+            {text:r.overallPlace+".º",cls:"position-cell"},r.name,r.group,r.played,r.w,r.d,r.l,r.for,r.against,
+            {text:(r.for-r.against)>0?"+"+(r.for-r.against):String(r.for-r.against),cls:"number-cell"},
+            {text:r.points,cls:"points-cell"},r.classification,r.cup
+          ]);
+          section.append(title,note,makeHistoryTable(["Puesto","Dupla","Grupo","PJ","PG","PE","PP","GF","GC","Dif.","Pts.","Clasificación","Copa"],rows));
+          card.appendChild(section);
+        }
       }
       if(t.format==="Mundialito Octagonal"){
         ["Cuartos de final","Semifinales","Finales"].forEach(stageName=>{
