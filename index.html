@@ -2075,10 +2075,7 @@ async function loadPublishedChampionships(){
           card.insertBefore(finishBox,card.firstChild);
         }
         adminCardsById.set(String(row.id),card);
-        adminTarget.appendChild(card);
       });
-      adminTarget.hidden=false;
-      adminTarget.style.display="grid";
     }
     if(!rows.length){const empty=document.createElement("p");empty.className="history-meta";empty.textContent=venueRoute?"Todavía no hay campeonatos publicados para esta sede y categoría.":"Todavía no hay campeonatos publicados.";target.appendChild(empty);return;}
     rows.forEach(row=>{
@@ -2097,6 +2094,12 @@ async function loadPublishedChampionships(){
       }
       const meta=document.createElement("p");meta.textContent=(t.venue||"Sede pendiente")+" · "+getChampionshipCategoryName(t)+" · "+(row.format||t.format||"")+" · "+((t.teams||[]).length)+" duplas · "+((t.matches||[]).length)+" partidos · Canchas "+((t.courtNumbers||[]).join(", ")||"por confirmar");
       card.append(status,title,meta);
+      const adminEditor=adminCardsById.get(String(row.id));
+      if(adminMode&&row.status==="live"&&adminEditor){
+        const editorHeading=document.createElement("div");editorHeading.className="date";editorHeading.textContent="HERRAMIENTAS DE ADMINISTRACIÓN · "+(row.format||t.format||"CAMPEONATO").toUpperCase();
+        adminEditor.insertBefore(editorHeading,adminEditor.firstChild);
+        card.appendChild(adminEditor);
+      }
       if(isSelectedChampionship){
         const venueSlug=normalizeVenue(t.venue)==="USS"?"uss":"espacio-padel";
         const backLink=document.createElement("a");backLink.href="#pfs-venue-"+venueSlug+"-"+String(t.categoryId||"2");
