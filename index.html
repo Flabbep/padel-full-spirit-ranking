@@ -1971,7 +1971,7 @@ async function loadPublishedChampionships(){
           const stage=String(m.stage||"Fase de grupos");
           const round=String(m.round||m.stage||"Partido");
           if(stage==="Fase de grupos"){
-            const number=Number((round.match(/Ronda\\s+(\\d+)/i)||[])[1]||1);
+            const number=Number((round.match(/Ronda\s+(\d+)/i)||[])[1]||1);
             return {key:"group-round-"+number,order:0,number,label:"RONDA "+number};
           }
           if(/semifinal/i.test(round))return {key:"octagonal-semifinals",order:1,number:0,label:"SEMIFINALES"};
