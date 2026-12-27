@@ -1949,6 +1949,11 @@ async function loadPublishedChampionships(){
     if(selectedId){
       rows=rows.filter(row=>String(row.id)===selectedId);
     }
+    // En administración, al abrir un campeonato mostramos solo ese campeonato
+    // también en la lista superior para evitar duplicar fixtures y resultados.
+    if(adminMode&&selectedAdminChampionshipId){
+      rows=rows.filter(row=>String(row.id)===String(selectedAdminChampionshipId));
+    }
     target.replaceChildren();
     const adminCardsById=new Map();
     if(adminTarget&&adminMode){
