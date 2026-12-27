@@ -1966,17 +1966,35 @@ async function loadPublishedChampionships(){
         // La vista de administración agrupa los cruces por ronda y ordena las canchas.
         // Se trabaja sobre una copia: el fixture y sus resultados originales no se reescriben.
         const sourceMatches=Array.isArray(t.matches)?t.matches:[];
-        const stageOrder=new Map();
-        const roundOrder=new Map();
-        sourceMatches.forEach((m,index)=>{
+        const isClassicOctagonal=t.format==="Octagonal";
+        const octagonalBucket=m=>{
           const stage=String(m.stage||"Fase de grupos");
           const round=String(m.round||m.stage||"Partido");
-          const stageKey=stage;
+          if(stage==="Fase de grupos"){
+            const number=Number((round.match(/Ronda\\s+(\\d+)/i)||[])[1]||1);
+            return {key:"group-round-"+number,order:0,number,label:"RONDA "+number};
+          }
+          if(/semifinal/i.test(round))return {key:"octagonal-semifinals",order:1,number:0,label:"SEMIFINALES"};
+          return {key:"octagonal-finals",order:2,number:0,label:"FINALES Y DEFINICIÓN DE PUESTOS"};
+        };
+        const stageOrder=new Map();
+        const roundOrder=new Map();
+        sourceMatches.forEach(m=>{
+          const stage=String(m.stage||"Fase de grupos");
+          const round=String(m.round||m.stage||"Partido");
           const roundKey=stage+"|"+round;
-          if(!stageOrder.has(stageKey))stageOrder.set(stageKey,stageOrder.size);
+          if(!stageOrder.has(stage))stageOrder.set(stage,stageOrder.size);
           if(!roundOrder.has(roundKey))roundOrder.set(roundKey,roundOrder.size);
         });
         const adminMatches=[...sourceMatches].sort((a,b)=>{
+          if(isClassicOctagonal){
+            const bucketA=octagonalBucket(a),bucketB=octagonalBucket(b);
+            if(bucketA.order!==bucketB.order)return bucketA.order-bucketB.order;
+            if(bucketA.order===0&&bucketA.number!==bucketB.number)return bucketA.number-bucketB.number;
+            const courtA=Number(a.court),courtB=Number(b.court);
+            if(Number.isFinite(courtA)&&Number.isFinite(courtB)&&courtA!==courtB)return courtA-courtB;
+            return Number(a.id||0)-Number(b.id||0);
+          }
           const stageA=String(a.stage||"Fase de grupos"),stageB=String(b.stage||"Fase de grupos");
           const roundA=String(a.round||a.stage||"Partido"),roundB=String(b.round||b.stage||"Partido");
           const stageDiff=(stageOrder.get(stageA)??0)-(stageOrder.get(stageB)??0);
@@ -1991,12 +2009,13 @@ async function loadPublishedChampionships(){
         adminMatches.forEach(m=>{
           const stage=String(m.stage||"Fase de grupos");
           const round=String(m.round||m.stage||"Partido");
-          const roundKey=stage+"|"+round;
+          const bucket=isClassicOctagonal?octagonalBucket(m):null;
+          const roundKey=bucket?bucket.key:stage+"|"+round;
           if(roundKey!==previousRoundKey){
             previousRoundKey=roundKey;
             const roundHeading=document.createElement("h4");
             roundHeading.className="knockout-title";
-            roundHeading.textContent=stage==="Fase de grupos"?round.toUpperCase():(stage+" · "+round).toUpperCase();
+            roundHeading.textContent=bucket?bucket.label:(stage==="Fase de grupos"?round.toUpperCase():(stage+" · "+round).toUpperCase());
             roundHeading.style.cssText="margin:18px 0 10px;padding:12px 14px;border:1px solid var(--line);border-left:4px solid var(--gold2);border-radius:9px;background:rgba(212,175,55,.07);color:var(--gold2);letter-spacing:.08em";
             list.appendChild(roundHeading);
           }
