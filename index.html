@@ -1904,6 +1904,7 @@ async function deletePublishedChampionship(row,button){
   }
 }
 
+let selectedAdminChampionshipId=null;
 let publishedChampionshipLoadVersion=0;
 async function loadPublishedChampionships(){
   const thisLoad=++publishedChampionshipLoadVersion;
@@ -1953,9 +1954,26 @@ async function loadPublishedChampionships(){
     if(adminTarget&&adminMode){
       const adminHeading=document.createElement("div");adminHeading.style.gridColumn="1/-1";adminHeading.innerHTML="<div class=\"date\">PANEL DE ADMINISTRACIÓN</div><h3 style=\"margin:6px 0 2px\">Editar campeonatos publicados</h3><p class=\"history-meta\">Actualiza los marcadores de los campeonatos en curso y guarda los cambios.</p>";adminTarget.appendChild(adminHeading);
       if(!rows.length){const empty=document.createElement("p");empty.className="history-meta";empty.textContent="No hay campeonatos publicados para editar.";adminTarget.appendChild(empty);}
-      const editableRows=rows.filter(row=>row.status==="live");
-      if(!editableRows.length){const empty=document.createElement("p");empty.className="history-meta";empty.textContent="No hay campeonatos en curso para modificar. Los campeonatos finalizados quedan disponibles solo para consulta.";adminTarget.appendChild(empty);}
-      editableRows.forEach(row=>{
+      let editableRows=rows.filter(row=>row.status==="live");
+      if(selectedAdminChampionshipId){
+        editableRows=editableRows.filter(row=>String(row.id)===String(selectedAdminChampionshipId));
+        const back=document.createElement("button");back.type="button";back.className="builder-btn";back.textContent="← Volver a campeonatos en curso";
+        back.addEventListener("click",()=>{selectedAdminChampionshipId=null;loadPublishedChampionships();});
+        adminTarget.appendChild(back);
+        if(!editableRows.length){const empty=document.createElement("p");empty.className="history-meta";empty.textContent="Este campeonato ya no está disponible para edición.";adminTarget.appendChild(empty);}
+      }else{
+        if(!editableRows.length){const empty=document.createElement("p");empty.className="history-meta";empty.textContent="No hay campeonatos en curso para modificar. Los campeonatos finalizados quedan disponibles solo para consulta.";adminTarget.appendChild(empty);}
+        editableRows.forEach(row=>{
+          const data=row.tournament_data||{};
+          const option=document.createElement("button");option.type="button";option.className="championship-option";
+          option.style.cssText="display:block;width:100%;min-height:82px;text-align:left;margin-top:10px";
+          const category=getChampionshipCategoryName(data);
+          option.textContent=(row.name||data.name||"Campeonato")+" · "+category+" · "+(row.format||data.format||"")+" · "+((data.matches||[]).length)+" partidos";
+          option.addEventListener("click",()=>{selectedAdminChampionshipId=String(row.id);loadPublishedChampionships();});
+          adminTarget.appendChild(option);
+        });
+      }
+      if(selectedAdminChampionshipId)editableRows.forEach(row=>{
         const t=JSON.parse(JSON.stringify(row.tournament_data||{}));
         row.tournament_data=t;
         const card=document.createElement("article");card.className="builder-panel";card.style.marginTop="18px";card.dataset.championshipId=String(row.id);
@@ -2091,6 +2109,7 @@ async function loadPublishedChampionships(){
         }
         adminCardsById.set(String(row.id),card);adminTarget.appendChild(card);
       });
+    }
     }
     if(!rows.length){const empty=document.createElement("p");empty.className="history-meta";empty.textContent=venueRoute?"Todavía no hay campeonatos publicados para esta sede y categoría.":"Todavía no hay campeonatos publicados.";target.appendChild(empty);return;}
     rows.forEach(row=>{
