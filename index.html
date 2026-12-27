@@ -304,6 +304,19 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:#
 .cup-icon.cup-silver{filter:grayscale(1) brightness(1.55) contrast(.85)}
 .cup-icon.cup-bronze{filter:sepia(1) saturate(5) hue-rotate(340deg) brightness(.82)}
 .cup-cell{white-space:nowrap;font-weight:700}
+
+/* Editor de resultados: diseño móvil también para pantallas entre 651 y 760 px. */
+@media(max-width:760px){
+  #pfs-admin-championship-list{display:grid!important;grid-template-columns:minmax(0,1fr)!important;width:100%;min-width:0}
+  #pfs-admin-championship-list>.builder-panel{width:100%;max-width:100%;min-width:0;grid-column:1/-1}
+  #pfs-admin-championship-list .builder-panel{min-width:0}
+  #pfs-admin-championship-list .pfs-admin-match:not(.mw-match){display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:8px!important;width:100%;min-width:0;padding:14px 0}
+  #pfs-admin-championship-list .pfs-admin-match .pfs-admin-team{display:block;width:100%;min-width:0;text-align:center;white-space:normal;overflow-wrap:anywhere;font-size:14px;line-height:1.35}
+  #pfs-admin-championship-list .pfs-admin-match .pfs-admin-score-fields{display:flex;justify-content:center;align-items:center;width:100%;min-width:0}
+  #pfs-admin-championship-list .pfs-admin-match .pfs-admin-score-fields input{width:52px;min-width:52px;padding:9px 4px;text-align:center}
+  #pfs-admin-championship-list .pfs-admin-match .meta{width:100%;text-align:center;white-space:normal;overflow-wrap:anywhere}
+}
+
 </style>
 </head>
 <body>
@@ -2043,9 +2056,9 @@ async function loadPublishedChampionships(){
             list.appendChild(roundHeading);
           }
           const one=getMatchTeamName(m,1,t),two=getMatchTeamName(m,2,t);
-          const line=document.createElement("div");line.className="builder-match";line.dataset.matchId=String(m.id);
-          const a=document.createElement("div");a.className="side";a.textContent=one;
-          const b=document.createElement("div");b.className="side right";b.textContent=two;
+          const line=document.createElement("div");line.className="builder-match pfs-admin-match";line.dataset.matchId=String(m.id);
+          const a=document.createElement("div");a.className="side pfs-admin-team";a.textContent=one;
+          const b=document.createElement("div");b.className="side right pfs-admin-team";b.textContent=two;
           if(isMundialito(t)){
             line.classList.add("mw-match");
             line.style.cssText="display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:12px!important;width:100%;min-width:0;box-sizing:border-box";
@@ -2062,7 +2075,7 @@ async function loadPublishedChampionships(){
             if(m.manualDecisionRequired){const manual=document.createElement("label");manual.className="mw-limit";manual.style.cssText="display:flex!important;flex-direction:column!important;align-items:stretch;gap:6px;width:100%;white-space:normal";manual.textContent="Ganador manual si hay empate al cumplir 40 min";const select=document.createElement("select");select.style.cssText="width:100%;max-width:100%;box-sizing:border-box";const blank=document.createElement("option");blank.value="";blank.textContent="Seleccionar ganador";select.appendChild(blank);[[1,one],[2,two]].forEach(([value,name])=>{const option=document.createElement("option");option.value=String(value);option.textContent=name;select.appendChild(option);});select.value=String(m.manualWinner||"");select.addEventListener("change",()=>{m.manualWinner=select.value;});manual.appendChild(select);line.appendChild(manual);}
             line.appendChild(meta);
           }else{
-            const scores=document.createElement("div"),input1=document.createElement("input"),input2=document.createElement("input");input1.type=input2.type="number";input1.min=input2.min="0";input1.value=m.score1??"";input2.value=m.score2??"";input1.addEventListener("change",()=>{m.score1=input1.value;refreshAdminMatchups(card,t);});input2.addEventListener("change",()=>{m.score2=input2.value;refreshAdminMatchups(card,t);});scores.append(input1,document.createTextNode(" – "),input2);const meta=document.createElement("div");meta.className="meta";const metaText=document.createElement("span");metaText.textContent=[m.group,m.round,m.stage].filter(Boolean).join(" · ");meta.appendChild(metaText);if(t.format==="Americano (12d)"&&m.stage==="Definición de puestos"){const courtLabel=document.createElement("label");courtLabel.style.cssText="display:inline-flex;align-items:center;gap:6px;margin-left:10px;color:var(--gold2)";courtLabel.textContent="Cancha";const courtSelect=document.createElement("select");courtSelect.style.cssText="background:#101214;border:1px solid var(--line);border-radius:7px;color:var(--gold2);padding:5px 8px;font:inherit";(t.courtNumbers&&t.courtNumbers.length?t.courtNumbers:[1,2,3,4,7,8]).forEach(number=>{const option=document.createElement("option");option.value=String(number);option.textContent=String(number);courtSelect.appendChild(option);});courtSelect.value=String(m.court||t.courtNumbers?.[0]||1);courtSelect.addEventListener("change",()=>{m.court=Number(courtSelect.value);});courtLabel.appendChild(courtSelect);meta.appendChild(courtLabel);}else{const courtText=document.createElement("span");courtText.textContent=" · Cancha "+(m.court||"—");meta.appendChild(courtText);}line.append(a,scores,b,meta);
+            const scores=document.createElement("div"),input1=document.createElement("input"),input2=document.createElement("input");scores.className="pfs-admin-score-fields";input1.type=input2.type="number";input1.min=input2.min="0";input1.value=m.score1??"";input2.value=m.score2??"";input1.addEventListener("change",()=>{m.score1=input1.value;refreshAdminMatchups(card,t);});input2.addEventListener("change",()=>{m.score2=input2.value;refreshAdminMatchups(card,t);});scores.append(input1,document.createTextNode(" – "),input2);const meta=document.createElement("div");meta.className="meta";const metaText=document.createElement("span");metaText.textContent=[m.group,m.round,m.stage].filter(Boolean).join(" · ");meta.appendChild(metaText);if(t.format==="Americano (12d)"&&m.stage==="Definición de puestos"){const courtLabel=document.createElement("label");courtLabel.style.cssText="display:inline-flex;align-items:center;gap:6px;margin-left:10px;color:var(--gold2)";courtLabel.textContent="Cancha";const courtSelect=document.createElement("select");courtSelect.style.cssText="background:#101214;border:1px solid var(--line);border-radius:7px;color:var(--gold2);padding:5px 8px;font:inherit";(t.courtNumbers&&t.courtNumbers.length?t.courtNumbers:[1,2,3,4,7,8]).forEach(number=>{const option=document.createElement("option");option.value=String(number);option.textContent=String(number);courtSelect.appendChild(option);});courtSelect.value=String(m.court||t.courtNumbers?.[0]||1);courtSelect.addEventListener("change",()=>{m.court=Number(courtSelect.value);});courtLabel.appendChild(courtSelect);meta.appendChild(courtLabel);}else{const courtText=document.createElement("span");courtText.textContent=" · Cancha "+(m.court||"—");meta.appendChild(courtText);}line.append(a,scores,b,meta);
           }
           list.appendChild(line);
         });
