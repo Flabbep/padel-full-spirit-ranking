@@ -2110,7 +2110,6 @@ async function loadPublishedChampionships(){
         adminCardsById.set(String(row.id),card);adminTarget.appendChild(card);
       });
     }
-    }
     if(!rows.length){const empty=document.createElement("p");empty.className="history-meta";empty.textContent=venueRoute?"Todavía no hay campeonatos publicados para esta sede y categoría.":"Todavía no hay campeonatos publicados.";target.appendChild(empty);return;}
     rows.forEach(row=>{
       const t=row.tournament_data||{};
