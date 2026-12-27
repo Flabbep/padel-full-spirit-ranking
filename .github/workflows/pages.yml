@@ -13,8 +13,9 @@ permissions:
   pages: write
   id-token: write
 
+# Isolate this deployment lane from older runs stuck in the previous queue.
 concurrency:
-  group: "pages"
+  group: "pages-recovery"
   cancel-in-progress: true
 
 jobs:
