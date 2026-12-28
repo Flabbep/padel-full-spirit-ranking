@@ -2395,7 +2395,8 @@ async function loadPublishedChampionships(){
           const twoWins=decision===2;
           const winner=oneWins?one:twoWins?two:"Por definir";
           const loser=oneWins?two:twoWins?one:"Por definir";
-          const score={text:matchComplete(m,t)?matchScoreText(m,t):"—",cls:"score-cell"};
+          const scoreText=!matchComplete(m,t)?"—":(!isMundialito(t)&&decision===2?String(m.score2)+" – "+String(m.score1):matchScoreText(m,t));
+          const score={text:scoreText,cls:"score-cell"};
           if(firstPlace){
             finalPlacements.push({place:firstPlace,team:winner});
             finalPlacements.push({place:firstPlace+1,team:loser});
