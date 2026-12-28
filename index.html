@@ -1860,6 +1860,41 @@ async function finalizeChampionshipWithoutRanking(row,nameInput,button){
   }
 }
 
+function pfsAdminConfirmDialog(message,options={}){
+  return new Promise(resolve=>{
+    const overlay=document.createElement("div");
+    overlay.style.cssText="position:fixed;inset:0;z-index:1000000;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;padding:18px";
+    const panel=document.createElement("section");
+    panel.setAttribute("role","dialog");panel.setAttribute("aria-modal","true");
+    panel.style.cssText="width:min(100%,460px);background:#17191c;color:#f5f5f5;border:1px solid #b9974b;border-radius:16px;padding:22px;box-shadow:0 20px 70px #000;box-sizing:border-box";
+    const heading=document.createElement("h3");heading.textContent=options.expected?"Confirmación de seguridad":"Confirmar finalización";
+    heading.style.cssText="margin:0 0 12px;color:#d8b45b;font-size:19px";
+    const copy=document.createElement("p");copy.textContent=message;copy.style.cssText="margin:0 0 16px;line-height:1.5;overflow-wrap:anywhere";
+    panel.append(heading,copy);
+    let input=null,feedback=null;
+    if(options.expected){
+      input=document.createElement("input");input.type="text";input.autocomplete="off";input.placeholder="Escribe la frase de confirmación";
+      input.style.cssText="width:100%;box-sizing:border-box;padding:13px;border-radius:9px;border:1px solid #777;background:#0e1012;color:#fff;font-size:16px;margin-bottom:8px";
+      feedback=document.createElement("p");feedback.textContent="";feedback.style.cssText="min-height:18px;margin:0 0 10px;color:#f0a0a0;font-size:13px";
+      panel.append(input,feedback);
+    }
+    const actions=document.createElement("div");actions.style.cssText="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px";
+    const cancel=document.createElement("button");cancel.type="button";cancel.textContent="Cancelar";
+    cancel.style.cssText="padding:12px 16px;border-radius:9px;border:1px solid #666;background:#292c30;color:#fff;font-weight:600";
+    const accept=document.createElement("button");accept.type="button";accept.textContent=options.confirmLabel||"Continuar";
+    accept.style.cssText="padding:12px 16px;border-radius:9px;border:0;background:#c7a34e;color:#111;font-weight:700";
+    actions.append(cancel,accept);panel.appendChild(actions);overlay.appendChild(panel);document.body.appendChild(overlay);
+    const finish=value=>{overlay.remove();resolve(value);};
+    cancel.addEventListener("click",()=>finish(false));
+    overlay.addEventListener("click",event=>{if(event.target===overlay)finish(false);});
+    accept.addEventListener("click",()=>{
+      if(options.expected&&input.value.trim()!==options.expected){feedback.textContent="La frase no coincide. Escríbela exactamente para continuar.";input.focus();return;}
+      finish(true);
+    });
+    if(input){input.addEventListener("keydown",event=>{if(event.key==="Enter")accept.click();});input.focus();}
+  });
+}
+
 async function finalizePublishedChampionship(row,nameInput,button){
   const finalName=nameInput.value.trim();
   if(!finalName){window.alert("Escribe el nombre con el que se publicará el campeonato.");nameInput.focus();return;}
@@ -1868,9 +1903,9 @@ async function finalizePublishedChampionship(row,nameInput,button){
   let ranking,placements;
   try{ranking=getChampionshipRanking(t);placements=isSwiss?deriveSwissPlacements(t):isAmericano?deriveAmericano12Placements(t):isHexagonal?deriveHexagonalPlacements(t):isMundialito?deriveMundialitoPlacements(t):isMundialitoOctagonal?deriveMundialitoOctagonalPlacements(t):deriveOctagonalPlacements(t);}
   catch(err){window.alert(err.message||String(err));return;}
-  const confirmation=window.prompt("ATENCIÓN: esta acción registra puntos reales e irreversibles en "+ranking.name+". Para continuar, escribe exactamente: SUMAR RANKING OFICIALES");
-  if(confirmation!=="SUMAR RANKING OFICIALES")return;
-  if(!window.confirm("Última confirmación: ¿el campeonato “"+finalName+"” es OFICIAL y sus resultados deben sumar al "+ranking.name+"?"))return;
+  const confirmation=await pfsAdminConfirmDialog("ATENCIÓN: esta acción registra puntos reales e irreversibles en "+ranking.name+". Para continuar, escribe exactamente: SUMAR RANKING OFICIALES",{expected:"SUMAR RANKING OFICIALES",confirmLabel:"Validar frase"});
+  if(!confirmation)return;
+  if(!await pfsAdminConfirmDialog("Última confirmación: ¿el campeonato “"+finalName+"” es OFICIAL y sus resultados deben sumar al "+ranking.name+"?",{confirmLabel:"Sí, finalizar y sumar puntos"}))return;
   button.disabled=true;button.textContent="Identificando jugadores...";
   try{
     if(isAmericano)await resolveAmericano12PlayerMap(t);else await resolveOctagonalPlayerMap(t,isMundialito?4:isHexagonal?6:8);
