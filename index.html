@@ -1243,10 +1243,10 @@ async function loadRanking() {
   try {
     const rankingEntries=await Promise.all(Object.values(RANKINGS).map(async ranking=>{
       const params=new URLSearchParams({select:"ranking_id,ranking,player_id,jugador,categoria,puntos,torneos_jugados,posicion",ranking_id:"eq."+ranking.id,order:"posicion.asc"});
-      if(ranking.id===3)params.set("torneos_jugados","gt.0");
-      const response=await fetch(SUPABASE_URL+"/rest/v1/general_ranking?"+params.toString(),{headers});
+      const response=await fetch(SUPABASE_URL+"/rest/v1/general_ranking?"+params.toString(),{headers,cache:"no-store"});
       if(!response.ok)throw new Error("No se pudo cargar "+ranking.name+": "+await response.text());
-      const data=await response.json();
+      const rawData=await response.json();
+      const data=ranking.id===3?rawData.filter(p=>Number(p.torneos_jugados||0)>0):rawData;
       let movementByPlayer=new Map();
       try{
         const movementResponse=await fetch(SUPABASE_URL+"/rest/v1/rpc/pfs_get_ranking_movement",{method:"POST",headers:{...headers,"Content-Type":"application/json"},body:JSON.stringify({p_ranking:ranking.name})});
