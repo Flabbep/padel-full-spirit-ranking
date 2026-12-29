@@ -825,10 +825,16 @@ function buildFixture(format,teams,courtNumbers,maxRounds,americano12Mode="two-h
       let scheduled=0;
       groupNames.forEach((group,gi)=>{
         const groupTeams=teams.slice(gi*4,(gi+1)*4);
+        // Keep each group on its own two courts for all three group rounds.
+        // With the standard six-court setup this maps A: 1-2, B: 3-4, C: 7-8.
+        const groupCourts=courtNumbers.slice(gi*2,gi*2+2);
+        let groupScheduled=0;
         makeRounds(groupTeams).forEach((round,ri)=>round.forEach(pair=>{
-          matches.push({id:id++,stage:"Fase de grupos",group,round:"Ronda "+(ri+1),team1:pair[0],team2:pair[1],court:courtNumbers[scheduled++%courtNumbers.length],score1:"",score2:""});
+          const courtPool=groupCourts.length?groupCourts:courtNumbers;
+          matches.push({id:id++,stage:"Fase de grupos",group,round:"Ronda "+(ri+1),team1:pair[0],team2:pair[1],court:courtPool[groupScheduled++%courtPool.length],score1:"",score2:""});
         }));
       });
+      scheduled=0;
       const bestOf=(place,rank)=>({bestOf:groupNames.map(group=>({group,place})),rank});
       const addCupMatch=(cup,round,ref1,ref2)=>{
         const match={id:id++,stage:"Definición de puestos",group:"Copa de "+cup,round,team1:"Por definir",team2:"Por definir",team1Ref:ref1,team2Ref:ref2,court:courtNumbers[scheduled++%courtNumbers.length],score1:"",score2:""};
