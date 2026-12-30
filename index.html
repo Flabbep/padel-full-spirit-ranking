@@ -1573,6 +1573,17 @@ async function savePublishedChampionship(row){
   }
 }
 
+function pfsRankingPointsForPlacement(format,placement){
+  const place=Number(placement);
+  if(format==="Cuadrangular Mundialito")return place===1?100:place===2?70:place===3?50:0;
+  if(format==="Hexagonal"||format==="Mundialito Hexagonal")return place===1?100:place===2?70:place===3?50:place===4?20:0;
+  if(format==="Octagonal"||format==="Americano (8d)"||format==="Mundialito Octagonal")return place===1?100:place===2?70:place===3?50:place>=4&&place<=6?20:0;
+  if(format==="Americano (12d)")return place===1?100:place===2?70:place===3?50:place>=4&&place<=8?20:0;
+  if(format==="Americano (16d)")return place===1?100:place===2?70:place===3?50:place>=4&&place<=11?20:0;
+  if(format==="Sistema Suizo"||format==="Rey de la cancha")return place===1?100:place===2?70:place===3?50:0;
+  return 0;
+}
+
 function deriveMundialitoPlacements(t){
   const matches=Array.isArray(t.matches)?t.matches:[];
   const teams=Array.isArray(t.teams)?t.teams:[];
@@ -2138,8 +2149,8 @@ async function loadPublishedChampionships(){
         }
         card.append(label,title,help,list);
         card.appendChild(save);
-        const finishWithoutRanking=t.format==="Americano (16d)"||t.format==="Sistema Suizo"||isMundialito(t);
-        const supportsRankFinalization=t.format==="Octagonal"||t.format==="Americano (12d)"||t.format==="Hexagonal"||t.format==="Mundialito Hexagonal"||t.format==="Cuadrangular Mundialito";
+        const finishWithoutRanking=t.format==="Americano (16d)"||t.format==="Mundialito Octagonal";
+        const supportsRankFinalization=t.format==="Octagonal"||t.format==="Americano (12d)"||t.format==="Hexagonal"||t.format==="Mundialito Hexagonal"||t.format==="Cuadrangular Mundialito"||t.format==="Sistema Suizo";
         if(row.status!=="finished" && ["1","2","3"].includes(String(t.categoryId||"")) && (supportsRankFinalization||finishWithoutRanking)){
           const finishBox=document.createElement("div");finishBox.className="builder-panel";finishBox.style.marginTop="12px";
           const finishTitle=document.createElement("h4");finishTitle.textContent=finishWithoutRanking?"FINALIZACIÓN · SIN SUMAR PUNTOS":"FINALIZACIÓN · RANKING INDIVIDUAL";finishTitle.style.color="var(--gold2)";finishTitle.style.margin="0 0 10px";
@@ -2154,14 +2165,14 @@ async function loadPublishedChampionships(){
             closeButton.addEventListener("click",()=>finalizeChampionshipWithoutRanking(row,finalName,closeButton));
             finishBox.appendChild(closeButton);
           }else{
-            const finishHelp=document.createElement("p");finishHelp.className="history-meta";finishHelp.textContent=t.format==="Americano (12d)"?"Se comprobarán los 30 resultados, las 12 duplas y los 24 jugadores. Puntos: 1.º 5 · 2.º 3 · 3.º 2 · 4.º al 8.º 1 · 9.º al 12.º 0.":(t.format==="Hexagonal"||t.format==="Mundialito Hexagonal")?"Se comprobarán los 15 partidos, las 6 posiciones y los 12 jugadores. Puntos: 1.º 5 · 2.º 3 · 3.º 2 · 4.º 1 · 5.º y 6.º 0.":t.format==="Cuadrangular Mundialito"?"Se comprobarán los 6 partidos, las 4 posiciones y los 8 jugadores. Puntos: 1.º 5 · 2.º 3 · 3.º 2 · 4.º 0.":"Se comprobarán los 20 resultados y las 8 posiciones. Los 16 jugadores se identificarán por los nombres escritos en cada dupla. Puntos: 1.º 5 · 2.º 3 · 3.º 2 · 4.º al 6.º 1 · 7.º y 8.º 0.";finishBox.appendChild(finishHelp);
+            const finishHelp=document.createElement("p");finishHelp.className="history-meta";finishHelp.textContent=t.format==="Americano (12d)"?"Se comprobarán los 30 resultados, las 12 duplas y los 24 jugadores. Puntos: 1.º 100 · 2.º 70 · 3.º 50 · 4.º al 8.º 20 · 9.º al 12.º 0.":(t.format==="Hexagonal"||t.format==="Mundialito Hexagonal")?"Se comprobarán los partidos, las 6 posiciones y los 12 jugadores. Puntos: 1.º 100 · 2.º 70 · 3.º 50 · 4.º 20 · 5.º y 6.º 0.":t.format==="Cuadrangular Mundialito"?"Se comprobarán los 6 partidos, las 4 posiciones y los 8 jugadores. Puntos: 1.º 100 · 2.º 70 · 3.º 50 · 4.º 0.":t.format==="Sistema Suizo"?"Se comprobarán los resultados y las posiciones del Sistema Suizo. Puntos: 1.º 100 · 2.º 70 · 3.º 50 · resto 0.":"Se comprobarán los resultados y las 8 posiciones. Puntos: 1.º 100 · 2.º 70 · 3.º 50 · 4.º al 6.º 20 · 7.º y 8.º 0.";finishBox.appendChild(finishHelp);
             const simulate=document.createElement("button");simulate.type="button";simulate.className="builder-btn";simulate.textContent="Simular finalización · SIN sumar puntos";
             simulate.addEventListener("click",()=>{
               try{
-                const placements=t.format==="Americano (12d)"?deriveAmericano12Placements(t):(t.format==="Hexagonal"||t.format==="Mundialito Hexagonal")?deriveHexagonalPlacements(t):t.format==="Cuadrangular Mundialito"?deriveMundialitoPlacements(t):deriveOctagonalPlacements(t);
+                const placements=t.format==="Americano (12d)"?deriveAmericano12Placements(t):(t.format==="Hexagonal"||t.format==="Mundialito Hexagonal")?deriveHexagonalPlacements(t):t.format==="Cuadrangular Mundialito"?deriveMundialitoPlacements(t):t.format==="Sistema Suizo"?deriveSwissPlacements(t):deriveOctagonalPlacements(t);
                 const lines=placements.sort((a,b)=>a.placement-b.placement).map(item=>{
                   const names=splitTeamPlayers(item.team);
-                  const points=item.placement===1?5:item.placement===2?3:item.placement===3?2:(t.format==="Cuadrangular Mundialito"?false:t.format==="Americano (12d)"?item.placement<=8:t.format==="Mundialito Hexagonal"?false:item.placement<=6)?1:0;
+                  const points=pfsRankingPointsForPlacement(t.format,item.placement);
                   return item.placement+".º · "+item.team+" · "+names.join(" y ")+" · "+points+" puntos por jugador";
                 });
                 window.alert("SIMULACIÓN COMPLETADA · NO SE GUARDÓ NADA\\n\\n"+lines.join("\\n")+"\\n\\nLa simulación no crea jugadores ni modifica el ranking o el campeonato.");
