@@ -786,12 +786,12 @@ function buildFixture(format,teams,courtNumbers,maxRounds,americano12Mode="two-h
   };
   const addOctagonalKnockouts=(prefix,groupA,groupB)=>{
     const g1=prefix?prefix+" · "+groupA:groupA,g2=prefix?prefix+" · "+groupB:groupB;
-    const semiGold1=addPlacement(prefix+" · Cruces", "Semifinal Oro · 1A vs 2B",{group:g1,place:1},{group:g2,place:2});
-    const semiGold2=addPlacement(prefix+" · Cruces", "Semifinal Oro · 1B vs 2A",{group:g2,place:1},{group:g1,place:2});
+    const semiGold1=addPlacement(prefix+" · Cruces", "Primera semifinal de Oro · 1A vs 2B",{group:g1,place:1},{group:g2,place:2});
+    const semiGold2=addPlacement(prefix+" · Cruces", "Segunda semifinal de Oro · 1B vs 2A",{group:g2,place:1},{group:g1,place:2});
     addPlacement(prefix+" · Cruces","Final Oro · 1º/2º lugar",{winnerOf:semiGold1},{winnerOf:semiGold2});
     addPlacement(prefix+" · Cruces","3º/4º lugar",{loserOf:semiGold1},{loserOf:semiGold2});
-    const semiSilver1=addPlacement(prefix+" · Cruces","Semifinal Plata · 3A vs 4B",{group:g1,place:3},{group:g2,place:4});
-    const semiSilver2=addPlacement(prefix+" · Cruces","Semifinal Plata · 3B vs 4A",{group:g2,place:3},{group:g1,place:4});
+    const semiSilver1=addPlacement(prefix+" · Cruces","Primera semifinal de Plata · 3A vs 4B",{group:g1,place:3},{group:g2,place:4});
+    const semiSilver2=addPlacement(prefix+" · Cruces","Segunda semifinal de Plata · 3B vs 4A",{group:g2,place:3},{group:g1,place:4});
     addPlacement(prefix+" · Cruces","Final Plata · 5º/6º lugar",{winnerOf:semiSilver1},{winnerOf:semiSilver2});
     addPlacement(prefix+" · Cruces","7º/8º lugar",{loserOf:semiSilver1},{loserOf:semiSilver2});
   };
@@ -802,10 +802,10 @@ function buildFixture(format,teams,courtNumbers,maxRounds,americano12Mode="two-h
     };
     const qf=[];
     for(let i=0;i<4;i++)qf.push(addWorldCupMatch("Cuartos de final","Cuartos de final","Cuartos de final · Partido "+(i+1),null,null,teams[i*2],teams[i*2+1]));
-    const goldSemi1=addWorldCupMatch("Semifinales","Camino Oro / Plata","Semifinal Oro / Plata · 1",{winnerOf:qf[0]},{winnerOf:qf[1]});
-    const goldSemi2=addWorldCupMatch("Semifinales","Camino Oro / Plata","Semifinal Oro / Plata · 2",{winnerOf:qf[2]},{winnerOf:qf[3]});
-    const lowerSemi1=addWorldCupMatch("Semifinales","Camino Bronce / Mimbre","Semifinal Bronce / Mimbre · 1",{loserOf:qf[0]},{loserOf:qf[1]});
-    const lowerSemi2=addWorldCupMatch("Semifinales","Camino Bronce / Mimbre","Semifinal Bronce / Mimbre · 2",{loserOf:qf[2]},{loserOf:qf[3]});
+    const goldSemi1=addWorldCupMatch("Semifinales","Camino Oro / Plata","Primera semifinal de Oro / Plata",{winnerOf:qf[0]},{winnerOf:qf[1]});
+    const goldSemi2=addWorldCupMatch("Semifinales","Camino Oro / Plata","Segunda semifinal de Oro / Plata",{winnerOf:qf[2]},{winnerOf:qf[3]});
+    const lowerSemi1=addWorldCupMatch("Semifinales","Camino Bronce / Mimbre","Primera semifinal de Bronce / Mimbre",{loserOf:qf[0]},{loserOf:qf[1]});
+    const lowerSemi2=addWorldCupMatch("Semifinales","Camino Bronce / Mimbre","Segunda semifinal de Bronce / Mimbre",{loserOf:qf[2]},{loserOf:qf[3]});
     addWorldCupMatch("Finales","Copa de Oro","Final Copa de Oro",{winnerOf:goldSemi1},{winnerOf:goldSemi2});
     addWorldCupMatch("Finales","Copa de Plata","Final Copa de Plata",{loserOf:goldSemi1},{loserOf:goldSemi2});
     addWorldCupMatch("Finales","Copa de Bronce","Final Copa de Bronce",{winnerOf:lowerSemi1},{winnerOf:lowerSemi2});
@@ -841,8 +841,8 @@ function buildFixture(format,teams,courtNumbers,maxRounds,americano12Mode="two-h
         matches.push(match);return match.id;
       };
       const addCup=(cup,firstSeed,secondSeed,thirdSeed,fourthSeed)=>{
-        const semi1=addCupMatch(cup,"Semifinal "+cup+" 1",firstSeed,fourthSeed);
-        const semi2=addCupMatch(cup,"Semifinal "+cup+" 2",secondSeed,thirdSeed);
+        const semi1=addCupMatch(cup,"Primera semifinal de "+cup,firstSeed,thirdSeed);
+        const semi2=addCupMatch(cup,"Segunda semifinal de "+cup,secondSeed,fourthSeed);
         addCupMatch(cup,"Final Copa de "+cup,{winnerOf:semi1},{winnerOf:semi2});
         addCupMatch(cup,"3º/4º Copa de "+cup,{loserOf:semi1},{loserOf:semi2});
       };
@@ -1083,12 +1083,19 @@ function renderBuilderTournament(){
     const rows=t.americano12Mode==="three-groups-cups"?americano12GroupStandings(t,group):calcBuilderStandings(unique,t.matches,group,t);
     return '<div class="builder-panel builder-group"><h4>'+(group==='Rey de la cancha'?'Registro de victorias · posiciones oficiales manuales':'Tabla de posiciones · '+group)+'</h4><div class="builder-scroll"><table class="builder-table"><thead><tr><th>#</th><th>Dupla</th><th>PJ</th><th>PG</th><th>PE</th><th>PP</th><th>GF</th><th>GC</th><th>Dif.</th><th>Pts.</th></tr></thead><tbody>'+rows.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+escapeBuilder(r.name)+'</td><td>'+r.played+'</td><td>'+r.w+'</td><td>'+r.d+'</td><td>'+r.l+'</td><td>'+r.for+'</td><td>'+r.against+'</td><td>'+(r.for-r.against>0?'+':'')+(r.for-r.against)+'</td><td>'+r.points+'</td></tr>').join('')+'</tbody></table></div></div>';
   };
-  const matchGroups=[...new Set(t.matches.map(m=>m.stage+"|"+m.group+"|"+m.round))];
+  const fixtureBuckets=[];
+  const groupRounds=[...new Set(t.matches.filter(m=>m.stage==="Fase de grupos").map(m=>m.round))].sort((a,b)=>Number((String(a).match(/\\d+/)||[99])[0])-Number((String(b).match(/\\d+/)||[99])[0]));
+  groupRounds.forEach(round=>fixtureBuckets.push({label:"Fase de grupos · "+round,matches:t.matches.filter(m=>m.stage==="Fase de grupos"&&m.round===round)}));
+  const knockoutMatches=t.matches.filter(m=>m.stage!=="Fase de grupos");
+  const knockoutPhase=m=>/semifinal/i.test(String(m.round||""))?"Semifinales":/final/i.test(String(m.round||""))?"Finales":"Otros cruces";
+  const knockoutKeys=[...new Set(knockoutMatches.map(m=>m.stage+"|"+m.group+"|"+knockoutPhase(m)))];
+  knockoutKeys.forEach(key=>{
+    const [stage,group,phase]=key.split("|");
+    fixtureBuckets.push({label:group+" · "+phase,matches:knockoutMatches.filter(m=>m.stage===stage&&m.group===group&&knockoutPhase(m)===phase)});
+  });
   let fixtures="";
-  matchGroups.forEach(key=>{
-    const [stage,group,round]=key.split("|");
-    const ms=t.matches.filter(m=>m.stage===stage&&m.group===group&&m.round===round);
-    fixtures+='<div class="builder-group"><h4>'+escapeBuilder(group)+' · '+escapeBuilder(round)+'</h4>'+ms.map(m=>{const one=getMatchTeamName(m,1,t),two=getMatchTeamName(m,2,t),name1=one||m.team1,name2=two||m.team2,locked=(m.team1Ref&&!one)||(m.team2Ref&&!two);if(isMundialito(t))return '<div class="builder-match mw-match"><div class="mw-pairing"><span>'+escapeBuilder(name1)+'</span><b>VS</b><span class="right">'+escapeBuilder(name2)+'</span></div><div class="mw-fields">'+[['set1a','set1b','Set 1'],['set2a','set2b','Set 2'],['tb1','tb2','Tiebreak (si termina antes de 40 min)']].map(([a,b,l])=>'<label>'+l+'<span><input type="number" min="0" data-match="'+m.id+'" data-field="'+a+'" value="'+(m[a]??'')+'" '+(locked?'disabled':'')+'><i>–</i><input type="number" min="0" data-match="'+m.id+'" data-field="'+b+'" value="'+(m[b]??'')+'" '+(locked?'disabled':'')+'></span></label>').join('')+'</div><label class="mw-limit"><input type="checkbox" data-match="'+m.id+'" data-field="timeLimitReached" '+(m.timeLimitReached?'checked':'')+' '+(locked?'disabled':'')+'> Se cumplieron 40 minutos</label>'+(m.manualDecisionRequired&&m.timeLimitReached&&Number(m.set1a)+Number(m.set2a)===Number(m.set1b)+Number(m.set2b)?'<label class="mw-limit">Ganador definido en cancha<select data-match="'+m.id+'" data-field="manualWinner"><option value="">Seleccionar ganador</option><option value="1" '+(String(m.manualWinner)==="1"?"selected":"")+' >'+escapeBuilder(name1)+'</option><option value="2" '+(String(m.manualWinner)==="2"?"selected":"")+' >'+escapeBuilder(name2)+'</option></select></label>':'')+'<div class="meta">'+escapeBuilder(stage)+' · Cancha '+m.court+'</div></div>';return '<div class="builder-match"><div class="side">'+escapeBuilder(name1)+'</div><div><input type="number" min="0" data-match="'+m.id+'" data-side="1" value="'+m.score1+'" '+(locked?'disabled':'')+'><span> – </span><input type="number" min="0" data-match="'+m.id+'" data-side="2" value="'+m.score2+'" '+(locked?'disabled':'')+'></div><div class="side right">'+escapeBuilder(name2)+'</div><div class="meta">'+escapeBuilder(stage)+' · Cancha '+m.court+'</div></div>';}).join('')+'</div>';
+  fixtureBuckets.forEach(bucket=>{
+    fixtures+='<div class="builder-group"><h4>'+escapeBuilder(bucket.label)+'</h4>'+bucket.matches.map(m=>{const one=getMatchTeamName(m,1,t),two=getMatchTeamName(m,2,t),name1=one||m.team1,name2=two||m.team2,locked=(m.team1Ref&&!one)||(m.team2Ref&&!two),detail=[m.stage,m.group,m.round].filter(Boolean).join(" · ");if(isMundialito(t))return '<div class="builder-match mw-match"><div class="mw-pairing"><span>'+escapeBuilder(name1)+'</span><b>VS</b><span class="right">'+escapeBuilder(name2)+'</span></div><div class="mw-fields">'+[['set1a','set1b','Set 1'],['set2a','set2b','Set 2'],['tb1','tb2','Tiebreak (si termina antes de 40 min)']].map(([a,b,l])=>'<label>'+l+'<span><input type="number" min="0" data-match="'+m.id+'" data-field="'+a+'" value="'+(m[a]??'')+'" '+(locked?'disabled':'')+'><i>–</i><input type="number" min="0" data-match="'+m.id+'" data-field="'+b+'" value="'+(m[b]??'')+'" '+(locked?'disabled':'')+'></span></label>').join('')+'</div><label class="mw-limit"><input type="checkbox" data-match="'+m.id+'" data-field="timeLimitReached" '+(m.timeLimitReached?'checked':'')+' '+(locked?'disabled':'')+'> Se cumplieron 40 minutos</label>'+(m.manualDecisionRequired&&m.timeLimitReached&&Number(m.set1a)+Number(m.set2a)===Number(m.set1b)+Number(m.set2b)?'<label class="mw-limit">Ganador definido en cancha<select data-match="'+m.id+'" data-field="manualWinner"><option value="">Seleccionar ganador</option><option value="1" '+(String(m.manualWinner)==="1"?"selected":"")+' >'+escapeBuilder(name1)+'</option><option value="2" '+(String(m.manualWinner)==="2"?"selected":"")+' >'+escapeBuilder(name2)+'</option></select></label>':'')+'<div class="meta">'+escapeBuilder(detail)+' · Cancha '+m.court+'</div></div>';return '<div class="builder-match"><div class="side">'+escapeBuilder(name1)+'</div><div><input type="number" min="0" data-match="'+m.id+'" data-side="1" value="'+m.score1+'" '+(locked?'disabled':'')+'><span> – </span><input type="number" min="0" data-match="'+m.id+'" data-side="2" value="'+m.score2+'" '+(locked?'disabled':'')+'></div><div class="side right">'+escapeBuilder(name2)+'</div><div class="meta">'+escapeBuilder(detail)+' · Cancha '+m.court+'</div></div>';}).join('')+'</div>';
   });
   const swissControls=t.format==="Sistema Suizo"?'<p class="builder-muted">Objetivo: '+Number(t.matchesPerTeam||t.maxRounds||5)+' partidos por dupla. Solo se genera una ronda a la vez.</p><button class="builder-btn primary" id="builder-swiss-next" type="button" '+(canGenerateSwissRound(t)?"":"disabled")+'>Generar siguiente ronda</button>':"";
   const formatNote=t.americano12Mode==="three-groups-cups"?" · 3 grupos de 4 · fase grupal y copas a un set":"";
