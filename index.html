@@ -777,9 +777,9 @@ function makeRounds(teams){
 }
 function buildFixture(format,teams,courtNumbers,maxRounds,americano12Mode="two-hexagonals"){
   const matches=[]; let id=1;
-  const addRounds=(group,groupTeams,limit)=>{
+  const addRounds=(group,groupTeams,limit,assignedCourts=courtNumbers)=>{
     const rounds=makeRounds(groupTeams).slice(0,limit||undefined);
-    rounds.forEach((round,ri)=>round.forEach((pair,mi)=>matches.push({id:id++,stage:"Fase de grupos",group,round:"Ronda "+(ri+1),team1:pair[0],team2:pair[1],court:courtNumbers[mi%courtNumbers.length],score1:"",score2:""})));
+    rounds.forEach((round,ri)=>round.forEach((pair,mi)=>matches.push({id:id++,stage:"Fase de grupos",group,round:"Ronda "+(ri+1),team1:pair[0],team2:pair[1],court:assignedCourts[mi%assignedCourts.length],score1:"",score2:""})));
   };
   const addPlacement=(group,round,ref1,ref2)=>{
     const match={id:id++,stage:"Definición de puestos",group,round,team1:"Por definir",team2:"Por definir",team1Ref:ref1,team2Ref:ref2,court:courtNumbers[0],score1:"",score2:""};
@@ -818,7 +818,9 @@ function buildFixture(format,teams,courtNumbers,maxRounds,americano12Mode="two-h
   } else if(format==="Cuadrangular Mundialito"||format==="Hexagonal"){
     addRounds("General",teams);
   } else if(format==="Octagonal"){
-    addRounds("Grupo A",teams.slice(0,4)); addRounds("Grupo B",teams.slice(4,8));
+    // Cada grupo conserva sus dos canchas: A usa las dos primeras y B las dos siguientes.
+    addRounds("Grupo A",teams.slice(0,4),undefined,courtNumbers.slice(0,2));
+    addRounds("Grupo B",teams.slice(4,8),undefined,courtNumbers.slice(2,4));
     addOctagonalKnockouts("", "Grupo A","Grupo B");
   } else if(format==="Americano (12d)"){
     if(americano12Mode==="three-groups-cups"){
