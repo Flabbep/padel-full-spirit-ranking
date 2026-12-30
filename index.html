@@ -1084,7 +1084,7 @@ function renderBuilderTournament(){
     return '<div class="builder-panel builder-group"><h4>'+(group==='Rey de la cancha'?'Registro de victorias · posiciones oficiales manuales':'Tabla de posiciones · '+group)+'</h4><div class="builder-scroll"><table class="builder-table"><thead><tr><th>#</th><th>Dupla</th><th>PJ</th><th>PG</th><th>PE</th><th>PP</th><th>GF</th><th>GC</th><th>Dif.</th><th>Pts.</th></tr></thead><tbody>'+rows.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+escapeBuilder(r.name)+'</td><td>'+r.played+'</td><td>'+r.w+'</td><td>'+r.d+'</td><td>'+r.l+'</td><td>'+r.for+'</td><td>'+r.against+'</td><td>'+(r.for-r.against>0?'+':'')+(r.for-r.against)+'</td><td>'+r.points+'</td></tr>').join('')+'</tbody></table></div></div>';
   };
   const fixtureBuckets=[];
-  const groupRounds=[...new Set(t.matches.filter(m=>m.stage==="Fase de grupos").map(m=>m.round))].sort((a,b)=>Number((String(a).match(/\\d+/)||[99])[0])-Number((String(b).match(/\\d+/)||[99])[0]));
+  const groupRounds=[...new Set(t.matches.filter(m=>m.stage==="Fase de grupos").map(m=>m.round))].sort((a,b)=>Number((String(a).match(/\d+/)||[99])[0])-Number((String(b).match(/\d+/)||[99])[0]));
   groupRounds.forEach(round=>fixtureBuckets.push({label:"Fase de grupos · "+round,matches:t.matches.filter(m=>m.stage==="Fase de grupos"&&m.round===round)}));
   const knockoutMatches=t.matches.filter(m=>m.stage!=="Fase de grupos");
   const knockoutPhase=m=>/semifinal/i.test(String(m.round||""))?"Semifinales":/final/i.test(String(m.round||""))?"Finales":"Otros cruces";
@@ -2309,7 +2309,7 @@ async function loadPublishedChampionships(){
 
 
       });
-      const publicRounds=[...new Set(groupMatchesAll.map(m=>m.round||"Partido"))].sort((a,b)=>Number((String(a).match(/\\d+/)||[99])[0])-Number((String(b).match(/\\d+/)||[99])[0]));
+      const publicRounds=[...new Set(groupMatchesAll.map(m=>m.round||"Partido"))].sort((a,b)=>Number((String(a).match(/\d+/)||[99])[0])-Number((String(b).match(/\d+/)||[99])[0]));
       publicRounds.forEach(round=>{
         const roundMatches=groupMatchesAll.filter(m=>(m.round||"Partido")===round);
         const fixturesSection=document.createElement("div");fixturesSection.className="history-group";
