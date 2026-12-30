@@ -2307,16 +2307,21 @@ async function loadPublishedChampionships(){
         standingsSection.append(standingsTitle,makeHistoryTable(["Pos.","Dupla","PJ","PG","PE","PP","Games a favor","Games en contra","Dif. games","Puntos"],standingRows));
         if(!(t.format==="Americano (12d)"&&t.americano12Mode==="three-groups-cups"))groupSectionsContainer.appendChild(standingsSection);
 
+
+      });
+      const publicRounds=[...new Set(groupMatchesAll.map(m=>m.round||"Partido"))].sort((a,b)=>Number((String(a).match(/\\d+/)||[99])[0])-Number((String(b).match(/\\d+/)||[99])[0]));
+      publicRounds.forEach(round=>{
+        const roundMatches=groupMatchesAll.filter(m=>(m.round||"Partido")===round);
         const fixturesSection=document.createElement("div");fixturesSection.className="history-group";
-        const fixturesTitle=document.createElement("h4");fixturesTitle.textContent="Partidos · "+groupName;
-        const fixtureRows=groupMatches.map(m=>[
-          m.round||"Partido",
+        const fixturesTitle=document.createElement("h4");fixturesTitle.textContent=round+" · Fase de grupos";
+        const fixtureRows=roundMatches.map(m=>[
+          m.group||"General",
           m.court!=null&&m.court!==""?String(m.court):"Por asignar",
           getMatchTeamName(m,1,t)||"Por definir",
           {text:matchComplete(m,t)?matchScoreText(m,t):"—",cls:"score-cell"},
           getMatchTeamName(m,2,t)||"Por definir"
         ]);
-        fixturesSection.append(fixturesTitle,makeHistoryTable(["Ronda / cruce","Cancha","Dupla 1","Resultado","Dupla 2"],fixtureRows));
+        fixturesSection.append(fixturesTitle,makeHistoryTable(["Grupo","Cancha","Dupla 1","Resultado","Dupla 2"],fixtureRows));
         groupSectionsContainer.appendChild(fixturesSection);
       });
       if(publicGroups.length){
