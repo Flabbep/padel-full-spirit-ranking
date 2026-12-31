@@ -1448,7 +1448,7 @@ async function pfsOpenPlayerProfile(player){
   const modal=document.getElementById("player-profile-modal");
   const content=document.getElementById("player-profile-content");
   document.getElementById("player-profile-name").textContent=PFS_PROFILE_PLAYER_NAME;
-  document.getElementById("player-profile-category").textContent="Jugador de "+(player.cat||"4ta Categoría")+" · Ranking #"+(player.position||"—");
+  document.getElementById("player-profile-category").textContent="Jugador de "+(player.cat==="Cuarta"?"4ta Categoría":player.cat||"4ta Categoría")+" · Ranking #"+(player.position||"—");
   modal.classList.add("open");modal.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";
   content.innerHTML="<div class='player-profile-loading'>Cargando historial deportivo de Cristian Cataldo…</div>";
   try{const events=await pfsLoadPlayerProfile();pfsRenderPlayerProfile(player,events);}
