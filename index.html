@@ -1423,14 +1423,20 @@ async function pfsLoadPlayerProfile(player){
       ...(Array.isArray(data.teams)?data.teams:[]),
       ...resolved.flatMap(match=>[match._team1,match._team2])
     ].filter(team=>team&&team!=="Por definir"))];
-    const playerTeams=teamList.filter(team=>String(team).split("/").some(name=>pfsProfileNormalize(name)===target));
+    const mappedTeams=Number.isInteger(playerId)&&playerId>0&&data.playerMap&&typeof data.playerMap==="object"
+      ?Object.entries(data.playerMap).filter(([team,ids])=>Array.isArray(ids)&&ids.some(id=>String(id)===String(playerId))).map(([team])=>team)
+      :[];
+    const playerTeams=[...new Set([
+      ...mappedTeams,
+      ...teamList.filter(team=>String(team).split("/").some(name=>pfsProfileNormalize(name)===target))
+    ])];
     if(!playerTeams.length)return null;
     const matches=[];
     resolved.forEach(match=>{
       const side1=String(match._team1||"");
       const side2=String(match._team2||"");
-      const in1=side1.split("/").some(name=>pfsProfileNormalize(name)===target);
-      const in2=side2.split("/").some(name=>pfsProfileNormalize(name)===target);
+      const in1=playerTeams.some(team=>pfsProfileNormalize(team)===pfsProfileNormalize(side1))||side1.split("/").some(name=>pfsProfileNormalize(name)===target);
+      const in2=playerTeams.some(team=>pfsProfileNormalize(team)===pfsProfileNormalize(side2))||side2.split("/").some(name=>pfsProfileNormalize(name)===target);
       if(!in1&&!in2)return;
       const ownTeam=in1?side1:side2;
       const opponent=in1?side2:side1;
