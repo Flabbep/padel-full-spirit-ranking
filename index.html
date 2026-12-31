@@ -1536,6 +1536,7 @@ function render() {
       td.dataset.label = ["Posición","Jugador","Categoría","Puntos","Variación"][i];
       td.textContent = v.text;
       if (i === 1) {
+        td.textContent = "";
         if (Number(p.id) === PFS_PROFILE_PLAYER_ID) {
           const trigger = document.createElement("button");
           trigger.type = "button";
