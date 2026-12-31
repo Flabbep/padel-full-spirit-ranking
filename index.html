@@ -1329,6 +1329,29 @@ function pfsProfilePartner(team){
   const names=String(team||"").split("/").map(x=>x.trim()).filter(Boolean);
   return names.find(name=>pfsProfileNormalize(name)!==pfsProfileNormalize(PFS_PROFILE_PLAYER_NAME))||"Compañero no identificado";
 }
+function pfsProfileMundialitoResult(match){
+  const fields=["set1a","set1b","set2a","set2b"];
+  if(!fields.every(key=>match[key]!==""&&match[key]!=null&&Number.isFinite(Number(match[key]))&&Number(match[key])>=0))return null;
+  const a1=Number(match.set1a),b1=Number(match.set1b),a2=Number(match.set2a),b2=Number(match.set2b);
+  const setComplete=(a,b)=>(a===5&&b<=4)||(b===5&&a<=4);
+  if(match.timeLimitReached){
+    const totalA=a1+a2,totalB=b1+b2;
+    if(totalA!==totalB)return totalA>totalB?1:2;
+    if(match.manualWinner===1||match.manualWinner==="1")return 1;
+    if(match.manualWinner===2||match.manualWinner==="2")return 2;
+    return 0;
+  }
+  if(!setComplete(a1,b1)||!setComplete(a2,b2))return null;
+  const set1=a1>b1?1:2,set2=a2>b2?1:2;
+  if(set1===set2)return set1;
+  if(match.tb1===""||match.tb1==null||match.tb2===""||match.tb2==null||!Number.isFinite(Number(match.tb1))||!Number.isFinite(Number(match.tb2))||Number(match.tb1)===Number(match.tb2))return null;
+  return Number(match.tb1)>Number(match.tb2)?1:2;
+}
+function pfsProfileMundialitoScore(match){
+  const base="Set 1 "+(match.set1a??"—")+"-"+(match.set1b??"—")+" · Set 2 "+(match.set2a??"—")+"-"+(match.set2b??"—");
+  const hasTb=match.tb1!==""&&match.tb1!=null&&match.tb2!==""&&match.tb2!=null;
+  return base+(hasTb?" · TB "+match.tb1+"-"+match.tb2:"")+(match.timeLimitReached?" · 40 min":"");
+}
 async function pfsLoadPlayerProfile(){
   if(pfsProfileCache)return pfsProfileCache;
   if(pfsProfileLoading)return pfsProfileLoading;
@@ -1349,6 +1372,7 @@ async function pfsLoadPlayerProfile(){
       if(!teamList.length||Number(data.categoryId)!==2)return null;
       const uniqueTeams=[...new Set(teamList)];
       const partnerNames=[...new Set(uniqueTeams.map(pfsProfilePartner))];
+      const isMundialito=String(data.format||"").toLowerCase().includes("mundialito");
       const matches=[];
       (Array.isArray(data.matches)?data.matches:[]).forEach(match=>{
         const side1=String(match.team1||"");
@@ -1356,14 +1380,27 @@ async function pfsLoadPlayerProfile(){
         const in1=side1.split("/").some(name=>pfsProfileNormalize(name)===target);
         const in2=side2.split("/").some(name=>pfsProfileNormalize(name)===target);
         if(!in1&&!in2)return;
-        const score1=Number(String(match.score1??"").trim());
-        const score2=Number(String(match.score2??"").trim());
-        if(!String(match.score1??"").trim()||!String(match.score2??"").trim()||!Number.isFinite(score1)||!Number.isFinite(score2))return;
-        const own=in1?score1:score2, other=in1?score2:score1;
-        const outcome=own>other?"Victoria":own<other?"Derrota":"Empate";
         const ownTeam=in1?side1:side2;
         const opponent=in1?side2:side1;
-        matches.push({round:match.round||"Partido",score:own+"–"+other,opponent,outcome,partner:pfsProfilePartner(ownTeam)});
+        let outcome=null,score="",counted=false;
+        if(isMundialito){
+          const winner=pfsProfileMundialitoResult(match);
+          score=pfsProfileMundialitoScore(match);
+          if(winner!==null){
+            outcome=winner===0?"Empate":((winner===1&&in1)||(winner===2&&in2)?"Victoria":"Derrota");
+            counted=true;
+          }
+        }else{
+          const hasScores=String(match.score1??"").trim()!==""&&String(match.score2??"").trim()!==""&&Number.isFinite(Number(match.score1))&&Number.isFinite(Number(match.score2));
+          if(hasScores){
+            const own=in1?Number(match.score1):Number(match.score2);
+            const other=in1?Number(match.score2):Number(match.score1);
+            outcome=own>other?"Victoria":own<other?"Derrota":"Empate";
+            score=own+"–"+other;
+            counted=true;
+          }else score="Marcador pendiente";
+        }
+        matches.push({round:match.round||"Partido",score,opponent,outcome:outcome||"Resultado incompleto",counted,partner:pfsProfilePartner(ownTeam)});
       });
       const date=data.championshipDate||row.published_at||row.name;
       return {
@@ -1381,17 +1418,18 @@ async function pfsLoadPlayerProfile(){
 function pfsRenderPlayerProfile(player,events){
   const totalEvents=events.length;
   const allMatches=events.flatMap(event=>event.matches.map(match=>({...match,event})));
-  const wins=allMatches.filter(match=>match.outcome==="Victoria").length;
-  const losses=allMatches.filter(match=>match.outcome==="Derrota").length;
-  const draws=allMatches.filter(match=>match.outcome==="Empate").length;
-  const total=allMatches.length;
+  const decidedMatches=allMatches.filter(match=>match.counted);
+  const wins=decidedMatches.filter(match=>match.outcome==="Victoria").length;
+  const losses=decidedMatches.filter(match=>match.outcome==="Derrota").length;
+  const draws=decidedMatches.filter(match=>match.outcome==="Empate").length;
+  const total=decidedMatches.length;
   const pct=total?wins/total*100:0;
   const partners=new Map();
   events.forEach(event=>{
     event.partners.forEach(name=>{
       if(!partners.has(name))partners.set(name,{name,events:new Set(),matches:[],wins:0});
       const entry=partners.get(name);entry.events.add(event.id);
-      event.matches.filter(match=>pfsProfileNormalize(match.partner)===pfsProfileNormalize(name)).forEach(match=>{
+      event.matches.filter(match=>match.counted&&pfsProfileNormalize(match.partner)===pfsProfileNormalize(name)).forEach(match=>{
         entry.matches.push(match);if(match.outcome==="Victoria")entry.wins++;
       });
     });
@@ -1404,7 +1442,7 @@ function pfsRenderPlayerProfile(player,events){
   events.forEach(event=>{
     if(!venueMap.has(event.venue))venueMap.set(event.venue,{name:event.venue,matches:[],wins:0});
     const entry=venueMap.get(event.venue);
-    event.matches.forEach(match=>{entry.matches.push(match);if(match.outcome==="Victoria")entry.wins++;});
+    event.matches.filter(match=>match.counted).forEach(match=>{entry.matches.push(match);if(match.outcome==="Victoria")entry.wins++;});
   });
   const venueRows=[...venueMap.values()].sort((a,b)=>b.matches.length-a.matches.length);
   const eventRows=events.map(event=>{
@@ -1422,7 +1460,7 @@ function pfsRenderPlayerProfile(player,events){
     const percent=venue.matches.length?venue.wins/venue.matches.length*100:0;
     return "<div style='margin:10px 0'><div style='display:flex;justify-content:space-between;gap:8px;margin-bottom:6px;font-size:11px'><strong>"+pfsProfileEscape(venue.name)+"</strong><span>"+(venue.matches.length?percent.toFixed(1).replace(".",",")+"% · "+venue.matches.length+" partidos":"Sin marcadores")+"</span></div><div class='player-profile-bar'><span style='width:"+percent+"%'></span></div></div>";
   }).join("");
-  const recentMatches=allMatches.slice().sort((a,b)=>String(b.event.date).localeCompare(String(a.event.date))).slice(0,5);
+  const recentMatches=allMatches.slice().sort((a,b)=>String(b.event.date).localeCompare(String(a.event.date))).slice(0,8);
   const matchRows=recentMatches.map(match=>"<tr><td>"+pfsProfileEscape(pfsProfileDate(match.event.date))+"</td><td>"+pfsProfileEscape(match.round)+"</td><td>"+pfsProfileEscape(match.opponent)+"</td><td>"+pfsProfileEscape(match.score)+"</td><td class='player-profile-result'>"+pfsProfileEscape(match.outcome)+"</td></tr>").join("");
   const content=document.getElementById("player-profile-content");
   content.innerHTML=
@@ -1441,7 +1479,7 @@ function pfsRenderPlayerProfile(player,events){
       "<section class='player-profile-panel'><h3>Palmarés y rendimiento por sede</h3><div style='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px'><div class='player-profile-stat'><small>Campeonatos</small><strong>"+titles+"</strong></div><div class='player-profile-stat'><small>Podios</small><strong>"+podiums+"</strong></div><div class='player-profile-stat'><small>Mejor puesto</small><strong>"+(best===99?"—":best+".º")+"</strong></div><div class='player-profile-stat'><small>Partidos</small><strong>"+total+"</strong></div></div>"+venueHtml+"</section>"+
     "</div>"+
     "<section class='player-profile-panel'><h3>Últimos partidos registrados</h3><div class='player-profile-table-wrap'><table class='player-profile-table'><thead><tr><th>Fecha</th><th>Ronda</th><th>Rival</th><th>Marcador</th><th>Resultado</th></tr></thead><tbody>"+(matchRows||"<tr><td colspan='5'>Todavía no hay partidos con marcadores registrados.</td></tr>")+"</tbody></table></div></section>"+
-    "<p class='player-profile-note'>Perfil piloto: las estadísticas se calculan desde campeonatos finalizados publicados. El historial de partidos sin marcadores se muestra como participación, pero no se cuenta en victorias, derrotas ni porcentajes.</p>";
+    "<p class='player-profile-note'>Perfil piloto: los Mundialitos se calculan por sets y tie-break según el formato. Los partidos con sets incompletos quedan visibles como resultado incompleto y no se suman a victorias, derrotas ni porcentajes. Los demás formatos se calculan con sus marcadores registrados.</p>";
 }
 async function pfsOpenPlayerProfile(player){
   if(Number(player.id)!==PFS_PROFILE_PLAYER_ID)return;
