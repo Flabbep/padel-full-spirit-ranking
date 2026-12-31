@@ -330,7 +330,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:#
 .player-profile-identity{position:relative;z-index:1;display:flex;align-items:center;gap:16px;min-width:0}.player-profile-avatar{width:76px;height:76px;flex:0 0 76px;display:grid;place-items:center;border:1px solid #747b84;border-radius:50%;background:linear-gradient(145deg,#e1e4e8,#aeb4bc);color:#737b85;box-shadow:inset 0 2px 8px #fff8,0 4px 14px #0004}.player-profile-avatar svg{width:48px;height:48px;display:block}.player-profile-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}.player-profile-admin-photo{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:0 0 14px;padding:12px;border:1px dashed #c9ced6;border-radius:11px;background:#f8f9fb}.player-profile-admin-photo label{font-size:12px;font-weight:700;color:#4d5663}.player-profile-admin-photo input{max-width:100%;font-size:12px}.player-profile-admin-photo button{border:0;border-radius:8px;padding:9px 12px;background:#1e232b;color:#fff;font-weight:700}.player-profile-admin-photo p{width:100%;margin:0;color:#707887;font-size:11px}.player-profile-title{position:relative;z-index:1;min-width:0}
 .player-profile-title h2{margin:0 0 7px;font-size:clamp(25px,4vw,38px);letter-spacing:-.8px}
 .player-profile-title p{margin:0;color:#e5b84e;font-weight:800;font-size:14px}
-.player-profile-brand{position:relative;z-index:1;color:#e5b84e;font-weight:900;font-size:27px;letter-spacing:2px;text-align:right;white-space:nowrap}
+.player-profile-brand{position:relative;z-index:1;display:flex;align-items:center;justify-content:flex-end;min-width:92px}.player-profile-brand img{display:block;width:112px;height:76px;max-width:100%;object-fit:contain;object-position:center;border-radius:8px}@media(max-width:520px){.player-profile-brand img{width:78px;height:58px}}
 .player-profile-close{position:absolute;top:10px;right:12px;z-index:2;width:36px;height:36px;border:1px solid #ffffff33;border-radius:50%;background:#ffffff12;color:#fff;font-size:23px;cursor:pointer}
 .player-profile-body{padding:18px 20px 20px}
 .player-profile-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
@@ -1308,12 +1308,12 @@ statusEl.style.cssText = "color:var(--muted);font-size:12px;margin:10px 0";
 document.querySelector(".tablebox").before(statusEl);
 
 
-/* Perfil público individual: piloto Cristian Cataldo */
-const PFS_PROFILE_PLAYER_ID = 14;
-const PFS_PROFILE_PLAYER_NAME = "Cristian Cataldo";
+/* Perfiles públicos individuales: cálculo reutilizable para cualquier jugador y partner. */
+const PFS_PROFILE_PILOT_NAME = "Cristian Cataldo";
 const PFS_PROFILE_PLACEMENTS = {"2026-12-08":7,"2026-12-15":4,"2026-12-20":2,"2026-12-22":2};
 let pfsProfileCache = null;
 let pfsProfileLoading = null;
+let pfsProfileCurrentPlayer = null;
 function pfsProfileEscape(value){
   return String(value==null?"":value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 }
@@ -1325,9 +1325,9 @@ function pfsProfileDate(value){
   const parts=String(value).slice(0,10).split("-");
   return parts.length===3?parts[2]+"/"+parts[1]+"/"+parts[0]:String(value);
 }
-function pfsProfilePartner(team){
+function pfsProfilePartner(team,playerName){
   const names=String(team||"").split("/").map(x=>x.trim()).filter(Boolean);
-  return names.find(name=>pfsProfileNormalize(name)!==pfsProfileNormalize(PFS_PROFILE_PLAYER_NAME))||"Compañero no identificado";
+  return names.find(name=>pfsProfileNormalize(name)!==pfsProfileNormalize(playerName))||"Compañero no identificado";
 }
 function pfsProfileMundialitoResult(match){
   const fields=["set1a","set1b","set2a","set2b"];
@@ -1368,84 +1368,99 @@ function pfsProfileMundialitoScore(match){
   const partialSecond=Number.isFinite(secondA)&&Number.isFinite(secondB)&&secondA!==secondB&&!((secondA===5&&secondB<=4)||(secondB===5&&secondA<=4));
   return base+(hasTb?" · TB "+match.tb1+"-"+match.tb2:"")+(match.timeLimitReached||partialSecond?" · Tiempo":"");
 }
-async function pfsLoadPlayerProfile(){
-  if(pfsProfileCache)return pfsProfileCache;
-  if(pfsProfileLoading)return pfsProfileLoading;
-  pfsProfileLoading=(async()=>{
-    const params=new URLSearchParams({select:"id,name,status,tournament_data,published_at",status:"eq.finished",order:"published_at.desc"});
-    const response=await fetch(SUPABASE_URL+"/rest/v1/pfs_championships?"+params.toString(),{
-      headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY},cache:"no-store"
-    });
-    if(!response.ok)throw new Error("No se pudo consultar el historial público ("+response.status+").");
-    const rows=await response.json();
-    const target=pfsProfileNormalize(PFS_PROFILE_PLAYER_NAME);
-    const events=rows.map(row=>{
-      const data=row.tournament_data||{};
-      const teams=Array.isArray(data.teams)?data.teams:[];
-      const playerTeams=teams.filter(team=>String(team).split("/").some(name=>pfsProfileNormalize(name)===target));
-      const matchTeams=(Array.isArray(data.matches)?data.matches:[]).flatMap(match=>[match.team1,match.team2]).filter(team=>team&&String(team).split("/").some(name=>pfsProfileNormalize(name)===target));
-      const teamList=playerTeams.length?playerTeams:matchTeams;
-      if(!teamList.length||Number(data.categoryId)!==2)return null;
-      const uniqueTeams=[...new Set(teamList)];
-      const partnerNames=[...new Set(uniqueTeams.map(pfsProfilePartner))];
+
+async function pfsLoadPlayerProfile(playerName){
+  if(!pfsProfileCache){
+    if(!pfsProfileLoading){
+      pfsProfileLoading=(async()=>{
+        const params=new URLSearchParams({select:"id,name,status,tournament_data,published_at",status:"eq.finished",order:"published_at.desc"});
+        const response=await fetch(SUPABASE_URL+"/rest/v1/pfs_championships?"+params.toString(),{
+          headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY},cache:"no-store"
+        });
+        if(!response.ok)throw new Error("No se pudo consultar el historial público ("+response.status+").");
+        pfsProfileCache=await response.json();
+        return pfsProfileCache;
+      })();
+    }
+    try{await pfsProfileLoading;}finally{pfsProfileLoading=null;}
+  }
+  const target=pfsProfileNormalize(playerName);
+  return (pfsProfileCache||[]).map(row=>{
+    const data=row.tournament_data||{};
+    const sourceMatches=Array.isArray(data.matches)?data.matches:[];
+    const resolved=sourceMatches.map(match=>({
+      ...match,
+      _team1:getMatchTeamName(match,1,data),
+      _team2:getMatchTeamName(match,2,data)
+    }));
+    const teamList=[...new Set([
+      ...(Array.isArray(data.teams)?data.teams:[]),
+      ...resolved.flatMap(match=>[match._team1,match._team2])
+    ].filter(team=>team&&team!=="Por definir"))];
+    const playerTeams=teamList.filter(team=>String(team).split("/").some(name=>pfsProfileNormalize(name)===target));
+    if(!playerTeams.length)return null;
+    const matches=[];
+    resolved.forEach(match=>{
+      const side1=String(match._team1||"");
+      const side2=String(match._team2||"");
+      const in1=side1.split("/").some(name=>pfsProfileNormalize(name)===target);
+      const in2=side2.split("/").some(name=>pfsProfileNormalize(name)===target);
+      if(!in1&&!in2)return;
+      const ownTeam=in1?side1:side2;
+      const opponent=in1?side2:side1;
       const isMundialito=String(data.format||"").toLowerCase().includes("mundialito");
-      const matches=[];
-      (Array.isArray(data.matches)?data.matches:[]).forEach(match=>{
-        const side1=String(match.team1||"");
-        const side2=String(match.team2||"");
-        const in1=side1.split("/").some(name=>pfsProfileNormalize(name)===target);
-        const in2=side2.split("/").some(name=>pfsProfileNormalize(name)===target);
-        if(!in1&&!in2)return;
-        const ownTeam=in1?side1:side2;
-        const opponent=in1?side2:side1;
-        let outcome=null,score="",counted=false;
-        if(isMundialito){
-          const winner=pfsProfileMundialitoResult(match);
-          score=pfsProfileMundialitoScore(match);
-          if(winner!==null){
-            outcome=winner===0?"Empate":((winner===1&&in1)||(winner===2&&in2)?"Victoria":"Derrota");
-            counted=true;
-          }
-        }else{
-          const hasScores=String(match.score1??"").trim()!==""&&String(match.score2??"").trim()!==""&&Number.isFinite(Number(match.score1))&&Number.isFinite(Number(match.score2));
-          if(hasScores){
-            const own=in1?Number(match.score1):Number(match.score2);
-            const other=in1?Number(match.score2):Number(match.score1);
-            outcome=own>other?"Victoria":own<other?"Derrota":"Empate";
-            score=own+"–"+other;
-            counted=true;
-          }else score="Marcador pendiente";
-        }
-        matches.push({round:match.round||"Partido",score,opponent,outcome:outcome||"Resultado incompleto",counted,partner:pfsProfilePartner(ownTeam)});
+      let outcome=null,score="";
+      if(isMundialito){
+        const winner=pfsProfileMundialitoResult(match);
+        score=pfsProfileMundialitoScore(match);
+        if(winner!==null)outcome=winner===0?"Empate":((winner===1&&in1)||(winner===2&&in2)?"Victoria":"Derrota");
+      }else{
+        const hasScores=String(match.score1??"").trim()!==""&&String(match.score2??"").trim()!==""&&Number.isFinite(Number(match.score1))&&Number.isFinite(Number(match.score2));
+        if(hasScores){
+          const own=in1?Number(match.score1):Number(match.score2);
+          const other=in1?Number(match.score2):Number(match.score1);
+          outcome=own>other?"Victoria":own<other?"Derrota":"Empate";
+          score=own+"–"+other;
+        }else score="Marcador pendiente";
+      }
+      matches.push({
+        round:match.round||"Partido",stage:match.stage||"",group:match.group||"",
+        score,opponent,outcome:outcome||"Resultado incompleto",
+        counted:outcome!==null,played:true,
+        partner:pfsProfilePartner(ownTeam,playerName)
       });
-      const date=data.championshipDate||row.published_at||row.name;
-      return {
-        id:row.id,name:data.publicationName||row.name||data.name||"Campeonato",
-        date,venue:data.venue||"Sede no registrada",format:data.format||row.format||"",
-        category:"4ta Categoría",partners:partnerNames,matches,
-        placement:PFS_PROFILE_PLACEMENTS[String(date).slice(0,10)]||null
-      };
-    }).filter(Boolean).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
-    pfsProfileCache=events;
-    return events;
-  })();
-  try{return await pfsProfileLoading;}finally{pfsProfileLoading=null;}
+    });
+    if(!matches.length)return null;
+    const date=data.championshipDate||row.published_at||row.name;
+    const pilot=pfsProfileNormalize(playerName)===pfsProfileNormalize(PFS_PROFILE_PILOT_NAME);
+    return {
+      id:row.id,name:data.publicationName||row.name||data.name||"Campeonato",
+      date,venue:data.venue||"Sede no registrada",format:data.format||row.format||"",
+      category:getChampionshipCategoryName(data)||"Categoría no registrada",
+      partners:[...new Set(playerTeams.map(team=>pfsProfilePartner(team,playerName)))],
+      matches,
+      placement:pilot?PFS_PROFILE_PLACEMENTS[String(date).slice(0,10)]||null:null
+    };
+  }).filter(Boolean).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
 }
 function pfsRenderPlayerProfile(player,events){
+  const playerName=player.name||"Jugador";
   const totalEvents=events.length;
-  const allMatches=events.flatMap(event=>event.matches.map(match=>({...match,event})));
-  const decidedMatches=allMatches.filter(match=>match.counted);
+  const allMatches=events.flatMap(event=>event.matches.map((match,index)=>({...match,event,matchIndex:index})));
+  const playedMatches=allMatches.filter(match=>match.played);
+  const decidedMatches=playedMatches.filter(match=>match.counted);
   const wins=decidedMatches.filter(match=>match.outcome==="Victoria").length;
   const losses=decidedMatches.filter(match=>match.outcome==="Derrota").length;
   const draws=decidedMatches.filter(match=>match.outcome==="Empate").length;
   const total=decidedMatches.length;
+  const playedTotal=playedMatches.length;
   const pct=total?wins/total*100:0;
   const partners=new Map();
   events.forEach(event=>{
     event.partners.forEach(name=>{
       if(!partners.has(name))partners.set(name,{name,events:new Set(),matches:[],wins:0});
       const entry=partners.get(name);entry.events.add(event.id);
-      event.matches.filter(match=>match.counted&&pfsProfileNormalize(match.partner)===pfsProfileNormalize(name)).forEach(match=>{
+      event.matches.filter(match=>pfsProfileNormalize(match.partner)===pfsProfileNormalize(name)).forEach(match=>{
         entry.matches.push({...match,event});if(match.outcome==="Victoria")entry.wins++;
       });
     });
@@ -1456,28 +1471,29 @@ function pfsRenderPlayerProfile(player,events){
   const best=events.reduce((value,event)=>event.placement?Math.min(value,event.placement):value,99);
   const venueMap=new Map();
   events.forEach(event=>{
-    if(!venueMap.has(event.venue))venueMap.set(event.venue,{name:event.venue,matches:[],wins:0});
+    if(!venueMap.has(event.venue))venueMap.set(event.venue,{name:event.venue,matches:[],wins:0,decided:0});
     const entry=venueMap.get(event.venue);
-    event.matches.filter(match=>match.counted).forEach(match=>{entry.matches.push(match);if(match.outcome==="Victoria")entry.wins++;});
+    event.matches.forEach(match=>{if(match.played)entry.matches.push(match);if(match.counted){entry.decided++;if(match.outcome==="Victoria")entry.wins++;}});
   });
   const venueRows=[...venueMap.values()].sort((a,b)=>b.matches.length-a.matches.length);
   const eventRows=events.map(event=>{
     const placement=event.placement?event.placement+".º lugar":"Posición no disponible";
     const partner=event.partners.join(", ")||"No identificado";
-    const matchCount=event.matches.filter(match=>match.counted).length;
-    return "<tr><td>"+pfsProfileEscape(pfsProfileDate(event.date))+"</td><td>"+pfsProfileEscape(event.venue)+"</td><td>"+pfsProfileEscape(event.category)+"</td><td>"+pfsProfileEscape(partner)+"</td><td class='player-profile-result'>"+pfsProfileEscape(placement)+"</td><td>"+(matchCount?matchCount+" con marcador":"Sin marcadores")+"</td></tr>";
+    const matchCount=event.matches.filter(match=>match.played).length;
+    return "<tr><td>"+pfsProfileEscape(pfsProfileDate(event.date))+"</td><td>"+pfsProfileEscape(event.venue)+"</td><td>"+pfsProfileEscape(event.category)+"</td><td>"+pfsProfileEscape(partner)+"</td><td class='player-profile-result'>"+pfsProfileEscape(placement)+"</td><td>"+matchCount+" partidos</td></tr>";
   }).join("");
   const bestPartner=partnerRows[0];
-  const partnerHtml=bestPartner?"<div class='player-profile-partner'><div><strong>★ "+pfsProfileEscape(bestPartner.name)+"</strong><small>Mejor partner · "+bestPartner.events.size+" de "+totalEvents+" campeonatos jugados juntos</small></div></div>":"<p class='player-profile-note'>Todavía no hay compañeros identificados en el historial.</p>";
-  const recentMatches=decidedMatches.slice().sort((a,b)=>String(b.event.date).localeCompare(String(a.event.date))).slice(0,5);
-  const recentMatchesHtml=recentMatches.length?"<div class='player-profile-table-wrap'><table class='player-profile-table'><thead><tr><th>Fecha</th><th>Sede</th><th>Rival</th><th>Marcador</th><th>Resultado</th></tr></thead><tbody>"+recentMatches.map(match=>"<tr><td>"+pfsProfileEscape(pfsProfileDate(match.event.date))+"</td><td>"+pfsProfileEscape(match.event.venue)+"</td><td>"+pfsProfileEscape(match.opponent)+"</td><td>"+pfsProfileEscape(match.score)+"</td><td class='player-profile-result'>"+pfsProfileEscape(match.outcome)+"</td></tr>").join("")+"</tbody></table></div>":"<p class='player-profile-note'>Aún no hay partidos registrados.</p>";
+  const partnerHtml=bestPartner?"<div class='player-profile-partner'><div><strong>★ "+pfsProfileEscape(bestPartner.name)+"</strong><small>Mejor partner · "+bestPartner.events.size+" de "+totalEvents+" campeonatos juntos · "+bestPartner.matches.length+" partidos</small></div></div>":"<p class='player-profile-note'>Todavía no hay compañeros identificados en el historial.</p>";
+  const recentMatches=playedMatches.slice().sort((a,b)=>String(b.event.date).localeCompare(String(a.event.date))||b.matchIndex-a.matchIndex).slice(0,5);
+  const recentMatchesHtml=recentMatches.length?"<div class='player-profile-table-wrap'><table class='player-profile-table'><thead><tr><th>Fecha</th><th>Sede</th><th>Instancia</th><th>Rival</th><th>Marcador</th><th>Resultado</th></tr></thead><tbody>"+recentMatches.map(match=>"<tr><td>"+pfsProfileEscape(pfsProfileDate(match.event.date))+"</td><td>"+pfsProfileEscape(match.event.venue)+"</td><td>"+pfsProfileEscape([match.stage,match.group,match.round].filter(Boolean).join(" · "))+"</td><td>"+pfsProfileEscape(match.opponent)+"</td><td>"+pfsProfileEscape(match.score)+"</td><td class='player-profile-result'>"+pfsProfileEscape(match.outcome)+"</td></tr>").join("")+"</tbody></table></div>":"<p class='player-profile-note'>Aún no hay partidos registrados.</p>";
   const venueHtml=venueRows.map(venue=>{
-    const percent=venue.matches.length?venue.wins/venue.matches.length*100:0;
-    return "<div style='margin:10px 0'><div style='display:flex;justify-content:space-between;gap:8px;margin-bottom:6px;font-size:11px'><strong>"+pfsProfileEscape(venue.name)+"</strong><span>"+(venue.matches.length?percent.toFixed(1).replace(".",",")+"% · "+venue.matches.length+" partidos":"Sin marcadores")+"</span></div><div class='player-profile-bar'><span style='width:"+percent+"%'></span></div></div>";
+    const percent=venue.decided?venue.wins/venue.decided*100:0;
+    return "<div style='margin:10px 0'><div style='display:flex;justify-content:space-between;gap:8px;margin-bottom:6px;font-size:11px'><strong>"+pfsProfileEscape(venue.name)+"</strong><span>"+(venue.decided?percent.toFixed(1).replace(".",",")+"% · "+venue.matches.length+" partidos":venue.matches.length+" partidos · sin resultados definidos")+"</span></div><div class='player-profile-bar'><span style='width:"+percent+"%'></span></div></div>";
   }).join("");
-  const trendEvents=events.slice().reverse().map(event=>{
+  const chronological=events.slice().reverse();
+  const trendEvents=chronological.map((event,index)=>{
     const matches=event.matches.filter(match=>match.counted),eventWins=matches.filter(match=>match.outcome==="Victoria").length;
-    return {date:event.date,label:"T"+(events.slice().reverse().findIndex(item=>item.id===event.id)+1),pct:matches.length?eventWins/matches.length*100:null,wins:eventWins,total:matches.length};
+    return {date:event.date,label:"T"+(index+1),pct:matches.length?eventWins/matches.length*100:null,wins:eventWins,total:matches.length};
   }).filter(item=>item.pct!==null);
   const trendSvg=trendEvents.length?(()=>{
     const w=640,h=210,left=38,right=18,top=18,bottom=36,plotW=w-left-right,plotH=h-top-bottom;
@@ -1487,17 +1503,24 @@ function pfsRenderPlayerProfile(player,events){
     const marks=trendEvents.map((item,i)=>"<circle cx='"+x(i)+"' cy='"+y(item.pct)+"' r='5' fill='#c3942e' stroke='#fff' stroke-width='2'><title>"+pfsProfileEscape(item.label)+": "+item.pct.toFixed(1)+"% ("+item.wins+"/"+item.total+")</title></circle><text x='"+x(i)+"' y='"+(h-12)+"' text-anchor='middle'>"+pfsProfileEscape(item.label.slice(0,5))+"</text><text x='"+x(i)+"' y='"+(y(item.pct)-11)+"' text-anchor='middle'>"+Math.round(item.pct)+"%</text>").join("");
     const grid=[0,25,50,75,100].map(v=>"<line x1='"+left+"' y1='"+y(v)+"' x2='"+(w-right)+"' y2='"+y(v)+"' stroke='#e8ebef' stroke-width='1'/><text x='28' y='"+(y(v)+3)+"' text-anchor='end'>"+v+"</text>").join("");
     return "<svg class='player-profile-trend' viewBox='0 0 "+w+" "+h+"' role='img' aria-label='Porcentaje de victorias por campeonato, en orden cronológico'>"+grid+"<polyline points='"+points+"' fill='none' stroke='#c3942e' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/>"+marks+"</svg>";
-  })():"<p class='player-profile-note'>Todavía no hay partidos definidos suficientes para mostrar la evolución.</p>";
+  })():"<p class='player-profile-note'>Todavía no hay partidos con resultado definido suficientes para mostrar la evolución.</p>";
   const content=document.getElementById("player-profile-content");
   const avatar=document.getElementById("player-profile-avatar");
-  if(avatar){const img=document.createElement("img");img.alt="Foto de Cristian Cataldo";img.src=galleryPublicUrl("profiles/cristian-cataldo");img.onerror=()=>img.remove();avatar.appendChild(img);}
-  const adminPhotoControl=adminMode&&adminAccessToken?"<div class='player-profile-admin-photo'><label for='pfs-profile-photo-file'>Foto de perfil (solo administrador)</label><input id='pfs-profile-photo-file' type='file' accept='image/jpeg,image/png,image/webp,image/avif'><button type='button' id='pfs-profile-photo-upload'>Subir foto</button><p id='pfs-profile-photo-status' role='status'>La foto se mostrará públicamente en el perfil de Cristian.</p></div>":"";
+  if(avatar){
+    avatar.replaceChildren();
+    if(Number(player.id)===14){
+      const img=document.createElement("img");img.alt="Foto de "+playerName;img.src=galleryPublicUrl("profiles/cristian-cataldo");img.onerror=()=>img.remove();avatar.appendChild(img);
+    }else{
+      avatar.innerHTML="<svg viewBox='0 0 64 64' aria-hidden='true'><circle cx='32' cy='22' r='12' fill='currentColor'/><path d='M10 57c1-13 10-20 22-20s21 7 22 20' fill='currentColor'/></svg>";
+    }
+  }
+  const adminPhotoControl=Number(player.id)===14&&adminMode&&adminAccessToken?"<div class='player-profile-admin-photo'><label for='pfs-profile-photo-file'>Foto de perfil (solo administrador)</label><input id='pfs-profile-photo-file' type='file' accept='image/jpeg,image/png,image/webp,image/avif'><button type='button' id='pfs-profile-photo-upload'>Subir foto</button><p id='pfs-profile-photo-status' role='status'>La foto se mostrará públicamente en el perfil de "+pfsProfileEscape(playerName)+".</p></div>":"";
   content.innerHTML=adminPhotoControl+
     "<div class='player-profile-grid'>"+
       "<div class='player-profile-stat'><small>Campeonatos jugados</small><strong>"+totalEvents+"</strong><em>Participaciones registradas</em></div>"+
-      "<div class='player-profile-stat'><small>Partidos ganados</small><strong>"+wins+"</strong><em>Con marcador registrado</em></div>"+
-      "<div class='player-profile-stat'><small>Partidos perdidos</small><strong>"+losses+"</strong><em>"+draws+" empates</em></div>"+
-      "<div class='player-profile-stat'><small>Porcentaje de victorias</small><strong>"+pct.toFixed(1).replace(".",",")+"%</strong><em>"+wins+" victorias de "+total+" partidos</em></div>"+
+      "<div class='player-profile-stat'><small>Partidos jugados</small><strong>"+playedTotal+"</strong><em>Incluye fases finales y cruces resueltos por referencia</em></div>"+
+      "<div class='player-profile-stat'><small>Partidos ganados</small><strong>"+wins+"</strong><em>"+losses+" derrotas · "+draws+" empates</em></div>"+
+      "<div class='player-profile-stat'><small>Porcentaje de victorias</small><strong>"+pct.toFixed(1).replace(".",",")+"%</strong><em>"+wins+" victorias de "+total+" resultados definidos</em></div>"+
     "</div>"+
     "<section class='player-profile-panel' style='margin-bottom:12px'><h3>Evolución del rendimiento</h3><p class='player-profile-note'>Porcentaje de victorias en cada campeonato, en orden cronológico.</p>"+trendSvg+"</section>"+
     "<div class='player-profile-panels'>"+
@@ -1506,11 +1529,9 @@ function pfsRenderPlayerProfile(player,events){
     "</div>"+
     "<section class='player-profile-panel' style='margin:12px 0'><h3>Últimos cinco partidos</h3>"+recentMatchesHtml+"</section>"+
     "<div class='player-profile-panels'>"+
-      "<section class='player-profile-panel'><h3>Últimos campeonatos</h3><div class='player-profile-table-wrap'><table class='player-profile-table'><thead><tr><th>Fecha</th><th>Sede</th><th>Categoría</th><th>Partner</th><th>Resultado final</th><th>Partidos</th></tr></thead><tbody>"+(eventRows||"<tr><td colspan='6'>Sin participaciones registradas.</td></tr>")+"</tbody></table></div></section>"+
-      "<section class='player-profile-panel'><h3>Palmarés y rendimiento por sede</h3><div style='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px'><div class='player-profile-stat'><small>Campeonatos</small><strong>"+titles+"</strong></div><div class='player-profile-stat'><small>Podios</small><strong>"+podiums+"</strong></div><div class='player-profile-stat'><small>Mejor puesto</small><strong>"+(best===99?"—":best+".º")+"</strong></div><div class='player-profile-stat'><small>Partidos</small><strong>"+total+"</strong></div></div>"+venueHtml+"</section>"+
-    "</div>"+
-
-    "";
+      "<section class='player-profile-panel'><h3>Últimos campeonatos</h3><div class='player-profile-table-wrap'><table class='player-profile-table'><thead><tr><th>Fecha</th><th>Sede</th><th>Categoría</th><th>Partner</th><th>Resultado final</th><th>Partidos jugados</th></tr></thead><tbody>"+(eventRows||"<tr><td colspan='6'>Sin participaciones registradas.</td></tr>")+"</tbody></table></div></section>"+
+      "<section class='player-profile-panel'><h3>Palmarés y rendimiento por sede</h3><div style='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px'><div class='player-profile-stat'><small>Campeonatos</small><strong>"+titles+"</strong></div><div class='player-profile-stat'><small>Podios</small><strong>"+podiums+"</strong></div><div class='player-profile-stat'><small>Mejor puesto</small><strong>"+(best===99?"—":best+".º")+"</strong></div><div class='player-profile-stat'><small>Partidos jugados</small><strong>"+playedTotal+"</strong></div></div>"+venueHtml+"</section>"+
+    "</div>";
 }
 async function pfsUploadPlayerProfilePhoto(){
   const input=document.getElementById("pfs-profile-photo-file"),status=document.getElementById("pfs-profile-photo-status"),button=document.getElementById("pfs-profile-photo-upload");
@@ -1532,14 +1553,14 @@ async function pfsUploadPlayerProfilePhoto(){
 }
 document.addEventListener("click",event=>{if(event.target&&event.target.id==="pfs-profile-photo-upload")pfsUploadPlayerProfilePhoto();});
 async function pfsOpenPlayerProfile(player){
-  if(Number(player.id)!==PFS_PROFILE_PLAYER_ID)return;
+  pfsProfileCurrentPlayer=player;
   const modal=document.getElementById("player-profile-modal");
   const content=document.getElementById("player-profile-content");
-  document.getElementById("player-profile-name").textContent=PFS_PROFILE_PLAYER_NAME;
-  document.getElementById("player-profile-category").textContent="Jugador de "+(player.cat==="Cuarta"?"4ta Categoría":player.cat||"4ta Categoría")+" · Ranking #"+(player.position||"—");
+  document.getElementById("player-profile-name").textContent=player.name||"Jugador";
+  document.getElementById("player-profile-category").textContent="Jugador de "+(player.cat==="Cuarta"?"4ta Categoría":player.cat==="Quinta"?"5ta Categoría":player.cat||"Categoría")+" · Ranking #"+(player.position||"—");
   modal.classList.add("open");modal.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";
-  content.innerHTML="<div class='player-profile-loading'>Cargando historial deportivo de Cristian Cataldo…</div>";
-  try{const events=await pfsLoadPlayerProfile();pfsRenderPlayerProfile(player,events);}
+  content.innerHTML="<div class='player-profile-loading'>Cargando historial deportivo de "+pfsProfileEscape(player.name)+"…</div>";
+  try{const events=await pfsLoadPlayerProfile(player.name);pfsRenderPlayerProfile(player,events);}
   catch(error){content.innerHTML="<div class='player-profile-loading'>No se pudo cargar el perfil: "+pfsProfileEscape(error.message||error)+"</div>";}
 }
 function pfsClosePlayerProfile(){
@@ -1625,24 +1646,16 @@ function render() {
       td.textContent = v.text;
       if (i === 1) {
         td.textContent = "";
-        if (Number(p.id) === PFS_PROFILE_PLAYER_ID) {
-          const trigger = document.createElement("button");
-          trigger.type = "button";
-          trigger.className = "player-profile-trigger";
-          trigger.textContent = p.name + " · " + p.tournaments + " torneos";
-          trigger.addEventListener("click", () => pfsOpenPlayerProfile(p));
-          td.appendChild(trigger);
-          const sub = document.createElement("span");
-          sub.className = "sub";
-          sub.textContent = "Ver estadísticas públicas";
-          td.appendChild(sub);
-        } else {
-          td.textContent = v.text;
-          const sub = document.createElement("span");
-          sub.className = "sub";
-          sub.textContent = "Ranking individual";
-          td.appendChild(sub);
-        }
+        const trigger = document.createElement("button");
+        trigger.type = "button";
+        trigger.className = "player-profile-trigger";
+        trigger.textContent = p.name + " · " + p.tournaments + " torneos";
+        trigger.addEventListener("click", () => pfsOpenPlayerProfile(p));
+        td.appendChild(trigger);
+        const sub = document.createElement("span");
+        sub.className = "sub";
+        sub.textContent = "Ver estadísticas públicas";
+        td.appendChild(sub);
       } else {
         td.textContent = v.text;
       }
@@ -3038,7 +3051,7 @@ pfsInitialAnalyticsTimer=setTimeout(()=>{pfsInitialAnalyticsTimer=null;pfsTrackC
   <div class="player-profile-shell">
     <div class="player-profile-head">
       <div class="player-profile-identity"><div class="player-profile-avatar" id="player-profile-avatar" role="img" aria-label="Foto de Cristian Cataldo"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="22" r="12" fill="currentColor"/><path d="M10 57c1-13 10-20 22-20s21 7 22 20" fill="currentColor"/></svg></div><div class="player-profile-title"><h2 id="player-profile-name">Cristian Cataldo</h2><p id="player-profile-category">Jugador de 4ta Categoría</p></div></div>
-      <div class="player-profile-brand">FS PADEL</div>
+      <div class="player-profile-brand"><img src="assets/aquiles-fs-padel.jpg?v=20261219" alt="Aquiles, mascota oficial de FS Padel"></div>
       <button type="button" class="player-profile-close" data-close-player-profile aria-label="Cerrar perfil">×</button>
     </div>
     <div id="player-profile-content" class="player-profile-body"><div class="player-profile-loading">Abre el perfil desde el ranking para consultar sus estadísticas.</div></div>
