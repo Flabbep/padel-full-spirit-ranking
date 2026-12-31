@@ -1464,7 +1464,7 @@ async function pfsLoadPlayerProfile(player){
         if(data.format==="Cuadrangular Mundialito")finalPlacements=deriveMundialitoPlacements(data);
         else if(data.format==="Mundialito Octagonal")finalPlacements=deriveMundialitoOctagonalPlacements(data);
         else if(data.format==="Hexagonal"||data.format==="Mundialito Hexagonal")finalPlacements=deriveHexagonalPlacements(data);
-        else if(data.format==="Octagonal")finalPlacements=deriveOctagonalPlacements(data);
+        else if(data.format==="Octagonal"){finalPlacements=pfsProfileLegacyOctagonalPlacements(data);if(!finalPlacements.length)finalPlacements=deriveOctagonalPlacements(data);}
         else if(data.format==="Americano (12d)")finalPlacements=deriveAmericano12Placements(data);
         else if(data.format==="Sistema Suizo")finalPlacements=deriveSwissPlacements(data);
       }catch(error){console.warn("No se pudo reconstruir la posición final de "+(row.name||row.id)+":",error);}
@@ -2013,6 +2013,24 @@ function deriveSwissPlacements(t){
   if([...opponents.values()].some(set=>set.size!==4))throw new Error("Hay duplas con rivales repetidos. Revisa los 16 cruces antes de finalizar.");
   return standings.map((item,index)=>({team:item.name,placement:index+1}));
 }
+function pfsProfileLegacyOctagonalPlacements(t){
+  const matches=Array.isArray(t.matches)?t.matches:[];
+  const teams=Array.isArray(t.teams)?t.teams:[];
+  if(t.format!=="Octagonal"||teams.length!==8||matches.length!==20)return [];
+  const definitions=[["Final Oro",1],["3º/4º lugar",3],["Puesto 3",5],["Puesto 4",7]];
+  const placements=[];
+  for(const [round,firstPlace] of definitions){
+    const found=matches.filter(match=>match.stage==="Definición de puestos"&&match.round===round);
+    if(found.length!==1)return [];
+    const match=found[0],one=getMatchTeamName(match,1,t),two=getMatchTeamName(match,2,t);
+    const a=Number(match.score1),b=Number(match.score2);
+    if(!one||!two||one===two||!teams.includes(one)||!teams.includes(two)||!Number.isFinite(a)||!Number.isFinite(b)||a===b)return [];
+    placements.push({team:a>b?one:two,placement:firstPlace},{team:a>b?two:one,placement:firstPlace+1});
+  }
+  if(placements.length!==8||new Set(placements.map(item=>item.team)).size!==8||new Set(placements.map(item=>item.placement)).size!==8)return [];
+  return placements;
+}
+
 function deriveOctagonalPlacements(t){
   const matches=Array.isArray(t.matches)?t.matches:[];
   const teams=Array.isArray(t.teams)?t.teams:[];
@@ -2240,7 +2258,7 @@ async function finalizeChampionshipWithoutRanking(row,nameInput,button){
     if(t.format==="Cuadrangular Mundialito")finalPlacements=deriveMundialitoPlacements(t);
     else if(t.format==="Mundialito Octagonal")finalPlacements=deriveMundialitoOctagonalPlacements(t);
     else if(t.format==="Hexagonal"||t.format==="Mundialito Hexagonal")finalPlacements=deriveHexagonalPlacements(t);
-    else if(t.format==="Octagonal")finalPlacements=deriveOctagonalPlacements(t);
+    else if(t.format==="Octagonal"){finalPlacements=pfsProfileLegacyOctagonalPlacements(t);if(!finalPlacements.length)finalPlacements=deriveOctagonalPlacements(t);}
     else if(t.format==="Americano (12d)")finalPlacements=deriveAmericano12Placements(t);
     else if(t.format==="Sistema Suizo")finalPlacements=deriveSwissPlacements(t);
     if(finalPlacements.length)t.finalPlacements=finalPlacements.map(item=>({team:item.team,placement:Number(item.placement)}));
