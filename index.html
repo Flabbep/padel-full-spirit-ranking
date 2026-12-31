@@ -362,7 +362,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:#
 <p>La escala de puntuación se expresa sobre 100 puntos y varía según la modalidad y la posición final del campeonato.</p>
 <div class="scoring-table-wrap"><table><thead><tr><th>Modalidad</th><th>1.º lugar</th><th>2.º lugar</th><th>3.º lugar</th><th>Otras posiciones</th></tr></thead><tbody>
 <tr><td>Cuadrangular (4 duplas)</td><td>100 puntos</td><td>70 puntos</td><td>50 puntos</td><td>4.º: 0 puntos</td></tr>
-<tr><td>Hexagonal / Mundialito Hexagonal (6 duplas)</td><td>100 puntos</td><td>70 puntos</td><td>50 puntos</td><td>4.º: 20 puntos; 5.º y 6.º: 0</td></tr>
+<tr><td>Hexagonal / Mundialito Hexagonal (6 duplas)</td><td>100 puntos</td><td>70 puntos</td><td>50 puntos</td><td>4.º, 5.º y 6.º: 0 puntos</td></tr>
 <tr><td>Octagonal / Mundialito Octagonal (8 duplas)</td><td>100 puntos</td><td>70 puntos</td><td>50 puntos</td><td>4.º al 6.º: 20 puntos; 7.º y 8.º: 0</td></tr>
 <tr><td>Americano (8 duplas)</td><td>100 puntos</td><td>70 puntos</td><td>50 puntos</td><td>4.º al 6.º: 20 puntos; 7.º y 8.º: 0</td></tr>
 <tr><td>Americano (12 duplas)</td><td>100 puntos</td><td>70 puntos</td><td>50 puntos</td><td>4.º al 8.º: 20 puntos; 9.º al 12.º: 0</td></tr>
@@ -1578,7 +1578,7 @@ async function savePublishedChampionship(row){
 function pfsRankingPointsForPlacement(format,placement){
   const place=Number(placement);
   if(format==="Cuadrangular Mundialito")return place===1?100:place===2?70:place===3?50:0;
-  if(format==="Hexagonal"||format==="Mundialito Hexagonal")return place===1?100:place===2?70:place===3?50:place===4?20:0;
+  if(format==="Hexagonal"||format==="Mundialito Hexagonal")return place===1?100:place===2?70:place===3?50:0;
   if(format==="Octagonal"||format==="Americano (8d)"||format==="Mundialito Octagonal")return place===1?100:place===2?70:place===3?50:place>=4&&place<=6?20:0;
   if(format==="Americano (12d)")return place===1?100:place===2?70:place===3?50:place>=4&&place<=8?20:0;
   if(format==="Americano (16d)")return place===1?100:place===2?70:place===3?50:place>=4&&place<=11?20:0;
