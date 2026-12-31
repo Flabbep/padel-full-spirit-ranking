@@ -317,6 +317,60 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:#
   #pfs-admin-championship-list .pfs-admin-match .meta{width:100%;text-align:center;white-space:normal;overflow-wrap:anywhere}
 }
 
+
+/* Perfil estadístico público — piloto Cristian Cataldo */
+.player-profile-trigger{display:inline-flex;align-items:center;gap:6px;padding:0;border:0;background:transparent;color:var(--text);font:inherit;font-weight:750;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:#b88a35;text-underline-offset:3px}
+.player-profile-trigger:hover{color:var(--gold2)}
+.player-profile-trigger:focus-visible{outline:2px solid var(--gold2);outline-offset:3px;border-radius:4px}
+.player-profile-modal{position:fixed;inset:0;z-index:1500;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.78);backdrop-filter:blur(7px)}
+.player-profile-modal.open{display:flex}
+.player-profile-shell{position:relative;width:min(1050px,100%);max-height:min(92dvh,900px);overflow:auto;border:1px solid #6b572f;border-radius:20px;background:#f5f6f8;color:#17191d;box-shadow:0 28px 90px #000b}
+.player-profile-head{position:relative;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:25px 30px;background:linear-gradient(115deg,#0d0f11 0%,#1b1c1d 58%,#332818 100%);color:#fff;overflow:hidden}
+.player-profile-head:after{content:"";position:absolute;top:-65px;right:25%;width:90px;height:240px;transform:rotate(38deg);background:linear-gradient(90deg,transparent,#d6a32933,transparent);pointer-events:none}
+.player-profile-title{position:relative;z-index:1}
+.player-profile-title h2{margin:0 0 7px;font-size:clamp(25px,4vw,38px);letter-spacing:-.8px}
+.player-profile-title p{margin:0;color:#e5b84e;font-weight:800;font-size:14px}
+.player-profile-brand{position:relative;z-index:1;color:#e5b84e;font-weight:900;font-size:27px;letter-spacing:2px;text-align:right;white-space:nowrap}
+.player-profile-close{position:absolute;top:10px;right:12px;z-index:2;width:36px;height:36px;border:1px solid #ffffff33;border-radius:50%;background:#ffffff12;color:#fff;font-size:23px;cursor:pointer}
+.player-profile-body{padding:18px 20px 20px}
+.player-profile-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.player-profile-stat{padding:15px 13px;border:1px solid #dfe2e8;border-radius:13px;background:#fff;box-shadow:0 3px 12px #1b24300a}
+.player-profile-stat small{display:block;color:#687080;font-size:10px;text-transform:uppercase;letter-spacing:.7px;font-weight:750}
+.player-profile-stat strong{display:block;margin-top:5px;font-size:clamp(22px,3vw,30px);line-height:1.1;font-variant-numeric:tabular-nums}
+.player-profile-stat em{display:block;margin-top:4px;color:#7b8290;font-size:10px;font-style:normal}
+.player-profile-panels{display:grid;grid-template-columns:1.15fr .85fr;gap:12px;margin-bottom:12px}
+.player-profile-panel{min-width:0;padding:15px;border:1px solid #dfe2e8;border-radius:13px;background:#fff}
+.player-profile-panel h3{margin:0 0 13px;font-size:15px;color:#20242b}
+.player-profile-bar{height:10px;border-radius:99px;background:#e8eaf0;overflow:hidden}
+.player-profile-bar span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#b88927,#e4b63e)}
+.player-profile-legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;color:#5d6572;font-size:11px}
+.player-profile-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.player-profile-partner{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid #edf0f3}
+.player-profile-partner:first-of-type{border-top:0;padding-top:0}
+.player-profile-partner strong{display:block;font-size:13px}
+.player-profile-partner small{display:block;margin-top:3px;color:#707887;font-size:11px}
+.player-profile-partner b{color:#a87916;font-size:15px;white-space:nowrap}
+.player-profile-table-wrap{overflow-x:auto}
+.player-profile-table{width:100%;min-width:620px;border-collapse:collapse;font-size:11px}
+.player-profile-table th{padding:8px 7px;background:#f0f2f5;color:#626b79;text-align:left;font-size:9px;text-transform:uppercase;letter-spacing:.5px}
+.player-profile-table td{padding:9px 7px;border-top:1px solid #edf0f3;color:#2a3039}
+.player-profile-result{font-weight:800;color:#9c741f!important}
+.player-profile-note{margin:12px 0 0;color:#737b88;font-size:10px;line-height:1.45}
+.player-profile-footer{padding:12px 18px;background:#f8edcf;color:#513e16;font-size:12px;font-weight:700}
+.player-profile-loading{padding:35px;text-align:center;color:#6d7480}
+@media(max-width:700px){
+ .player-profile-modal{padding:7px;align-items:flex-start}
+ .player-profile-shell{max-height:calc(100dvh - 14px);border-radius:14px}
+ .player-profile-head{padding:22px 17px 19px}
+ .player-profile-brand{font-size:17px;padding-right:20px}
+ .player-profile-body{padding:12px}
+ .player-profile-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .player-profile-stat{padding:11px}
+ .player-profile-panels{grid-template-columns:1fr;gap:8px}
+ .player-profile-panel{padding:12px}
+ .player-profile-footer{font-size:10px}
+}
+
 </style>
 </head>
 <body>
@@ -1253,6 +1307,164 @@ statusEl.id = "dataStatus";
 statusEl.style.cssText = "color:var(--muted);font-size:12px;margin:10px 0";
 document.querySelector(".tablebox").before(statusEl);
 
+
+/* Perfil público individual: piloto Cristian Cataldo */
+const PFS_PROFILE_PLAYER_ID = 14;
+const PFS_PROFILE_PLAYER_NAME = "Cristian Cataldo";
+const PFS_PROFILE_PLACEMENTS = {"2026-12-08":7,"2026-12-15":4,"2026-12-20":2,"2026-12-22":2};
+let pfsProfileCache = null;
+let pfsProfileLoading = null;
+function pfsProfileEscape(value){
+  return String(value==null?"":value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+}
+function pfsProfileNormalize(value){
+  return String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toLowerCase();
+}
+function pfsProfileDate(value){
+  if(!value)return "Fecha no registrada";
+  const parts=String(value).slice(0,10).split("-");
+  return parts.length===3?parts[2]+"/"+parts[1]+"/"+parts[0]:String(value);
+}
+function pfsProfilePartner(team){
+  const names=String(team||"").split("/").map(x=>x.trim()).filter(Boolean);
+  return names.find(name=>pfsProfileNormalize(name)!==pfsProfileNormalize(PFS_PROFILE_PLAYER_NAME))||"Compañero no identificado";
+}
+async function pfsLoadPlayerProfile(){
+  if(pfsProfileCache)return pfsProfileCache;
+  if(pfsProfileLoading)return pfsProfileLoading;
+  pfsProfileLoading=(async()=>{
+    const params=new URLSearchParams({select:"id,name,status,tournament_data,published_at",status:"eq.finished",order:"published_at.desc"});
+    const response=await fetch(SUPABASE_URL+"/rest/v1/pfs_championships?"+params.toString(),{
+      headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY},cache:"no-store"
+    });
+    if(!response.ok)throw new Error("No se pudo consultar el historial público ("+response.status+").");
+    const rows=await response.json();
+    const target=pfsProfileNormalize(PFS_PROFILE_PLAYER_NAME);
+    const events=rows.map(row=>{
+      const data=row.tournament_data||{};
+      const teams=Array.isArray(data.teams)?data.teams:[];
+      const playerTeams=teams.filter(team=>String(team).split("/").some(name=>pfsProfileNormalize(name)===target));
+      const matchTeams=(Array.isArray(data.matches)?data.matches:[]).flatMap(match=>[match.team1,match.team2]).filter(team=>team&&String(team).split("/").some(name=>pfsProfileNormalize(name)===target));
+      const teamList=playerTeams.length?playerTeams:matchTeams;
+      if(!teamList.length||Number(data.categoryId)!==2)return null;
+      const uniqueTeams=[...new Set(teamList)];
+      const partnerNames=[...new Set(uniqueTeams.map(pfsProfilePartner))];
+      const matches=[];
+      (Array.isArray(data.matches)?data.matches:[]).forEach(match=>{
+        const side1=String(match.team1||"");
+        const side2=String(match.team2||"");
+        const in1=side1.split("/").some(name=>pfsProfileNormalize(name)===target);
+        const in2=side2.split("/").some(name=>pfsProfileNormalize(name)===target);
+        if(!in1&&!in2)return;
+        const score1=Number(String(match.score1??"").trim());
+        const score2=Number(String(match.score2??"").trim());
+        if(!String(match.score1??"").trim()||!String(match.score2??"").trim()||!Number.isFinite(score1)||!Number.isFinite(score2))return;
+        const own=in1?score1:score2, other=in1?score2:score1;
+        const outcome=own>other?"Victoria":own<other?"Derrota":"Empate";
+        const ownTeam=in1?side1:side2;
+        const opponent=in1?side2:side1;
+        matches.push({round:match.round||"Partido",score:own+"–"+other,opponent,outcome,partner:pfsProfilePartner(ownTeam)});
+      });
+      const date=data.championshipDate||row.published_at||row.name;
+      return {
+        id:row.id,name:data.publicationName||row.name||data.name||"Campeonato",
+        date,venue:data.venue||"Sede no registrada",format:data.format||row.format||"",
+        category:"4ta Categoría",partners:partnerNames,matches,
+        placement:PFS_PROFILE_PLACEMENTS[String(date).slice(0,10)]||null
+      };
+    }).filter(Boolean).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+    pfsProfileCache=events;
+    return events;
+  })();
+  try{return await pfsProfileLoading;}finally{pfsProfileLoading=null;}
+}
+function pfsRenderPlayerProfile(player,events){
+  const totalEvents=events.length;
+  const allMatches=events.flatMap(event=>event.matches.map(match=>({...match,event})));
+  const wins=allMatches.filter(match=>match.outcome==="Victoria").length;
+  const losses=allMatches.filter(match=>match.outcome==="Derrota").length;
+  const draws=allMatches.filter(match=>match.outcome==="Empate").length;
+  const total=allMatches.length;
+  const pct=total?wins/total*100:0;
+  const partners=new Map();
+  events.forEach(event=>{
+    event.partners.forEach(name=>{
+      if(!partners.has(name))partners.set(name,{name,events:new Set(),matches:[],wins:0});
+      const entry=partners.get(name);entry.events.add(event.id);
+      event.matches.filter(match=>pfsProfileNormalize(match.partner)===pfsProfileNormalize(name)).forEach(match=>{
+        entry.matches.push(match);if(match.outcome==="Victoria")entry.wins++;
+      });
+    });
+  });
+  const partnerRows=[...partners.values()].sort((a,b)=>b.events.size-a.events.size||b.matches.length-a.matches.length);
+  const titles=events.filter(event=>event.placement===1).length;
+  const podiums=events.filter(event=>event.placement&&event.placement<=3).length;
+  const best=events.reduce((value,event)=>event.placement?Math.min(value,event.placement):value,99);
+  const venueMap=new Map();
+  events.forEach(event=>{
+    if(!venueMap.has(event.venue))venueMap.set(event.venue,{name:event.venue,matches:[],wins:0});
+    const entry=venueMap.get(event.venue);
+    event.matches.forEach(match=>{entry.matches.push(match);if(match.outcome==="Victoria")entry.wins++;});
+  });
+  const venueRows=[...venueMap.values()].sort((a,b)=>b.matches.length-a.matches.length);
+  const eventRows=events.map(event=>{
+    const placement=event.placement?event.placement+".º lugar":"Posición no disponible";
+    const partner=event.partners.join(", ")||"No identificado";
+    const matchCount=event.matches.length;
+    return "<tr><td>"+pfsProfileEscape(pfsProfileDate(event.date))+"</td><td>"+pfsProfileEscape(event.venue)+"</td><td>"+pfsProfileEscape(event.category)+"</td><td>"+pfsProfileEscape(partner)+"</td><td class='player-profile-result'>"+pfsProfileEscape(placement)+"</td><td>"+(matchCount?matchCount+" con marcador":"Sin marcadores")+"</td></tr>";
+  }).join("");
+  const partnerHtml=partnerRows.length?partnerRows.map((partner,index)=>{
+    const share=totalEvents?partner.events.size/totalEvents*100:0;
+    const win=partner.matches.length?partner.wins/partner.matches.length*100:0;
+    return "<div class='player-profile-partner'><div><strong>"+(index===0?"★ ":"")+pfsProfileEscape(partner.name)+"</strong><small>"+partner.events.size+" de "+totalEvents+" campeonatos juntos · "+partner.matches.length+" partidos con marcador · "+win.toFixed(1).replace(".",",")+"% victorias</small></div><b>"+share.toFixed(0)+"%</b></div>";
+  }).join(""):"<p class='player-profile-note'>Todavía no hay compañeros identificados en el historial.</p>";
+  const venueHtml=venueRows.map(venue=>{
+    const percent=venue.matches.length?venue.wins/venue.matches.length*100:0;
+    return "<div style='margin:10px 0'><div style='display:flex;justify-content:space-between;gap:8px;margin-bottom:6px;font-size:11px'><strong>"+pfsProfileEscape(venue.name)+"</strong><span>"+(venue.matches.length?percent.toFixed(1).replace(".",",")+"% · "+venue.matches.length+" partidos":"Sin marcadores")+"</span></div><div class='player-profile-bar'><span style='width:"+percent+"%'></span></div></div>";
+  }).join("");
+  const recentMatches=allMatches.slice().sort((a,b)=>String(b.event.date).localeCompare(String(a.event.date))).slice(0,5);
+  const matchRows=recentMatches.map(match=>"<tr><td>"+pfsProfileEscape(pfsProfileDate(match.event.date))+"</td><td>"+pfsProfileEscape(match.round)+"</td><td>"+pfsProfileEscape(match.opponent)+"</td><td>"+pfsProfileEscape(match.score)+"</td><td class='player-profile-result'>"+pfsProfileEscape(match.outcome)+"</td></tr>").join("");
+  const content=document.getElementById("player-profile-content");
+  content.innerHTML=
+    "<div class='player-profile-grid'>"+
+      "<div class='player-profile-stat'><small>Campeonatos jugados</small><strong>"+totalEvents+"</strong><em>Participaciones registradas</em></div>"+
+      "<div class='player-profile-stat'><small>Partidos ganados</small><strong>"+wins+"</strong><em>Con marcador registrado</em></div>"+
+      "<div class='player-profile-stat'><small>Partidos perdidos</small><strong>"+losses+"</strong><em>"+draws+" empates</em></div>"+
+      "<div class='player-profile-stat'><small>Porcentaje de victorias</small><strong>"+pct.toFixed(1).replace(".",",")+"%</strong><em>"+wins+" victorias de "+total+" partidos</em></div>"+
+    "</div>"+
+    "<div class='player-profile-panels'>"+
+      "<section class='player-profile-panel'><h3>Balance de partidos</h3><div style='display:flex;align-items:center;gap:16px'><div style='width:112px;height:112px;flex:0 0 112px;border-radius:50%;background:conic-gradient(#22a36a 0 "+(total?wins/total*100:0)+"%,#df5252 "+(total?wins/total*100:0)+"% "+(total?(wins+losses)/total*100:0)+"%,#d9a52e "+(total?(wins+losses)/total*100:0)+"% 100%);display:grid;place-items:center'><div style='width:76px;height:76px;border-radius:50%;background:#fff;display:grid;place-items:center;font-weight:900;font-size:17px'>"+pct.toFixed(0)+"%</div></div><div class='player-profile-legend' style='display:grid;gap:7px'><span><i class='player-profile-dot' style='background:#22a36a'></i>Victorias: "+wins+"</span><span><i class='player-profile-dot' style='background:#df5252'></i>Derrotas: "+losses+"</span><span><i class='player-profile-dot' style='background:#d9a52e'></i>Empates: "+draws+"</span></div></div><p class='player-profile-note'>El porcentaje considera solo partidos con ambos marcadores registrados. Los encuentros sin marcador no alteran el cálculo.</p></section>"+
+      "<section class='player-profile-panel'><h3>Compañeros de juego</h3>"+partnerHtml+"</section>"+
+    "</div>"+
+    "<div class='player-profile-panels'>"+
+      "<section class='player-profile-panel'><h3>Últimos campeonatos</h3><div class='player-profile-table-wrap'><table class='player-profile-table'><thead><tr><th>Fecha</th><th>Sede</th><th>Categoría</th><th>Partner</th><th>Resultado final</th><th>Partidos</th></tr></thead><tbody>"+(eventRows||"<tr><td colspan='6'>Sin participaciones registradas.</td></tr>")+"</tbody></table></div></section>"+
+      "<section class='player-profile-panel'><h3>Palmarés y rendimiento por sede</h3><div style='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px'><div class='player-profile-stat'><small>Campeonatos</small><strong>"+titles+"</strong></div><div class='player-profile-stat'><small>Podios</small><strong>"+podiums+"</strong></div><div class='player-profile-stat'><small>Mejor puesto</small><strong>"+(best===99?"—":best+".º")+"</strong></div><div class='player-profile-stat'><small>Partidos</small><strong>"+total+"</strong></div></div>"+venueHtml+"</section>"+
+    "</div>"+
+    "<section class='player-profile-panel'><h3>Últimos partidos registrados</h3><div class='player-profile-table-wrap'><table class='player-profile-table'><thead><tr><th>Fecha</th><th>Ronda</th><th>Rival</th><th>Marcador</th><th>Resultado</th></tr></thead><tbody>"+(matchRows||"<tr><td colspan='5'>Todavía no hay partidos con marcadores registrados.</td></tr>")+"</tbody></table></div></section>"+
+    "<p class='player-profile-note'>Perfil piloto: las estadísticas se calculan desde campeonatos finalizados publicados. El historial de partidos sin marcadores se muestra como participación, pero no se cuenta en victorias, derrotas ni porcentajes.</p>";
+}
+async function pfsOpenPlayerProfile(player){
+  if(Number(player.id)!==PFS_PROFILE_PLAYER_ID)return;
+  const modal=document.getElementById("player-profile-modal");
+  const content=document.getElementById("player-profile-content");
+  document.getElementById("player-profile-name").textContent=PFS_PROFILE_PLAYER_NAME;
+  document.getElementById("player-profile-category").textContent="Jugador de "+(player.cat||"4ta Categoría")+" · Ranking #"+(player.position||"—");
+  modal.classList.add("open");modal.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";
+  content.innerHTML="<div class='player-profile-loading'>Cargando historial deportivo de Cristian Cataldo…</div>";
+  try{const events=await pfsLoadPlayerProfile();pfsRenderPlayerProfile(player,events);}
+  catch(error){content.innerHTML="<div class='player-profile-loading'>No se pudo cargar el perfil: "+pfsProfileEscape(error.message||error)+"</div>";}
+}
+function pfsClosePlayerProfile(){
+  const modal=document.getElementById("player-profile-modal");
+  if(!modal)return;
+  modal.classList.remove("open");modal.setAttribute("aria-hidden","true");document.body.style.overflow="";
+}
+document.addEventListener("click",event=>{
+  if(event.target.closest("[data-close-player-profile]"))pfsClosePlayerProfile();
+  if(event.target.id==="player-profile-modal")pfsClosePlayerProfile();
+});
+document.addEventListener("keydown",event=>{if(event.key==="Escape")pfsClosePlayerProfile();});
+
 async function loadRanking() {
   statusEl.textContent = "Conectando con los rankings oficiales de Cuarta, Quinta y Mixto C...";
   const headers={apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY};
@@ -1324,10 +1536,26 @@ function render() {
       td.dataset.label = ["Posición","Jugador","Categoría","Puntos","Variación"][i];
       td.textContent = v.text;
       if (i === 1) {
-        const sub = document.createElement("span");
-        sub.className = "sub";
-        sub.textContent = "Ranking individual";
-        td.appendChild(sub);
+        if (Number(p.id) === PFS_PROFILE_PLAYER_ID) {
+          const trigger = document.createElement("button");
+          trigger.type = "button";
+          trigger.className = "player-profile-trigger";
+          trigger.textContent = p.name + " · " + p.tournaments + " torneos";
+          trigger.addEventListener("click", () => pfsOpenPlayerProfile(p));
+          td.appendChild(trigger);
+          const sub = document.createElement("span");
+          sub.className = "sub";
+          sub.textContent = "Ver estadísticas públicas";
+          td.appendChild(sub);
+        } else {
+          td.textContent = v.text;
+          const sub = document.createElement("span");
+          sub.className = "sub";
+          sub.textContent = "Ranking individual";
+          td.appendChild(sub);
+        }
+      } else {
+        td.textContent = v.text;
       }
       tr.appendChild(td);
     });
@@ -2716,4 +2944,17 @@ loadGallery();
 if(location.hash==="#estadisticas"&&adminMode)loadAnalytics();
 pfsInitialAnalyticsTimer=setTimeout(()=>{pfsInitialAnalyticsTimer=null;pfsTrackCurrentPage();},1800);
 </script>
+
+<div id="player-profile-modal" class="player-profile-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="player-profile-name">
+  <div class="player-profile-shell">
+    <div class="player-profile-head">
+      <div class="player-profile-title"><h2 id="player-profile-name">Cristian Cataldo</h2><p id="player-profile-category">Jugador de 4ta Categoría</p></div>
+      <div class="player-profile-brand">FS PADEL</div>
+      <button type="button" class="player-profile-close" data-close-player-profile aria-label="Cerrar perfil">×</button>
+    </div>
+    <div id="player-profile-content" class="player-profile-body"><div class="player-profile-loading">Abre el perfil desde el ranking para consultar sus estadísticas.</div></div>
+    <div class="player-profile-footer">Estadísticas deportivas Full Spirit · Perfil público piloto</div>
+  </div>
+</div>
+
 </body></html>
