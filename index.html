@@ -1309,8 +1309,8 @@ document.querySelector(".tablebox").before(statusEl);
 
 
 /* Perfiles públicos individuales: cálculo reutilizable para cualquier jugador y partner. */
-const PFS_PROFILE_PILOT_NAME = "Cristian Cataldo";
-const PFS_PROFILE_PLACEMENTS = {"2026-12-08":7,"2026-12-15":4,"2026-12-20":2,"2026-12-22":2};
+// Las posiciones se leen desde el registro oficial del ranking y desde la
+// clasificación final guardada/reconstruible para campeonatos históricos.
 let pfsProfileCache = null;
 let pfsProfileLoading = null;
 let pfsProfileCurrentPlayer = null;
@@ -1369,7 +1369,33 @@ function pfsProfileMundialitoScore(match){
   return base+(hasTb?" · TB "+match.tb1+"-"+match.tb2:"")+(match.timeLimitReached||partialSecond?" · Tiempo":"");
 }
 
-async function pfsLoadPlayerProfile(playerName){
+async function pfsLoadPlayerProfile(player){
+  const playerName=typeof player==="string"?player:(player&&player.name)||"";
+  const playerId=typeof player==="object"&&player?Number(player.id):NaN;
+  const placementsByChampionship=new Map();
+  if(Number.isInteger(playerId)&&playerId>0){
+    const pointsParams=new URLSearchParams({select:"placement,tournament_id",player_id:"eq."+playerId});
+    const pointsResponse=await fetch(SUPABASE_URL+"/rest/v1/ranking_points?"+pointsParams.toString(),{
+      headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY},cache:"no-store"
+    });
+    if(!pointsResponse.ok)throw new Error("No se pudieron consultar las posiciones oficiales del jugador ("+pointsResponse.status+").");
+    const pointRows=await pointsResponse.json();
+    const tournamentIds=[...new Set(pointRows.map(item=>Number(item.tournament_id)).filter(id=>Number.isInteger(id)&&id>0))];
+    if(tournamentIds.length){
+      const tournamentsParams=new URLSearchParams({select:"id,source_championship_id",id:"in.("+tournamentIds.join(",")+")"});
+      const tournamentsResponse=await fetch(SUPABASE_URL+"/rest/v1/tournaments?"+tournamentsParams.toString(),{
+        headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY},cache:"no-store"
+      });
+      if(!tournamentsResponse.ok)throw new Error("No se pudieron vincular las posiciones con sus campeonatos ("+tournamentsResponse.status+").");
+      const tournamentRows=await tournamentsResponse.json();
+      const championshipByTournament=new Map(tournamentRows.map(item=>[Number(item.id),item.source_championship_id]));
+      pointRows.forEach(item=>{
+        const championshipId=championshipByTournament.get(Number(item.tournament_id));
+        const placement=Number(item.placement);
+        if(championshipId&&Number.isInteger(placement)&&placement>0)placementsByChampionship.set(String(championshipId),placement);
+      });
+    }
+  }
   if(!pfsProfileCache){
     if(!pfsProfileLoading){
       pfsProfileLoading=(async()=>{
@@ -1432,14 +1458,29 @@ async function pfsLoadPlayerProfile(playerName){
     });
     if(!matches.length)return null;
     const date=data.championshipDate||row.published_at||row.name;
-    const pilot=pfsProfileNormalize(playerName)===pfsProfileNormalize(PFS_PROFILE_PILOT_NAME);
+    let finalPlacements=Array.isArray(data.finalPlacements)?data.finalPlacements:[];
+    if(!finalPlacements.length){
+      try{
+        if(data.format==="Cuadrangular Mundialito")finalPlacements=deriveMundialitoPlacements(data);
+        else if(data.format==="Mundialito Octagonal")finalPlacements=deriveMundialitoOctagonalPlacements(data);
+        else if(data.format==="Hexagonal"||data.format==="Mundialito Hexagonal")finalPlacements=deriveHexagonalPlacements(data);
+        else if(data.format==="Octagonal")finalPlacements=deriveOctagonalPlacements(data);
+        else if(data.format==="Americano (12d)")finalPlacements=deriveAmericano12Placements(data);
+        else if(data.format==="Sistema Suizo")finalPlacements=deriveSwissPlacements(data);
+      }catch(error){console.warn("No se pudo reconstruir la posición final de "+(row.name||row.id)+":",error);}
+    }
+    const persistedPlacement=placementsByChampionship.get(String(row.id));
+    const teamPlacement=playerTeams.map(team=>{
+      const found=finalPlacements.find(item=>pfsProfileNormalize(item.team)===pfsProfileNormalize(team));
+      return found&&Number.isInteger(Number(found.placement))?Number(found.placement):null;
+    }).find(value=>value!==null);
     return {
       id:row.id,name:data.publicationName||row.name||data.name||"Campeonato",
       date,venue:data.venue||"Sede no registrada",format:data.format||row.format||"",
       category:getChampionshipCategoryName(data)||"Categoría no registrada",
       partners:[...new Set(playerTeams.map(team=>pfsProfilePartner(team,playerName)))],
       matches,
-      placement:pilot?PFS_PROFILE_PLACEMENTS[String(date).slice(0,10)]||null:null
+      placement:persistedPlacement||teamPlacement||null
     };
   }).filter(Boolean).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
 }
@@ -1558,7 +1599,7 @@ async function pfsOpenPlayerProfile(player){
   document.getElementById("player-profile-category").textContent="Jugador de "+(player.cat==="Cuarta"?"4ta Categoría":player.cat==="Quinta"?"5ta Categoría":player.cat||"Categoría")+" · Ranking #"+(player.position||"—");
   modal.classList.add("open");modal.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";
   content.innerHTML="<div class='player-profile-loading'>Cargando historial deportivo de "+pfsProfileEscape(player.name)+"…</div>";
-  try{const events=await pfsLoadPlayerProfile(player.name);pfsRenderPlayerProfile(player,events);}
+  try{const events=await pfsLoadPlayerProfile(player);pfsRenderPlayerProfile(player,events);}
   catch(error){content.innerHTML="<div class='player-profile-loading'>No se pudo cargar el perfil: "+pfsProfileEscape(error.message||error)+"</div>";}
 }
 function pfsClosePlayerProfile(){
@@ -2194,7 +2235,17 @@ async function finalizeChampionshipWithoutRanking(row,nameInput,button){
     window.alert("No se puede finalizar: hay "+unresolved.length+" cruce(s) cuya dupla todavía no está definida. Revisa y guarda los resultados de las rondas anteriores.");
     return;
   }
-  if(!window.confirm("¿Finalizar definitivamente “"+finalName+"”? Se guardarán todos los resultados y el campeonato pasará a FINALIZADO. Esta acción NO sumará puntos ni modificará ningún ranking."))return;
+  try{
+    let finalPlacements=[];
+    if(t.format==="Cuadrangular Mundialito")finalPlacements=deriveMundialitoPlacements(t);
+    else if(t.format==="Mundialito Octagonal")finalPlacements=deriveMundialitoOctagonalPlacements(t);
+    else if(t.format==="Hexagonal"||t.format==="Mundialito Hexagonal")finalPlacements=deriveHexagonalPlacements(t);
+    else if(t.format==="Octagonal")finalPlacements=deriveOctagonalPlacements(t);
+    else if(t.format==="Americano (12d)")finalPlacements=deriveAmericano12Placements(t);
+    else if(t.format==="Sistema Suizo")finalPlacements=deriveSwissPlacements(t);
+    if(finalPlacements.length)t.finalPlacements=finalPlacements.map(item=>({team:item.team,placement:Number(item.placement)}));
+  }catch(error){window.alert("No se puede finalizar porque no fue posible determinar la posición de todas las duplas: "+(error.message||String(error)));return;}
+  if(!window.confirm("¿Finalizar definitivamente “"+finalName+"”? Se guardarán todos los resultados y la clasificación final de cada dupla. Esta acción NO sumará puntos ni modificará ningún ranking."))return;
   button.disabled=true;button.textContent="Finalizando campeonato...";
   try{
     t.name=finalName;
@@ -2256,7 +2307,7 @@ async function finalizePublishedChampionship(row,nameInput,button){
   if(!adminMode||!adminAccessToken){window.alert("Inicia sesión como administrador para finalizar el campeonato.");return;}
   const t=row.tournament_data||{},isAmericano=t.format==="Americano (12d)",isHexagonal=["Hexagonal","Mundialito Hexagonal"].includes(t.format),isSwiss=t.format==="Sistema Suizo",isMundialito=t.format==="Cuadrangular Mundialito",isMundialitoOctagonal=t.format==="Mundialito Octagonal";
   let ranking,placements;
-  try{ranking=getChampionshipRanking(t);placements=isSwiss?deriveSwissPlacements(t):isAmericano?deriveAmericano12Placements(t):isHexagonal?deriveHexagonalPlacements(t):isMundialito?deriveMundialitoPlacements(t):isMundialitoOctagonal?deriveMundialitoOctagonalPlacements(t):deriveOctagonalPlacements(t);}
+  try{ranking=getChampionshipRanking(t);placements=isSwiss?deriveSwissPlacements(t):isAmericano?deriveAmericano12Placements(t):isHexagonal?deriveHexagonalPlacements(t):isMundialito?deriveMundialitoPlacements(t):isMundialitoOctagonal?deriveMundialitoOctagonalPlacements(t):deriveOctagonalPlacements(t);t.finalPlacements=placements.map(item=>({team:item.team,placement:Number(item.placement)}));}
   catch(err){window.alert(err.message||String(err));return;}
   const confirmation=await pfsAdminConfirmDialog("ATENCIÓN: esta acción registra puntos reales e irreversibles en "+ranking.name+". Para continuar, escribe exactamente: SUMAR RANKING OFICIALES",{expected:"SUMAR RANKING OFICIALES",confirmLabel:"Validar frase"});
   if(!confirmation)return;
