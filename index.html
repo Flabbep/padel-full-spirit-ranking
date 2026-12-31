@@ -327,7 +327,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:#
 .player-profile-shell{position:relative;width:min(1050px,100%);max-height:min(92dvh,900px);overflow:auto;border:1px solid #6b572f;border-radius:20px;background:#f5f6f8;color:#17191d;box-shadow:0 28px 90px #000b}
 .player-profile-head{position:relative;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:25px 30px;background:linear-gradient(115deg,#0d0f11 0%,#1b1c1d 58%,#332818 100%);color:#fff;overflow:hidden}
 .player-profile-head:after{content:"";position:absolute;top:-65px;right:25%;width:90px;height:240px;transform:rotate(38deg);background:linear-gradient(90deg,transparent,#d6a32933,transparent);pointer-events:none}
-.player-profile-identity{position:relative;z-index:1;display:flex;align-items:center;gap:16px;min-width:0}.player-profile-avatar{width:76px;height:76px;flex:0 0 76px;display:grid;place-items:center;border:1px solid #747b84;border-radius:50%;background:linear-gradient(145deg,#e1e4e8,#aeb4bc);color:#737b85;box-shadow:inset 0 2px 8px #fff8,0 4px 14px #0004}.player-profile-avatar svg{width:48px;height:48px;display:block}.player-profile-title{position:relative;z-index:1;min-width:0}
+.player-profile-identity{position:relative;z-index:1;display:flex;align-items:center;gap:16px;min-width:0}.player-profile-avatar{width:76px;height:76px;flex:0 0 76px;display:grid;place-items:center;border:1px solid #747b84;border-radius:50%;background:linear-gradient(145deg,#e1e4e8,#aeb4bc);color:#737b85;box-shadow:inset 0 2px 8px #fff8,0 4px 14px #0004}.player-profile-avatar svg{width:48px;height:48px;display:block}.player-profile-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}.player-profile-admin-photo{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:0 0 14px;padding:12px;border:1px dashed #c9ced6;border-radius:11px;background:#f8f9fb}.player-profile-admin-photo label{font-size:12px;font-weight:700;color:#4d5663}.player-profile-admin-photo input{max-width:100%;font-size:12px}.player-profile-admin-photo button{border:0;border-radius:8px;padding:9px 12px;background:#1e232b;color:#fff;font-weight:700}.player-profile-admin-photo p{width:100%;margin:0;color:#707887;font-size:11px}.player-profile-title{position:relative;z-index:1;min-width:0}
 .player-profile-title h2{margin:0 0 7px;font-size:clamp(25px,4vw,38px);letter-spacing:-.8px}
 .player-profile-title p{margin:0;color:#e5b84e;font-weight:800;font-size:14px}
 .player-profile-brand{position:relative;z-index:1;color:#e5b84e;font-weight:900;font-size:27px;letter-spacing:2px;text-align:right;white-space:nowrap}
@@ -349,7 +349,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:#
 .player-profile-partner:first-of-type{border-top:0;padding-top:0}
 .player-profile-partner strong{display:block;font-size:13px}
 .player-profile-partner small{display:block;margin-top:3px;color:#707887;font-size:11px}
-.player-profile-partner b{color:#a87916;font-size:15px;white-space:nowrap}
+.player-profile-partner b{display:none}
 .player-profile-table-wrap{overflow-x:auto}
 .player-profile-table{width:100%;min-width:620px;border-collapse:collapse;font-size:11px}
 .player-profile-table th{padding:8px 7px;background:#f0f2f5;color:#626b79;text-align:left;font-size:9px;text-transform:uppercase;letter-spacing:.5px}
@@ -1464,23 +1464,20 @@ function pfsRenderPlayerProfile(player,events){
   const eventRows=events.map(event=>{
     const placement=event.placement?event.placement+".º lugar":"Posición no disponible";
     const partner=event.partners.join(", ")||"No identificado";
-    const matchCount=event.matches.length;
+    const matchCount=event.matches.filter(match=>match.counted).length;
     return "<tr><td>"+pfsProfileEscape(pfsProfileDate(event.date))+"</td><td>"+pfsProfileEscape(event.venue)+"</td><td>"+pfsProfileEscape(event.category)+"</td><td>"+pfsProfileEscape(partner)+"</td><td class='player-profile-result'>"+pfsProfileEscape(placement)+"</td><td>"+(matchCount?matchCount+" con marcador":"Sin marcadores")+"</td></tr>";
   }).join("");
-  const partnerHtml=partnerRows.length?partnerRows.map((partner,index)=>{
-    const share=totalEvents?partner.events.size/totalEvents*100:0;
-    const win=partner.matches.length?partner.wins/partner.matches.length*100:0;
-    const lastGames=partner.matches.slice().sort((a,b)=>String(b.event.date).localeCompare(String(a.event.date))).slice(0,5);
-    const gamesHtml=lastGames.length?"<div class='player-profile-partner-games'><strong>Últimos "+lastGames.length+" partidos con "+pfsProfileEscape(partner.name)+"</strong><ul>"+lastGames.map(match=>"<li><span>"+pfsProfileEscape(pfsProfileDate(match.event.date))+"</span><span>"+pfsProfileEscape(match.opponent)+" · "+pfsProfileEscape(match.score)+"</span><span class='game-result'>"+pfsProfileEscape(match.outcome)+"</span></li>").join("")+"</ul></div>":"";
-    return "<div class='player-profile-partner'><div><strong>"+(index===0?"★ ":"")+pfsProfileEscape(partner.name)+"</strong><small>"+partner.events.size+" de "+totalEvents+" campeonatos juntos · "+partner.matches.length+" partidos con marcador · "+win.toFixed(1).replace(".",",")+"% victorias</small>"+gamesHtml+"</div><b>"+share.toFixed(0)+"%</b></div>";
-  }).join(""):"<p class='player-profile-note'>Todavía no hay compañeros identificados en el historial.</p>";
+  const bestPartner=partnerRows[0];
+  const partnerHtml=bestPartner?"<div class='player-profile-partner'><div><strong>★ "+pfsProfileEscape(bestPartner.name)+"</strong><small>Mejor partner · "+bestPartner.events.size+" de "+totalEvents+" campeonatos jugados juntos</small></div></div>":"<p class='player-profile-note'>Todavía no hay compañeros identificados en el historial.</p>";
+  const recentMatches=decidedMatches.slice().sort((a,b)=>String(b.event.date).localeCompare(String(a.event.date))).slice(0,5);
+  const recentMatchesHtml=recentMatches.length?"<div class='player-profile-table-wrap'><table class='player-profile-table'><thead><tr><th>Fecha</th><th>Sede</th><th>Rival</th><th>Marcador</th><th>Resultado</th></tr></thead><tbody>"+recentMatches.map(match=>"<tr><td>"+pfsProfileEscape(pfsProfileDate(match.event.date))+"</td><td>"+pfsProfileEscape(match.event.venue)+"</td><td>"+pfsProfileEscape(match.opponent)+"</td><td>"+pfsProfileEscape(match.score)+"</td><td class='player-profile-result'>"+pfsProfileEscape(match.outcome)+"</td></tr>").join("")+"</tbody></table></div>":"<p class='player-profile-note'>Aún no hay partidos registrados.</p>";
   const venueHtml=venueRows.map(venue=>{
     const percent=venue.matches.length?venue.wins/venue.matches.length*100:0;
     return "<div style='margin:10px 0'><div style='display:flex;justify-content:space-between;gap:8px;margin-bottom:6px;font-size:11px'><strong>"+pfsProfileEscape(venue.name)+"</strong><span>"+(venue.matches.length?percent.toFixed(1).replace(".",",")+"% · "+venue.matches.length+" partidos":"Sin marcadores")+"</span></div><div class='player-profile-bar'><span style='width:"+percent+"%'></span></div></div>";
   }).join("");
   const trendEvents=events.slice().reverse().map(event=>{
     const matches=event.matches.filter(match=>match.counted),eventWins=matches.filter(match=>match.outcome==="Victoria").length;
-    return {date:event.date,label:pfsProfileDate(event.date),pct:matches.length?eventWins/matches.length*100:null,wins:eventWins,total:matches.length};
+    return {date:event.date,label:"T"+(events.slice().reverse().findIndex(item=>item.id===event.id)+1),pct:matches.length?eventWins/matches.length*100:null,wins:eventWins,total:matches.length};
   }).filter(item=>item.pct!==null);
   const trendSvg=trendEvents.length?(()=>{
     const w=640,h=210,left=38,right=18,top=18,bottom=36,plotW=w-left-right,plotH=h-top-bottom;
@@ -1492,25 +1489,48 @@ function pfsRenderPlayerProfile(player,events){
     return "<svg class='player-profile-trend' viewBox='0 0 "+w+" "+h+"' role='img' aria-label='Porcentaje de victorias por campeonato, en orden cronológico'>"+grid+"<polyline points='"+points+"' fill='none' stroke='#c3942e' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/>"+marks+"</svg>";
   })():"<p class='player-profile-note'>Todavía no hay partidos definidos suficientes para mostrar la evolución.</p>";
   const content=document.getElementById("player-profile-content");
-  content.innerHTML=
+  const avatar=document.getElementById("player-profile-avatar");
+  if(avatar){const img=document.createElement("img");img.alt="Foto de Cristian Cataldo";img.src=galleryPublicUrl("profiles/cristian-cataldo");img.onerror=()=>img.remove();avatar.appendChild(img);}
+  const adminPhotoControl=adminMode&&adminAccessToken?"<div class='player-profile-admin-photo'><label for='pfs-profile-photo-file'>Foto de perfil (solo administrador)</label><input id='pfs-profile-photo-file' type='file' accept='image/jpeg,image/png,image/webp,image/avif'><button type='button' id='pfs-profile-photo-upload'>Subir foto</button><p id='pfs-profile-photo-status' role='status'>La foto se mostrará públicamente en el perfil de Cristian.</p></div>":"";
+  content.innerHTML=adminPhotoControl+
     "<div class='player-profile-grid'>"+
       "<div class='player-profile-stat'><small>Campeonatos jugados</small><strong>"+totalEvents+"</strong><em>Participaciones registradas</em></div>"+
       "<div class='player-profile-stat'><small>Partidos ganados</small><strong>"+wins+"</strong><em>Con marcador registrado</em></div>"+
       "<div class='player-profile-stat'><small>Partidos perdidos</small><strong>"+losses+"</strong><em>"+draws+" empates</em></div>"+
       "<div class='player-profile-stat'><small>Porcentaje de victorias</small><strong>"+pct.toFixed(1).replace(".",",")+"%</strong><em>"+wins+" victorias de "+total+" partidos</em></div>"+
     "</div>"+
-    "<section class='player-profile-panel' style='margin-bottom:12px'><h3>Evolución del rendimiento</h3><p class='player-profile-note'>Porcentaje de victorias en cada campeonato, ordenado desde el más antiguo al más reciente.</p>"+trendSvg+"</section>"+
+    "<section class='player-profile-panel' style='margin-bottom:12px'><h3>Evolución del rendimiento</h3><p class='player-profile-note'>Porcentaje de victorias en cada campeonato, en orden cronológico.</p>"+trendSvg+"</section>"+
     "<div class='player-profile-panels'>"+
-      "<section class='player-profile-panel'><h3>Balance de partidos</h3><div style='display:flex;align-items:center;gap:16px'><div style='width:112px;height:112px;flex:0 0 112px;border-radius:50%;background:conic-gradient(#22a36a 0 "+(total?wins/total*100:0)+"%,#df5252 "+(total?wins/total*100:0)+"% "+(total?(wins+losses)/total*100:0)+"%,#d9a52e "+(total?(wins+losses)/total*100:0)+"% 100%);display:grid;place-items:center'><div style='width:76px;height:76px;border-radius:50%;background:#fff;display:grid;place-items:center;font-weight:900;font-size:17px'>"+pct.toFixed(0)+"%</div></div><div class='player-profile-legend' style='display:grid;gap:7px'><span><i class='player-profile-dot' style='background:#22a36a'></i>Victorias: "+wins+"</span><span><i class='player-profile-dot' style='background:#df5252'></i>Derrotas: "+losses+"</span><span><i class='player-profile-dot' style='background:#d9a52e'></i>Empates: "+draws+"</span></div></div><p class='player-profile-note'>El porcentaje considera solo partidos cuyo ganador puede determinarse. En Mundialito, un segundo set parcial se resuelve con el marcador al terminar el tiempo; los empates o datos insuficientes no alteran el cálculo.</p></section>"+
-      "<section class='player-profile-panel'><h3>Compañeros de juego</h3>"+partnerHtml+"</section>"+
+      "<section class='player-profile-panel'><h3>Balance de partidos</h3><div style='display:flex;align-items:center;gap:16px'><div style='width:112px;height:112px;flex:0 0 112px;border-radius:50%;background:conic-gradient(#22a36a 0 "+(total?wins/total*100:0)+"%,#df5252 "+(total?wins/total*100:0)+"% "+(total?(wins+losses)/total*100:0)+"%,#d9a52e "+(total?(wins+losses)/total*100:0)+"% 100%);display:grid;place-items:center'><div style='width:76px;height:76px;border-radius:50%;background:#fff;display:grid;place-items:center;font-weight:900;font-size:17px'>"+pct.toFixed(0)+"%</div></div><div class='player-profile-legend' style='display:grid;gap:7px'><span><i class='player-profile-dot' style='background:#22a36a'></i>Victorias: "+wins+"</span><span><i class='player-profile-dot' style='background:#df5252'></i>Derrotas: "+losses+"</span><span><i class='player-profile-dot' style='background:#d9a52e'></i>Empates: "+draws+"</span></div></div></section>"+
+      "<section class='player-profile-panel'><h3>Mejor partner</h3>"+partnerHtml+"</section>"+
     "</div>"+
+    "<section class='player-profile-panel' style='margin:12px 0'><h3>Últimos cinco partidos</h3>"+recentMatchesHtml+"</section>"+
     "<div class='player-profile-panels'>"+
       "<section class='player-profile-panel'><h3>Últimos campeonatos</h3><div class='player-profile-table-wrap'><table class='player-profile-table'><thead><tr><th>Fecha</th><th>Sede</th><th>Categoría</th><th>Partner</th><th>Resultado final</th><th>Partidos</th></tr></thead><tbody>"+(eventRows||"<tr><td colspan='6'>Sin participaciones registradas.</td></tr>")+"</tbody></table></div></section>"+
       "<section class='player-profile-panel'><h3>Palmarés y rendimiento por sede</h3><div style='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px'><div class='player-profile-stat'><small>Campeonatos</small><strong>"+titles+"</strong></div><div class='player-profile-stat'><small>Podios</small><strong>"+podiums+"</strong></div><div class='player-profile-stat'><small>Mejor puesto</small><strong>"+(best===99?"—":best+".º")+"</strong></div><div class='player-profile-stat'><small>Partidos</small><strong>"+total+"</strong></div></div>"+venueHtml+"</section>"+
     "</div>"+
 
-    "<p class='player-profile-note'>Perfil piloto: los Mundialitos se calculan por sets y tie-break según el formato. Los partidos de Mundialito se resuelven por sets y, cuando el segundo set queda parcial por tiempo, por el marcador registrado al detenerse el juego. Solo los casos sin ganador determinable quedan fuera de los porcentajes. Los demás formatos se calculan con sus marcadores registrados.</p>";
+    "";
 }
+async function pfsUploadPlayerProfilePhoto(){
+  const input=document.getElementById("pfs-profile-photo-file"),status=document.getElementById("pfs-profile-photo-status"),button=document.getElementById("pfs-profile-photo-upload");
+  const file=input&&input.files&&input.files[0];
+  if(!adminMode||!adminAccessToken){if(status)status.textContent="Inicia sesión como administrador.";return;}
+  if(!file){if(status)status.textContent="Selecciona una foto primero.";return;}
+  const allowed=["image/jpeg","image/png","image/webp","image/avif"];
+  if(!allowed.includes(file.type)||file.size>52428800){status.textContent="Usa JPG, PNG, WebP o AVIF de hasta 50 MB.";return;}
+  button.disabled=true;status.textContent="Subiendo foto de perfil...";
+  try{
+    const path="profiles/cristian-cataldo";
+    const response=await fetch(SUPABASE_URL+"/storage/v1/object/pfs-gallery/"+path,{method:"POST",headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+adminAccessToken,"Content-Type":file.type,"x-upsert":"true"},body:file});
+    if(!response.ok)throw new Error(await response.text());
+    const avatar=document.getElementById("player-profile-avatar"),old=avatar.querySelector("img");if(old)old.remove();
+    const img=document.createElement("img");img.alt="Foto de Cristian Cataldo";img.src=galleryPublicUrl(path)+"?v="+Date.now();img.onerror=()=>img.remove();avatar.appendChild(img);
+    status.textContent="Foto de perfil actualizada y visible públicamente.";input.value="";
+  }catch(error){status.textContent="No se pudo subir la foto: "+(error.message||String(error));}
+  finally{button.disabled=false;}
+}
+document.addEventListener("click",event=>{if(event.target&&event.target.id==="pfs-profile-photo-upload")pfsUploadPlayerProfilePhoto();});
 async function pfsOpenPlayerProfile(player){
   if(Number(player.id)!==PFS_PROFILE_PLAYER_ID)return;
   const modal=document.getElementById("player-profile-modal");
@@ -3017,7 +3037,7 @@ pfsInitialAnalyticsTimer=setTimeout(()=>{pfsInitialAnalyticsTimer=null;pfsTrackC
 <div id="player-profile-modal" class="player-profile-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="player-profile-name">
   <div class="player-profile-shell">
     <div class="player-profile-head">
-      <div class="player-profile-identity"><div class="player-profile-avatar" role="img" aria-label="Foto de perfil pendiente"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="22" r="12" fill="currentColor"/><path d="M10 57c1-13 10-20 22-20s21 7 22 20" fill="currentColor"/></svg></div><div class="player-profile-title"><h2 id="player-profile-name">Cristian Cataldo</h2><p id="player-profile-category">Jugador de 4ta Categoría</p></div></div>
+      <div class="player-profile-identity"><div class="player-profile-avatar" id="player-profile-avatar" role="img" aria-label="Foto de Cristian Cataldo"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="22" r="12" fill="currentColor"/><path d="M10 57c1-13 10-20 22-20s21 7 22 20" fill="currentColor"/></svg></div><div class="player-profile-title"><h2 id="player-profile-name">Cristian Cataldo</h2><p id="player-profile-category">Jugador de 4ta Categoría</p></div></div>
       <div class="player-profile-brand">FS PADEL</div>
       <button type="button" class="player-profile-close" data-close-player-profile aria-label="Cerrar perfil">×</button>
     </div>
