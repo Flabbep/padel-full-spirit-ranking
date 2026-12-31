@@ -1341,8 +1341,20 @@ function pfsProfileMundialitoResult(match){
     if(match.manualWinner===2||match.manualWinner==="2")return 2;
     return 0;
   }
-  if(!setComplete(a1,b1)||!setComplete(a2,b2))return null;
-  const set1=a1>b1?1:2,set2=a2>b2?1:2;
+  const firstComplete=setComplete(a1,b1);
+  const secondComplete=setComplete(a2,b2);
+  if(!firstComplete)return null;
+  const set1=a1>b1?1:2;
+  if(!secondComplete){
+    // En Mundialito, el segundo set puede quedar parcial al agotarse el tiempo.
+    // Si ambos marcadores están registrados, el líder del set parcial gana ese set.
+    if(a2===b2)return null;
+    const set2=a2>b2?1:2;
+    if(set1===set2)return set1;
+    const gamesA=a1+a2,gamesB=b1+b2;
+    return gamesA===gamesB?0:(gamesA>gamesB?1:2);
+  }
+  const set2=a2>b2?1:2;
   if(set1===set2)return set1;
   if(match.tb1===""||match.tb1==null||match.tb2===""||match.tb2==null||!Number.isFinite(Number(match.tb1))||!Number.isFinite(Number(match.tb2))||Number(match.tb1)===Number(match.tb2))return null;
   return Number(match.tb1)>Number(match.tb2)?1:2;
@@ -1350,7 +1362,8 @@ function pfsProfileMundialitoResult(match){
 function pfsProfileMundialitoScore(match){
   const base="Set 1 "+(match.set1a??"—")+"-"+(match.set1b??"—")+" · Set 2 "+(match.set2a??"—")+"-"+(match.set2b??"—");
   const hasTb=match.tb1!==""&&match.tb1!=null&&match.tb2!==""&&match.tb2!=null;
-  return base+(hasTb?" · TB "+match.tb1+"-"+match.tb2:"")+(match.timeLimitReached?" · 40 min":"");
+  const partialSecond=Number(match.set2a)!==Number(match.set2b)&&!((Number(match.set2a)===5&&Number(match.set2b)<=4)||(Number(match.set2b)===5&&Number(match.set2a)<=4));
+  return base+(hasTb?" · TB "+match.tb1+"-"+match.tb2:"")+(match.timeLimitReached||partialSecond?" · Definido por tiempo":"");
 }
 async function pfsLoadPlayerProfile(){
   if(pfsProfileCache)return pfsProfileCache;
