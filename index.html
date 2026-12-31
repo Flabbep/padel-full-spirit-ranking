@@ -1508,7 +1508,7 @@ function pfsRenderPlayerProfile(player,events){
       "<section class='player-profile-panel'><h3>Últimos campeonatos</h3><div class='player-profile-table-wrap'><table class='player-profile-table'><thead><tr><th>Fecha</th><th>Sede</th><th>Categoría</th><th>Partner</th><th>Resultado final</th><th>Partidos</th></tr></thead><tbody>"+(eventRows||"<tr><td colspan='6'>Sin participaciones registradas.</td></tr>")+"</tbody></table></div></section>"+
       "<section class='player-profile-panel'><h3>Palmarés y rendimiento por sede</h3><div style='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px'><div class='player-profile-stat'><small>Campeonatos</small><strong>"+titles+"</strong></div><div class='player-profile-stat'><small>Podios</small><strong>"+podiums+"</strong></div><div class='player-profile-stat'><small>Mejor puesto</small><strong>"+(best===99?"—":best+".º")+"</strong></div><div class='player-profile-stat'><small>Partidos</small><strong>"+total+"</strong></div></div>"+venueHtml+"</section>"+
     "</div>"+
-    "<section class='player-profile-panel' style='margin-top:12px'><h3>Últimos partidos por partner</h3>"+partnerHtml+"</section>"+
+
     "<p class='player-profile-note'>Perfil piloto: los Mundialitos se calculan por sets y tie-break según el formato. Los partidos de Mundialito se resuelven por sets y, cuando el segundo set queda parcial por tiempo, por el marcador registrado al detenerse el juego. Solo los casos sin ganador determinable quedan fuera de los porcentajes. Los demás formatos se calculan con sus marcadores registrados.</p>";
 }
 async function pfsOpenPlayerProfile(player){
