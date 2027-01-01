@@ -11,7 +11,7 @@
 <meta name="description" content="Ranking oficial Full Spirit Padel. Sigue campeonatos, resultados y posiciones.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Full Spirit Padel">
-<meta property="og:title" content="Full Spirit Padel | Ranking Oficial">
+<meta property="og:title" content="Ranking Full Spirit 2027 | Ranking Oficial">
 <meta property="og:description" content="Campeonatos, resultados y ranking Full Spirit.">
 <meta property="og:image" content="https://flabbep.github.io/padel-full-spirit-ranking/assets/aquiles-fs-padel.jpg?v=20261219">
 <meta property="og:image:alt" content="Aquiles, mascota oficial de FS Padel">
@@ -21,7 +21,7 @@
 <meta name="twitter:title" content="Full Spirit Padel | Ranking Oficial">
 <meta name="twitter:description" content="Campeonatos, resultados y ranking Full Spirit.">
 <meta name="twitter:image" content="https://flabbep.github.io/padel-full-spirit-ranking/assets/aquiles-fs-padel.jpg?v=20261219">
-<title>Padel Full Spirit | Ranking</title>
+<title>Ranking Full Spirit 2027 | Padel</title>
 <style>
 :root{--bg:#0d0e10;--panel:#17191c;--panel2:#202327;--gold:#d7b66b;--gold2:#f0d99d;--muted:#a4a8ad;--line:#30343a;--white:#f5f5f2}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -20%,#39301c 0,transparent 38%),var(--bg);color:var(--white);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
@@ -371,6 +371,25 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:#
  .player-profile-footer{font-size:10px}
 }
 
+
+/* Portada oficial temporada 2027 */
+.home-cover{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;min-height:0;padding:76px 22px 24px;background:radial-gradient(ellipse at 50% 0%,#342713 0,transparent 48%),#08090b;color:#f7f5ef}
+.home-cover:before,.home-cover:after{display:none!important}
+.home-cover-top{top:13px;left:24px;right:24px}
+.home-cover-brand{min-height:36px}
+.home-cover-brand span{font-size:12px;letter-spacing:3px;color:#f0d99d;font-weight:900}
+.home-2027-art{display:block;width:min(1120px,100%);height:auto;aspect-ratio:3/2;object-fit:cover;margin:0 auto;border:1px solid #725a2d;border-radius:16px;box-shadow:0 18px 55px #0009}
+.home-cover-inner{width:min(1120px,100%);padding:18px 0 4px;margin:0 auto}
+.home-access-grid{grid-template-columns:repeat(4,minmax(0,1fr));max-width:none}
+@media(max-width:760px){
+ .home-cover{min-height:0;padding:66px 12px 18px}
+ .home-cover-top{top:10px;left:14px;right:14px}
+ .home-cover-brand span{font-size:10px;letter-spacing:2px}
+ .home-2027-art{border-radius:11px}
+ .home-cover-inner{padding:12px 0 0}
+ .home-access-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .home-access{min-height:88px;padding:12px}
+}
 </style>
 </head>
 <body>
@@ -384,29 +403,25 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:#
   <a href="#estadisticas" data-page="analytics" id="analytics-nav-link" hidden><span class="nav-icon" aria-hidden="true" style="display:block!important;font-size:19px!important;line-height:1.2!important;visibility:visible!important;opacity:1!important">📈</span>Visitas</a>
 </nav>
 
-<section id="home-cover" class="home-cover" aria-label="Portada Full Spirit">
-  <div class="home-court-lines" aria-hidden="true"></div><div class="home-spotlight" aria-hidden="true"></div><div class="home-ball" aria-hidden="true"></div><div class="home-paddle" aria-hidden="true"></div>
+<section id="home-cover" class="home-cover" aria-label="Ranking Full Spirit 2027">
   <div class="home-cover-top">
-    <div class="home-cover-brand"><img src="./assets/aquiles-fs-padel.jpg" alt="Aquiles, mascota oficial FS Padel"><span>FULL SPIRIT PADEL</span></div>
+    <div class="home-cover-brand"><span>FULL SPIRIT · TEMPORADA 2027</span></div>
     <button class="admin-entry home-admin-entry" type="button" id="mode-toggle" aria-pressed="false">MODO PÚBLICO</button>
   </div>
+  <img class="home-2027-art" src="./assets/full-spirit-2027.svg" alt="Ranking Full Spirit 2027. Compite, gana y llega a la cima del ranking.">
   <div class="home-cover-inner">
-    <p class="home-kicker">Compite · Suma · Asciende</p>
-    <h1>El espíritu<br>se vive <span>en la cancha.</span></h1>
-    <p class="home-intro">Tu comunidad de pádel. Sigue el ranking, revisa los campeonatos y vive cada punto de Full Spirit.</p>
     <div class="home-access-grid">
       <a class="home-access" href="#ranking-section"><span class="access-icon">📊</span><strong>Ranking</strong><small>Posiciones y puntajes</small></a>
       <a class="home-access" href="#campeonatos"><span class="access-icon">🎾</span><strong>Campeonatos</strong><small>Sedes y categorías</small></a>
       <a class="home-access" href="#campeonatos-en-curso"><span class="access-icon">🔥</span><strong>En curso</strong><small>Partidos y resultados</small></a>
       <a class="home-access" href="#galeria-fotos"><span class="access-icon">📸</span><strong>Galería</strong><small>Momentos Full Spirit</small></a>
     </div>
-    <div class="home-cover-foot">FS PADEL · TEMPORADA 2026</div>
   </div>
 </section>
 <div class="wrap">
-<header class="top"><div class="brand"><img class="brand-logo" alt="Aquiles FS Padel" src="./assets/aquiles-fs-padel.jpg" loading="eager" decoding="async"><div><b>PADEL FULL SPIRIT</b><small>RANKING OFICIAL</small></div></div><div class="pill">Temporada 2026</div></header>
+<header class="top"><div class="brand"><img class="brand-logo" alt="Aquiles FS Padel" src="./assets/aquiles-fs-padel.jpg" loading="eager" decoding="async"><div><b>PADEL FULL SPIRIT</b><small>RANKING OFICIAL</small></div></div><div class="pill">Temporada 2027</div></header>
 <section class="hero"><div class="eyebrow">Compite · Suma · Asciende</div><h1>El ranking se gana<br><span>en la cancha.</span></h1><p>Sigue tu posición y revisa los resultados de Padel Full Spirit.</p></section>
-<div class="stats"><div class="stat"><strong id="playerCount">12</strong><small>Jugadores en ranking</small></div><div class="stat"><strong>03</strong><small>Categorías activas</small></div><div class="stat"><strong>2026</strong><small>Temporada</small></div></div>
+<div class="stats"><div class="stat"><strong id="playerCount">12</strong><small>Jugadores en ranking</small></div><div class="stat"><strong>03</strong><small>Categorías activas</small></div><div class="stat"><strong>2027</strong><small>Temporada</small></div></div>
 <section id="ranking-section"><div class="section-head"><div><h2>Ranking individual</h2><p>Los puntos se acumulan por jugador según cada competición.</p></div><div class="ranking-admin-actions"><button class="admin-entry admin-mode" type="button" id="admin-create-entry" hidden>CREAR CAMPEONATO</button></div></div>
 
 <section id="ranking-scoring-guide" aria-labelledby="ranking-scoring-title">
