@@ -21,7 +21,6 @@
 <text x="768" y="700" text-anchor="middle" fill="#f4f1e8" font-family="Arial,Helvetica,sans-serif" font-size="190" font-weight="900" font-style="italic" letter-spacing="-4">2027</text>
 <path d="M390 735Q768 790 1146 735" stroke="url(#gold)" stroke-width="13" fill="none"/>
 <text x="768" y="830" text-anchor="middle" fill="#f8f5ed" font-family="Arial,Helvetica,sans-serif" font-size="48" font-style="italic">Compite, gana y llega a la cima del ranking</text>
-<text x="768" y="935" text-anchor="middle" fill="#17120a" font-family="Arial,Helvetica,sans-serif" font-size="43" font-weight="900" font-style="italic">¡Este 2027, juega en Full Spirit!</text>
 <path d="M250 885Q768 1010 1286 885L1265 985Q768 1080 271 985Z" fill="url(#gold)" opacity=".95"/>
 <text x="768" y="951" text-anchor="middle" fill="#17120a" font-family="Arial,Helvetica,sans-serif" font-size="43" font-weight="900" font-style="italic">¡Este 2027, juega en Full Spirit!</text>
 <g transform="translate(120 710) rotate(-28)" opacity=".8"><ellipse cx="0" cy="0" rx="72" ry="112" fill="#17191b" stroke="url(#gold)" stroke-width="10"/><path d="M-20 95L15 220" stroke="#b58a2e" stroke-width="28" stroke-linecap="round"/><g stroke="#b8a46e" stroke-width="3"><path d="M-52-45L52 45M-55 0L55 0M-40 45L40-45M-35-75L35 75"/></g></g>
