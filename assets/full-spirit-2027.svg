@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1536 1024" role="img" aria-labelledby="t d">
+<title id="t">Ranking Full Spirit 2027</title><desc id="d">Nueva temporada Full Spirit: compite, gana y llega a la cima del ranking.</desc>
+<defs>
+ <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#08090b"/><stop offset=".58" stop-color="#17191c"/><stop offset="1" stop-color="#071c2a"/></linearGradient>
+ <linearGradient id="gold" x2="1" y2="1"><stop stop-color="#fff0ad"/><stop offset=".35" stop-color="#e4b83f"/><stop offset=".7" stop-color="#a66b13"/><stop offset="1" stop-color="#ffe89a"/></linearGradient>
+ <linearGradient id="silver" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".5" stop-color="#c7cbd0"/><stop offset="1" stop-color="#777e86"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#ffd76a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd76a" stop-opacity="0"/></radialGradient>
+ <filter id="shadow"><feGaussianBlur stdDeviation="9"/></filter>
+</defs>
+<rect width="1536" height="1024" fill="url(#bg)"/>
+<circle cx="240" cy="155" r="280" fill="url(#glow)"/><circle cx="1280" cy="175" r="310" fill="url(#glow)"/>
+<g stroke="#f8ce63" stroke-width="5" opacity=".9" fill="none">
+ <g transform="translate(210 160)"><circle r="8" fill="#fff0ad"/><path d="M0-125V-42 M0 42V125 M-125 0H-42 M42 0H125 M-88-88L-30-30 M30 30L88 88 M88-88L30-30 M-30 30L-88 88"/></g>
+ <g transform="translate(1325 185) scale(.9)"><circle r="8" fill="#fff0ad"/><path d="M0-125V-42 M0 42V125 M-125 0H-42 M42 0H125 M-88-88L-30-30 M30 30L88 88 M88-88L30-30 M-30 30L-88 88"/></g>
+ <g transform="translate(1170 450) scale(.42)" opacity=".7"><circle r="8" fill="#fff0ad"/><path d="M0-125V-42 M0 42V125 M-125 0H-42 M42 0H125 M-88-88L-30-30 M30 30L88 88 M88-88L30-30 M-30 30L-88 88"/></g>
+</g>
+<g opacity=".55" stroke="#d6b45e" fill="none"><path d="M0 780L1536 710 M0 860L1536 800 M0 940L1536 900" stroke-width="2"/><path d="M120 650L120 1024 M1410 640L1410 1024" stroke-width="2"/></g>
+<g transform="translate(768 210)" fill="url(#gold)" stroke="#9d701f" stroke-width="7"><path d="M-205 40L-260-55L-165-5L-105-120L-45-15L0-150L45-15L105-120L165-5L260-55L205 40Q0 110-205 40Z"/><path d="M-210 55Q0 130 210 55L195 85Q0 155-195 85Z"/></g>
+<text x="768" y="405" text-anchor="middle" fill="url(#silver)" font-family="Arial,Helvetica,sans-serif" font-size="132" font-weight="900" letter-spacing="4">RANKING</text>
+<text x="768" y="535" text-anchor="middle" fill="url(#gold)" font-family="Arial,Helvetica,sans-serif" font-size="116" font-weight="900" font-style="italic" letter-spacing="1">FULL SPIRIT</text>
+<text x="768" y="700" text-anchor="middle" fill="#f4f1e8" font-family="Arial,Helvetica,sans-serif" font-size="190" font-weight="900" font-style="italic" letter-spacing="-4">2027</text>
+<path d="M390 735Q768 790 1146 735" stroke="url(#gold)" stroke-width="13" fill="none"/>
+<text x="768" y="830" text-anchor="middle" fill="#f8f5ed" font-family="Arial,Helvetica,sans-serif" font-size="48" font-style="italic">Compite, gana y llega a la cima del ranking</text>
+<path d="M250 885Q768 1010 1286 885L1265 985Q768 1080 271 985Z" fill="url(#gold)" opacity=".95"/>
+<text x="768" y="951" text-anchor="middle" fill="#17120a" font-family="Arial,Helvetica,sans-serif" font-size="43" font-weight="900" font-style="italic">¡Este 2027, juega en Full Spirit!</text>
+<g transform="translate(120 710) rotate(-28)" opacity=".8"><ellipse cx="0" cy="0" rx="72" ry="112" fill="#17191b" stroke="url(#gold)" stroke-width="10"/><path d="M-20 95L15 220" stroke="#b58a2e" stroke-width="28" stroke-linecap="round"/><g stroke="#b8a46e" stroke-width="3"><path d="M-52-45L52 45M-55 0L55 0M-40 45L40-45M-35-75L35 75"/></g></g>
+</svg>
